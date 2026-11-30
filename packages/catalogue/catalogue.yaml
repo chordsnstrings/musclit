@@ -128,8 +128,8 @@ exercises:
       height: hip
       distance_m: "3-4"
       tip: Step back so the bar stays in the video overhead.
-      photo: null
-      dont_photo: null
+      photo: media/guide/us-clean-side.jpg
+      dont_photo: media/guide/us-jerk-backlit-cutoff.jpg
     muscles:
       - {id: quads, role: primary, cue: Drive the legs under the bar}
       - {id: glutes, role: primary, cue: Extend the hips hard}
@@ -201,8 +201,8 @@ exercises:
       height: bench
       distance_m: "2"
       tip: Side-on at bench height so the bar path and your elbow are visible.
-      photo: null
-      dont_photo: null
+      photo: media/guide/us-bench-side.jpg
+      dont_photo: media/guide/us-bench-feet-end.jpg
     muscles:
       - {id: pecs, role: primary, cue: Bar to the mid chest}
       - {id: triceps, role: secondary, cue: Press up and slightly back}

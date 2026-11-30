@@ -37,8 +37,9 @@ def search(out_dir, queries, per=18):
     os.makedirs(os.path.join(out_dir, "thumbs"), exist_ok=True)
     path = os.path.join(out_dir, "us.json")
     found = json.load(open(path)) if os.path.exists(path) else {}
-    for q in queries:
-        d = api("/search/photos", {"query": q, "per_page": per, "content_filter": "high"})
+    for qp in queries:
+        q, _, page = qp.partition("|")  # "bench press|2" searches page 2
+        d = api("/search/photos", {"query": q, "per_page": per, "page": int(page or 1), "content_filter": "high"})
         tiles = []
         for r in d["results"]:
             pid = r["id"]
@@ -61,10 +62,10 @@ def search(out_dir, queries, per=18):
             tiles += [np.zeros((220, 220, 3), np.uint8)] * (-len(tiles) % 6)
             grid = np.vstack([np.hstack(tiles[r * 6:(r + 1) * 6]) for r in range(len(tiles) // 6)])
             lab = np.zeros((28, grid.shape[1], 3), np.uint8)
-            cv2.putText(lab, f"Unsplash: {q}", (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 255), 2)
-            cv2.imwrite(os.path.join(out_dir, f"us_{re.sub('[^a-z0-9]+', '_', q.lower())}.jpg"),
+            cv2.putText(lab, f"Unsplash: {qp}", (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 255), 2)
+            cv2.imwrite(os.path.join(out_dir, f"us_{re.sub('[^a-z0-9]+', '_', qp.lower())}.jpg"),
                         np.vstack([lab, grid]), [cv2.IMWRITE_JPEG_QUALITY, 80])
-        print(q, len(d["results"]), flush=True)
+        print(qp, len(d["results"]), flush=True)
         json.dump(found, open(path, "w"), indent=1)
         time.sleep(1)
 

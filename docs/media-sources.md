@@ -14,4 +14,6 @@ Every file goes in `media/LICENSES.csv`. The in-app credits / usage page (linked
 | **Wikimedia Commons**, **Openverse** | CC0 / PD items | Not usable from here | Rate-limited (HTTP 429) on this shared cloud IP. Openverse's anonymous API allows only a few calls |
 | StockSnap, PublicDomainPictures, Pixabay, Videvo | (varies) | Not usable from here | Return 403 to this server |
 
-**Gaps:** real photos for the bench press (side-on at bench height) and the clean and jerk (side-on), and a two-handed kettlebell swing. Until then those exercise cards use the drawn diagram only.
+**Gaps:** a two-handed kettlebell swing photo (the swing card uses the side-on snatch frame). Bench press and clean and jerk are now covered (Unsplash: side-on bench, feet-end "don't"; side-on clean start, backlit jerk with the bar cut off as the "don't").
+
+**Keys:** never in the repo (it's public). Store `UNSPLASH_ACCESS_KEY` as a GitHub Actions secret for CI, and as an environment variable in the Claude cloud environment for sessions.
