@@ -12,7 +12,7 @@ Status key: **Decided** = settled · **Proposed** = default we'll use unless you
 | D1 | Monorepo: pnpm workspaces and Turborepo for TypeScript, uv for Python | One repo, cached builds, shared contracts | Proposed |
 | D2 | Web: Next.js (App Router, standalone output), strict TypeScript, Tailwind, shadcn/ui | Matches the spec; standalone output runs in Docker or on App Platform | Decided |
 | D3 | Postgres with Drizzle ORM and drizzle-kit migrations; the schema lives in `packages/db` | Typed SQL with plain migrations the Python worker can also read | Proposed |
-| D4 | Auth: **Better Auth** on our own Postgres (email/password, 6-digit email codes for verification and reset, rate limiting, TOTP 2FA, admin role) | The spec offered Supabase Auth or Auth.js. Auth.js credentials login has no built-in verification or reset and only supports JWT sessions. Supabase adds a second vendor and database. Better Auth covers every requirement out of the box, including the email-code flow that iOS PWAs need (D27) | **Proposed: please confirm** |
+| D4 | Auth: **Better Auth** (a free library that runs inside our app, not an extra service) on our own Postgres (email/password, 6-digit email codes for verification and reset, rate limiting, TOTP 2FA, admin role) | The spec offered Supabase Auth or Auth.js. Auth.js credentials login has no built-in verification or reset and only supports JWT sessions. Supabase adds a second vendor and database. Better Auth covers every requirement out of the box, including the email-code flow that iOS PWAs need (D27). Writing our own would mean security-critical code we'd have to maintain | Recommended |
 | D5 | BullMQ on Valkey. TypeScript adds jobs with `bullmq` (npm) and the Python worker consumes them with `bullmq` (PyPI). Queues: `analyse`, `render`, `ops` | One queue system across both languages | Decided |
 | D6 | Cross-language contracts: Zod schemas in `packages/contracts`, exported to JSON Schema, then to Pydantic models (datamodel-code-generator). CI fails if they drift | Job payloads, the AI plan and style configs are defined once | Proposed |
 | D7 | The worker writes only job status, progress, artefact keys and costs to Postgres. **All credit, money and email logic lives in TypeScript** (the ops worker). The worker emits `job.finished` / `job.failed` events onto the `ops` queue | Money logic stays in one place | Proposed |
@@ -158,7 +158,7 @@ Watchdogs (ops cron): a job stuck in `analysing` for over 10 min or `rendering` 
 - **Template editor** (`/admin/templates`, admin only): load a fixture's frames and landmarks, drag vertices, auto-solve the anchors, scrub through frames to check tracking, then export YAML into a PR.
 - **Catalogue** (`exercises.yaml`): id, aliases, views, muscles by role per view, rep signal, pause extreme, default cues, hashtag seeds.
 - **Coverage:** 20 exercises (the top of the marketing list once ordered by Bing volume), about 25 muscles, about 55–65 templates.
-- **Quality bar:** at least 3 fixture clips per exercise (different bodies and gyms), and a coach signs off every template. AI-plan eval on 60+ labelled clips, with targets:
+- **Quality bar:** at least 3 fixture clips per exercise (different bodies and gyms), where CC0/PD footage exists (§11), and a coach signs off every template. AI-plan eval on 60+ labelled clips, with targets:
   - exercise top-1 ≥ 95%
   - primary-muscle recall ≥ 95%
   - pause within ±5 frames of the labelled rep extreme ≥ 90%
@@ -336,11 +336,26 @@ Never shown inside the installed app (`display-mode: standalone` / `navigator.st
 
 ## 11. Media and licensing policy (CC0 only)
 - **Rule:** every photo, video or graphic we didn't create must be **CC0 1.0** or carry the **Public Domain Mark**. The same applies to any music library we add later. **Unsplash, Pexels and Pixabay don't qualify**: each has its own licence, not CC0. This replaces the spec's Unsplash filming-guide photos.
-- **Sources:** Openverse (filter by `cc0` / `pdm`) and Wikimedia Commons (CC0 / PD). Anything else only after checking the licence of the specific file.
-- **Media we create** (body-map art, renders, our own shoots) is dedicated CC0 by us, so the rule holds everywhere.
+- **Sources:** Wikimedia Commons (CC0 / PD, including US-government public-domain footage) for video and images. Internet Archive (CC0 filter) for video. Openverse (`cc0` / `pdm`) for images only, since it doesn't index video. Anything else only after checking the licence of the specific file.
+- **Media we create** (body-map art, renders) is dedicated CC0 by us, so the rule holds everywhere. **We don't film our own test clips; test clips are general CC0/PD footage** (your decision).
 - **Manifest:** `media/LICENSES.csv` records path, source URL, licence (`CC0-1.0` | `PDM-1.0`), author if known, retrieval date, sha256 and notes. **CI fails** if any file under `media/`, `apps/site/public/media/` or the worker's fixtures is missing from it, or has any other licence.
 - **Caveat:** CC0 waives copyright only, not likeness or trademark rights. For marketing, prefer images without identifiable faces or brand logos. Edited "don't" examples for the guide are fine (CC0 allows edits).
-- **Gap:** CC0 *vertical gym clips* of specific exercises are scarce, and templates plus evals need roughly 60–100 clips. We'll take every CC0 clip available and **film the rest ourselves, dedicated CC0**. This needs your OK (§15).
+- **Test clips (fixtures):**
+  - `scripts/fixtures/harvest.py` searches the sources above, keeps only CC0/PD files, logs each in the manifest, and stores the clips in a private Spaces bucket (`musclit-fixtures`), not in git.
+  - Landscape clips may be cropped to 9:16 when the whole body fits. CC0/PD allows edits, and this only applies to our test data, never to user footage.
+- **Availability probe (30 Nov 2026, Wikimedia Commons only):** about 120 CC0/PD video hits across 13 exercise searches. They are mostly landscape US military fitness-test and PT footage.
+
+  | Coverage | Exercises |
+  |---|---|
+  | Usable | push-up, pull-up, bench press, deadlift, lunge, plank |
+  | Thin | squat |
+  | **None found** | lat pulldown, biceps curl, kettlebell swing, machine and cable exercises |
+
+  Next we search Internet Archive.
+- **What follows from the probe:**
+  - Templates are per muscle × view, so a view covered by one exercise also serves similar ones (the pull-up back view supplies lat templates for the lat pulldown).
+  - Recognition evals for machine exercises will have few or no clips until more CC0 footage turns up. Optionally (§15), beta users could opt in to share clips for private accuracy testing. These would never be published or committed.
+- **Licence caveat:** military footage shows identifiable people and mustn't imply endorsement. It's for internal tests only, never for marketing.
 - **User uploads** are not covered by this rule. They stay the user's content, and the Terms grant us processing rights only.
 
 ---
@@ -378,11 +393,11 @@ Each change runs targeted checks only (the touched packages plus that flow's e2e
 
 ## 14. Milestones
 
-No prototype is in the repo, so this assumes building the worker from scratch: about 8 weeks, against the spec's 7 with a prototype. If the prototype exists, M1 shrinks to porting it.
+There is no prototype codebase: the lat pulldown Reel in the spec was made in a one-off Claude chat. So we build the worker from scratch: about 8 weeks, against the spec's 7. Code from that chat is optional reference only.
 
 | # | Milestone | Deliverables | Exit criteria |
 |---|---|---|---|
-| M0 | Foundations (days 1–3) | Monorepo, CI, contracts pipeline, dev compose, Terraform skeleton, CC0 manifest check, first fixtures sourced | CI green; `pnpm dev` and the worker run locally |
+| M0 | Foundations (days 1–3) | Monorepo, CI, contracts pipeline, dev compose, Terraform skeleton, CC0 manifest check, fixture harvest script + first CC0/PD batch | CI green; `pnpm dev` and the worker run locally |
 | M1 | Pipeline CLI (weeks 1–2) | `musclit render clip.mp4 --style archive` end to end: probe, QC, pose, AI plan, reps, 3 exercises' templates, card renderer, compositor, audio | Lat-pulldown fixture produces a Reel that meets every style rule; ≤120 s on 2 vCPU |
 | M2 | Library and styles (weeks 2–3) | 20-exercise catalogue, about 60 templates via the editor, all 8 styles, placement solver, eval harness, visual snapshots | Eval targets met (§5); no-overlap tests green |
 | M3 | PWA core (weeks 3–4) | PWA shell (manifest, service worker, icons), install overlay, auth with email codes, home, filming guide, resumable upload, checking screens, Check and choose with live preview, logo settings | E2E on iPhone and Pixel emulation, sign-up through Check and choose; installs on real iOS and Android phones |
@@ -399,7 +414,7 @@ No prototype is in the repo, so this assumes building the worker from scratch: a
 
 | When | Item |
 |---|---|
-| Now | Does the prototype exist? If so, share the code · confirm **D4 Better Auth** · OK to **self-film CC0 fixture clips** where no CC0 footage exists |
+| Now | Optional: the code from the "video muscle overlay design" chat, as reference · Optional: may beta users opt in to share clips for private accuracy testing? |
 | M1 | Anthropic API key (requested through a secure form; never pasted in chat) |
 | M3 | Domain (D15) · Resend account/API key |
 | M5 | Stripe account; test keys first, live keys after the **selling entity** is settled (VAT, Stripe Tax, price display incl/excl VAT) |
@@ -414,7 +429,7 @@ No prototype is in the repo, so this assumes building the worker from scratch: a
 | Risk | Mitigation |
 |---|---|
 | Template authoring is the long pole | Build the editor early (M2); anchor templates to landmarks so one template covers many exercises; a coach reviews in batches |
-| CC0 exercise footage is scarce | Self-shoot, dedicated CC0 (§11); log beta uploads (with consent) to see what users actually film |
+| CC0 exercise footage is scarce, especially machine exercises (none found for the lat pulldown) | Harvest every CC0/PD source (§11); crop landscape clips; reuse templates across exercises shared by the same view; optional opt-in beta clips for private evals; log unsupported uploads |
 | Chromium in the worker (memory, startup) | One persistent browser per worker, only a few screenshots per job |
 | Haiku vision misreads an exercise | Catalogue-constrained enums, confidence-based Sonnet fallback, a review step, and the eval run on every change |
 | Live Stripe blocked on the entity/VAT decision | Build and test everything in test mode; going live is a configuration flip |

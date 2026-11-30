@@ -5,7 +5,7 @@ Build plan, decision log (D1–D31) and milestones: `docs/PLAN.md`. Update it ra
 
 ## Standing rules
 - **UX: built for trainers, not tech people.** Consumer only. A mobile-first installable PWA with an install overlay for iOS and Android. Plain words ("Reels left", not credits), one main action per screen, good defaults (`docs/PLAN.md` §7).
-- **Media: CC0 only.** Every third-party photo, video or graphic must be CC0 1.0 or Public Domain Mark (Openverse or Wikimedia Commons, checked per file). Unsplash, Pexels and Pixabay are *not* CC0 and must not be used. Media we create ourselves is dedicated CC0. Every file goes in `media/LICENSES.csv`; CI enforces this.
+- **Media: CC0 only.** Every third-party photo, video or graphic must be CC0 1.0 or Public Domain Mark (Openverse or Wikimedia Commons, checked per file). Unsplash, Pexels and Pixabay are *not* CC0 and must not be used. Media we create ourselves is dedicated CC0. Test clips are general CC0/PD footage; we don't film our own. Every file goes in `media/LICENSES.csv`; CI enforces this.
 - Fonts: SIL OFL only. No secrets in the repo, ever.
 
 ## Product
@@ -93,7 +93,7 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 - Brand name and domain.
 
 ## Spec gaps found on review (decide before building)
-- The "working prototype" worker isn't in this repo yet.
+- There is no prototype codebase: the lat pulldown Reel was made in a one-off Claude chat ("video muscle overlay design"). We build the worker from scratch.
 - The MVP intro says "one visual style", but the table and styles section say 8. Assuming 8.
 - Quality check, pose tracking and the AI plan all run **before payment**, so split the work into an `analyse` job (before payment) and a `render` job (after payment), and rate-limit free analyses per account.
 - In subscription mode, both `checkout.session.completed` and `invoice.paid` fire for month 1. The checkout handler must grant 0 credits for subscriptions.
