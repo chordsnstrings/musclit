@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 export const NAV = [
   ["/admin", "Overview"], ["/admin/pnl", "P&L"], ["/admin/costs", "Cost per video"], ["/admin/videos", "Videos"],
-  ["/admin/customers", "Customers"], ["/admin/subscribers", "Subscribers"], ["/admin/purchases", "Purchases"], ["/admin/credits", "Credits"],
+  ["/admin/funnel", "Funnel"], ["/admin/customers", "Customers"], ["/admin/subscribers", "Subscribers"], ["/admin/purchases", "Purchases"], ["/admin/credits", "Credits"],
   ["/admin/alerts", "Alerts"], ["/admin/audit", "Audit log"], ["/admin/settings", "Costs & prices"],
 ] as const;
 

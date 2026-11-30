@@ -363,7 +363,7 @@ Never shown inside the installed app (`display-mode: standalone` / `navigator.st
 ---
 
 ## 12. Marketing site (launch content)
-- `apps/site`: Astro static site, deployed to DO App Platform as a static site from GitHub via an app spec (`doctl apps create --spec`).
+- **Superseded by D62:** the site is the `(site)` route group in `apps/web`, prerendered, on the same App Platform app.
 - **Pages:** 5 core, 30 exercise, 8 muscle hubs, 6 comparisons, 5 guides, 1 free tool. 55 in total.
 - **Pipeline** (`scripts/content`, Python):
   1. Order the 30 exercises by Bing Webmaster keyword data (`BING_WEBMASTER_API_KEY` from env).
@@ -534,4 +534,16 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
 
     Next, in order: lazy registration (browse before sign-up), resumable uploads, push after Make my Reel, Reels safe-zone re-check, and a note on monthly pricing.
 
+
+
+- **Round 10 (marketing site, 30 Nov 2026):**
+  - **D62 (Decided):** the marketing site lives **inside `apps/web`** as the `(site)` route group, prerendered static pages on the same origin as the app. This replaces §12's separate Astro app: one design system, one deploy, and "Start" flows straight into sign-up with attribution intact.
+    - **Conversion pages:** home (long form: hero with a real Reel, the problem, 4 steps, before/after, styles, what's included, exercises, personas, pricing, promises, FAQ), `/pricing` (plans plus a savings calculator: your time or an editor's fee against Musclit's cheapest option), `/how-it-works` (built from `filming-guide.yaml`), `/styles`, `/faq`, and `/for/{personal-trainers,gym-owners,fitness-creators}`. A phone-only sticky "Start" bar shows after the hero.
+    - **Search pages** come from researched YAML in `packages/content/site/`: 12 exercises (`exercises-1/2.yaml`; the muscles and roles come from the catalogue), 8 muscle hubs, 5 guides and 6 comparisons, plus `research.yaml` for the calculator. Every claim has a source shown on the page. Subagents with web research wrote them, because no Claude API key was available for the §12 batch pipeline. Refresh: edit the YAML and bump `CONTENT_UPDATED` in `lib/site/seo.ts`.
+    - **Free tool:** `/tools/body-map` (tap muscles or start from a lift, save a post or story PNG, with a small "Made with musclit.com" line).
+    - **Legal:** `/terms`, `/privacy` and `/credits` (generated from `media/LICENSES.csv`, public files only). The selling entity, address and governing law are still to be added (open question).
+    - **SEO:** canonical, Open Graph and JSON-LD (Organization, WebSite, SoftwareApplication with offers, FAQPage, Article, BreadcrumbList), `sitemap.xml` and `/llms.txt`. `robots.txt` blocks everything unless `SITE_INDEXABLE=true` (set it once the real domain is live, then redeploy). `NEXT_PUBLIC_APP_URL` is a build argument, because static pages bake in their URLs.
+    - **Attribution (first-party, no third-party trackers):** the `ml_src` cookie holds the first page, the referring host and utm_*, and the sign-up form adds `ml_cta` (which button). A Better Auth `user.create.after` hook saves them to `signup_sources`. `/api/t` counts page views per path per day with no identifiers (`page_views`). `/admin/funnel` shows views → sign-ups → verified → upload → Reel → paid by landing page, source, button and campaign, with a CSV export.
+    - **Copy rules:** no testimonials, user counts or ratings until real ones exist. Pauses are "at the key point of each rep", since some lifts pause at the top (deadlift lockout). "About two minutes" means making the Reel; the upload and check come first.
+    - **Open, from the research:** the content agents flagged catalogue roles that studies don't fully back: deadlift (lower back and quads are more active than glutes and hamstrings), lunge (quads over glutes; hamstrings are closer to an assist, and the cue "Control the way down" belongs to the quads), push-up and bench (triceps about equal to chest), plus muscles with no catalogue id (rhomboids, adductors, side delts, brachialis). Review before launch; the pages show the catalogue's roles.
 

@@ -1,0 +1,491 @@
+# Muscle-group hub pages for the marketing site (8 hubs).
+# Muscle ids match packages/catalogue/catalogue.yaml. The exercise list per hub is added by code from
+# the catalogue. Every anatomy claim is backed by a source listed under that hub (all opened 2026-11-30).
+# Camera angles in muscle_notes follow the catalogue's filming views.
+
+back:
+  name: Back
+  muscles: [lats, traps, erectors, rear_delts]
+  answer: >-
+    Your back is built in layers. The lats and traps sit near the surface and move your arms and
+    shoulder blades, and the rear delts pull your upper arms back. Underneath, the erector spinae run
+    along your spine to straighten it and help control your posture.
+  intro: >-
+    Back training covers two jobs. Pulls, such as pull-ups and lat pulldowns, train the muscles that
+    bring your arms down and back and move your shoulder blades. Hinges, such as the deadlift, train
+    the muscles along your spine that hold it straight while you bend at the hips. On video the two
+    look very different, so film each from the angle that shows the working muscle: from behind for
+    pulls, side-on for hinges.
+  muscle_notes:
+    lats: >-
+      Your lats spread from your mid and lower spine, pelvis and lower ribs to your upper arm, and they
+      pull the arm down, back and in, and turn it inwards. Film pull-ups and lat pulldowns from behind,
+      centred on your spine, so the sides of your back face the camera.
+    traps: >-
+      Your traps move your shoulder blades: the upper fibres lift and rotate them, the middle fibres
+      pull them back and the lower fibres pull them down. Film them from behind in pull-ups and
+      pulldowns, and side-on in deadlifts.
+    erectors: >-
+      The erector spinae are three columns of muscle on each side of your spine that straighten your
+      back when both sides work and bend it to the side when one side works. Film deadlifts, squats and
+      kettlebell swings side-on at hip height, so the line of your back is clear.
+    rear_delts: >-
+      Your rear delts are the back part of the shoulder muscle, and they pull your upper arm back and
+      turn it outwards. Film pull-ups and lat pulldowns from behind, where the back of each shoulder
+      faces the camera.
+  training_tips:
+    - "Start each pull by drawing your shoulder blades down and back, then bring your elbows down to your sides."
+    - "Use the pulldown grip you control best. A 2025 study of trained men found that changing grip type and width did not clearly change lat activity."
+    - "For more rear-delt work on pulldowns, try a wide overhand grip with a slight lean back. In the same study, that version drew more on the rear delts than sitting upright."
+    - "When you hinge, keep your back flat and braced and let your hips do the bending."
+  posting_tips:
+    - "Film pull-ups and lat pulldowns from directly behind, centred on your spine, with the bar and both elbows in view."
+    - "Film deadlifts side-on at hip height, with the bar side-on to the camera."
+    - "Wear a fitted top, or train shirtless, in a colour that stands out from the wall, so the outline of your back is easy to follow."
+    - "Stand where the light falls on your back. A bright window or lamp behind you turns you into a silhouette."
+  faq:
+    - q: Which muscles does a lat pulldown work?
+      a: >-
+        Mainly your lats, which pull your arms down and back towards your sides. Your biceps bend your
+        elbows as you pull, and your rear delts and traps help move your upper arms and shoulder blades.
+    - q: Do I need a wide grip to train my lats?
+      a: >-
+        Not necessarily. In a 2025 study of 40 trained men, changing grip type and width on the lat
+        pulldown did not clearly change lat activity. Choose the grip that lets you pull with good form.
+    - q: Are the traps a back muscle or a neck muscle?
+      a: >-
+        The trapezius is counted as a back muscle, the most superficial one. It starts at the base of
+        your skull and runs down your neck and upper back to the middle of your back, then attaches to
+        your collarbone and shoulder blade.
+    - q: What do the erector spinae do?
+      a: >-
+        They straighten your spine when both sides work together and bend it to the side when one side
+        works alone. They belong to the deep back muscles, which move your spine and help control your
+        posture.
+  sources:
+    - {title: The Superficial Back Muscles, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/back/muscles/superficial/"}
+    - {title: The Intrinsic Back Muscles, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/back/muscles/intrinsic/"}
+    - {title: The Intrinsic Muscles of the Shoulder, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic/"}
+    - {title: Muscles of the Upper Arm, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/upper-arm/"}
+    - title: "Electromyographic Analysis of Back Muscle Activation During Lat Pulldown Exercise: Effects of Grip Variations and Forearm Orientation (Buonsenso et al., 2025)"
+      publisher: Journal of Functional Morphology and Kinesiology (PubMed Central)
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12452428/"
+
+chest:
+  name: Chest
+  muscles: [pecs]
+  answer: >-
+    Your chest is mainly the pectoralis major, a large fan-shaped muscle with an upper (clavicular)
+    head and a lower (sternocostal) head. It pulls your upper arm in towards your body and turns it
+    inwards, and the upper head also helps lift your arm forwards.
+  intro: >-
+    Chest training is mostly pressing: push-ups, the bench press and their variations. Your pecs pull
+    your upper arms in across your body, while your front delts and triceps help push the weight away.
+    Changing the bench angle shifts some of the work between the upper and lower parts of the chest
+    and the front of the shoulder. On video, side-on is the angle that shows a press clearly.
+  muscle_notes:
+    pecs: >-
+      Your pecs pull your upper arm in towards your body and turn it inwards, and the upper fibres also
+      help lift the arm forwards. Film push-ups and the bench press side-on, so the bar path, your elbow
+      and the depth of each rep are clear.
+  training_tips:
+    - "Make a flat bench your main press. In a 2020 study of 30 trained adults, the middle and lower chest were most active with the bench flat."
+    - "Add an incline of about 30 degrees to bias the upper chest. The same study found upper-chest activity peaked at that angle."
+    - "If the chest is the goal, keep the incline at 45 degrees or less. Steeper angles moved more of the work onto the front delts."
+    - "Keep a straight line from head to heels in push-ups, and lower to the same depth on every rep."
+  posting_tips:
+    - "Film side-on: at bench height for the bench press, and low, at about knee height, for push-ups."
+    - "Keep the bar, your elbow and your chest in the shot at the bottom of every rep."
+    - "Wear a fitted top in a colour that contrasts with the bench and the wall, so the outline of your chest is easy to see."
+    - "Push-ups and the flat bench press read clearly side-on, because the viewer sees the whole range of each rep in one view."
+  faq:
+    - q: Which muscles does the bench press work?
+      a: >-
+        Mainly your chest. Your front delts help lift your upper arms and your triceps straighten your
+        elbows as you press. In one study, triceps activity stayed about the same at every bench angle
+        tested.
+    - q: Does the incline bench press work the upper chest more?
+      a: >-
+        In a 2020 study of 30 trained adults, upper-chest activity was highest at a 30-degree incline.
+        At angles above 45 degrees, the front delts did more of the work and the chest less.
+    - q: What are the two heads of the chest muscle?
+      a: >-
+        The clavicular head starts on the inner part of your collarbone, and the sternocostal head
+        starts on your breastbone and upper rib cartilages. Both attach to the front of your upper arm
+        bone, and only the clavicular head also lifts the arm forwards.
+    - q: Why film chest exercises side-on?
+      a: >-
+        From the side you can see the bar path, your elbow angle and how deep each rep goes. From the
+        front, the bar and your arms hide much of the chest.
+  sources:
+    - {title: Muscles of the Pectoral Region, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/pectoral-region/"}
+    - {title: The Intrinsic Muscles of the Shoulder, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic/"}
+    - {title: Muscles of the Upper Arm, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/upper-arm/"}
+    - title: "Effect of Five Bench Inclinations on the Electromyographic Activity of the Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press Exercise (Rodríguez-Ridao et al., 2020)"
+      publisher: International Journal of Environmental Research and Public Health (PubMed Central)
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/"
+
+shoulders:
+  name: Shoulders
+  muscles: [front_delts, rear_delts, traps]
+  answer: >-
+    Your shoulder is shaped mainly by the deltoid, which has front, middle and rear parts. The front
+    delts lift your arm forwards and the rear delts pull it back. The trapezius lifts, rotates and pulls
+    back your shoulder blades.
+  intro: >-
+    Shoulder training covers pressing overhead, lifting the arm and pulling it back. The front of the
+    deltoid works in presses, the rear works when you pull your arm back, and the middle part is the
+    main muscle that lifts your arm out to the side. Your trapezius and the serratus anterior on your
+    ribs rotate your shoulder blade upwards as your arm goes overhead. Because the shoulder moves in many
+    directions, the camera angle depends on the lift: face-on for overhead presses, from behind for
+    pulls.
+  muscle_notes:
+    front_delts: >-
+      Your front delts lift your arm forwards and turn it inwards, so they work in overhead presses,
+      bench presses and push-ups. Film overhead presses face-on at chest height, and presses on a bench
+      or the floor side-on.
+    rear_delts: >-
+      Your rear delts pull your arm back and turn it outwards, so they work in pulls such as pull-ups
+      and lat pulldowns. Film those from behind, where the back of each shoulder faces the camera.
+    traps: >-
+      Your upper traps lift your shoulder blades and rotate them as your arm rises, while the middle and
+      lower fibres pull them back and down. Film overhead presses face-on, where the upper traps sit
+      either side of your neck, and pulls from behind.
+  training_tips:
+    - "Brace your trunk before you press overhead, and keep your ribs down rather than leaning back."
+    - "Let your shoulder blades move. They rotate upwards as your arm goes overhead, so don't pin them back at the top of a press."
+    - "Balance presses with pulls. Presses use the front delts, while pulling your arm back uses the rear delts."
+    - "Use a steep incline on purpose for shoulder work. In one study, front-delt activity on the incline press was highest at 60 degrees."
+  posting_tips:
+    - "Film overhead presses face-on, phone at chest height and about 3 m away, with room above your hands at the top."
+    - "Turn your back to the camera for rear-delt work such as pulldowns and pull-ups."
+    - "A sleeveless or short-sleeved fitted top, in a colour that contrasts with the background, shows the whole shoulder."
+    - "Face the window or the gym lights. A bright light behind you hides the shape of your shoulders."
+  faq:
+    - q: What are the three parts of the deltoid?
+      a: >-
+        The front part starts on your collarbone, the middle part on the top of your shoulder blade (the
+        acromion) and the rear part on the spine of your shoulder blade. All three attach to the outside
+        of your upper arm. The front lifts the arm forwards, the middle lifts it out to the side and the
+        rear pulls it back.
+    - q: Which muscles does the overhead press work?
+      a: >-
+        Mainly your front delts, which lift your arms. Your triceps straighten your elbows, and your
+        traps rotate your shoulder blades upwards as your arms rise.
+    - q: Are the traps part of the shoulders or the back?
+      a: >-
+        Anatomy books count the trapezius as a superficial back muscle. It attaches to your collarbone
+        and shoulder blade, though, and moves the shoulder blade, so it matters for shoulder training
+        too.
+    - q: Why do I feel my shoulders on the incline bench press?
+      a: >-
+        The steeper the bench, the more the front delts help. In a 2020 study, front-delt activity was
+        highest at a 60-degree incline, and angles above 45 degrees reduced the chest's share of the
+        work.
+  sources:
+    - {title: The Intrinsic Muscles of the Shoulder, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic/"}
+    - {title: The Superficial Back Muscles, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/back/muscles/superficial/"}
+    - {title: Muscles of the Pectoral Region, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/pectoral-region/"}
+    - {title: Muscles of the Upper Arm, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/upper-arm/"}
+    - title: "Effect of Five Bench Inclinations on the Electromyographic Activity of the Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press Exercise (Rodríguez-Ridao et al., 2020)"
+      publisher: International Journal of Environmental Research and Public Health (PubMed Central)
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/"
+
+arms:
+  name: Arms
+  muscles: [biceps, triceps, forearms]
+  answer: >-
+    Your upper arm has the biceps at the front, which bends your elbow and turns your palm up, and the
+    triceps at the back, which straightens your elbow. The forearm flexors, on the palm side of your
+    forearm, bend your wrist and close your fingers, which is how you grip.
+  intro: >-
+    Arm training covers bending the elbow, straightening it and gripping. Curls train the biceps,
+    presses and push-ups train the triceps, and anything you hold hard, from a deadlift bar to a
+    kettlebell, trains the forearm flexors. Arms are small on screen, so film close enough and square to
+    the movement.
+  muscle_notes:
+    biceps: >-
+      Your biceps bend your elbow and turn your palm to face up, and they also help lift your arm
+      forwards at the shoulder. Film curls face-on at chest height, with your elbows by your sides and
+      both arms in view.
+    triceps: >-
+      Your triceps straighten your elbow, and the long head also starts on your shoulder blade. Film
+      push-ups and the bench press side-on so your elbow angle is clear, and overhead presses face-on.
+    forearms: >-
+      Your forearm flexors bend your wrist and fingers, so they work whenever you grip a bar, dumbbell or
+      kettlebell. Film curls face-on, where both forearms face the camera, and deadlifts side-on.
+  training_tips:
+    - "Turn your palms fully up as you curl. The biceps turns the forearm palm-up as well as bending the elbow."
+    - "Keep your elbows by your sides during curls, so the elbow does the bending rather than your shoulders swinging the weight."
+    - "Straighten your elbows fully at the top of presses and push-ups. Straightening the elbow is the triceps' job."
+    - "Grip the bar hard on deadlifts, pull-ups and swings. Closing your fingers around it is the forearm flexors' job."
+  posting_tips:
+    - "Film curls face-on at chest height, about 2.5 m away, with both arms in view."
+    - "Wear short sleeves or a sleeveless top, so the whole upper arm and forearm are visible."
+    - "Use a plain background that contrasts with your skin and top, so the outline of each arm stands out."
+    - "Curls read clearly face-on. For the triceps, push-ups and the bench press read best side-on, where the elbow bends and straightens across the frame."
+  faq:
+    - q: What does the biceps do besides bending the elbow?
+      a: >-
+        It turns your forearm so your palm faces up, and it helps lift your arm forwards at the shoulder.
+        Both of its heads start on your shoulder blade and attach just below the elbow.
+    - q: How many heads does the triceps have?
+      a: >-
+        Three. The long head starts on your shoulder blade, and the lateral and medial heads start on
+        your upper arm bone. All three join one tendon that attaches to the point of your elbow.
+    - q: What are the forearm flexors?
+      a: >-
+        They are the muscles on the palm side of your forearm, arranged in three layers. Most of the
+        surface ones start from a shared tendon on the inner bump of your elbow, and together they bend
+        your wrist and fingers and turn your palm down.
+    - q: Why do my biceps work in pull-ups?
+      a: >-
+        You bend your elbows to pull yourself up, and bending the elbow is one of the biceps' jobs. The
+        brachialis, which lies under the biceps, bends the elbow too.
+  sources:
+    - {title: Muscles of the Upper Arm, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/upper-arm/"}
+    - {title: Muscles in the Anterior Compartment of the Forearm, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/upper-limb/muscles/anterior-forearm/"}
+
+core:
+  name: Core
+  muscles: [abs, erectors]
+  answer: >-
+    Here, your core means the muscles that bend and straighten your trunk. The rectus abdominis at the
+    front bends your trunk forwards and, with the other stomach muscles, squeezes your abdomen to raise
+    the pressure inside it. The erector spinae along your back straighten your spine and help control
+    your posture.
+  intro: >-
+    Core training is about the front and back of your trunk working as a pair. The abs bend your trunk
+    forwards and steady your pelvis, and the erector spinae straighten your spine. Many lifts work both
+    at once: in kettlebell swings, for example, researchers have measured activity in both the abs and
+    the erector spinae. On video, the core reads best side-on, where any sag or arch in your trunk is
+    easy to see.
+  muscle_notes:
+    abs: >-
+      Your rectus abdominis bends your trunk forwards, steadies your pelvis and helps squeeze your
+      abdomen. Film push-ups side-on with the phone low, so you can see whether your trunk stays
+      straight, and overhead presses face-on.
+    erectors: >-
+      Your erector spinae run from your pelvis and sacrum up both sides of your spine, and they
+      straighten it when both sides work and bend it to the side when one side works. Film deadlifts,
+      squats and kettlebell swings side-on at hip height, so the line of your back is clear.
+  training_tips:
+    - "Brace before each rep: breathe in, then tighten your stomach all round. Working together, your stomach muscles raise the pressure inside your abdomen."
+    - "Include some exercises that curl your trunk forwards, such as crunches. Bending the trunk forwards is the movement the rectus abdominis makes."
+    - "Give your lower back direct work too, such as back extensions, since the erector spinae straighten your spine."
+    - "Mix one-arm and two-arm kettlebell swings. In one study, the one-arm swing worked the erector spinae more on the side opposite the bell, and the two-arm swing worked the abs more."
+  posting_tips:
+    - "Film push-ups and planks side-on with the phone low, at about knee height, so the line from head to heels is easy to judge."
+    - "Film swings and deadlifts side-on at hip height, so the line of your back shows through the whole rep."
+    - "Wear a fitted top in a colour that contrasts with the wall, tucked in so nothing hangs over your waist."
+    - "Face the window or the gym lights. Light from the front or above shows the shape of your trunk; light from behind hides it."
+  faq:
+    - q: Which muscle is the six-pack?
+      a: >-
+        The rectus abdominis, the long, paired muscle either side of the midline of your stomach. Strips
+        of fibrous tissue cross it at several points, and these, with the line down the middle, give the
+        six-pack look when the muscle is well developed.
+    - q: Is the lower back part of the core?
+      a: >-
+        On this page, yes. The erector spinae run up both sides of your spine from your sacrum and
+        pelvis, and they straighten your spine and help control your posture while the abs work at the
+        front.
+    - q: Do kettlebell swings work the abs?
+      a: >-
+        Yes. A 2019 study of resistance-trained men measured rectus abdominis activity during swings, and
+        found it was higher in the two-arm swing than in the one-arm swing. The erector spinae worked in
+        both versions.
+    - q: What does bracing do?
+      a: >-
+        Bracing means tightening your stomach muscles together before you lift. Working as a group, they
+        squeeze your abdomen and raise the pressure inside it.
+  sources:
+    - {title: Rectus abdominis muscle, publisher: Kenhub, url: "https://www.kenhub.com/en/library/anatomy/rectus-abdominis-muscle"}
+    - {title: The Anterolateral Abdominal Wall, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/abdomen/muscles/abdominal-wall/"}
+    - {title: The Intrinsic Back Muscles, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/back/muscles/intrinsic/"}
+    - title: "Trunk Muscle Activity in One- and Two-Armed American Kettlebell Swing in Resistance-Trained Men (Andersen et al., 2019)"
+      publisher: Sports Medicine International Open (PubMed Central)
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6428676/"
+
+glutes:
+  name: Glutes
+  muscles: [glutes]
+  answer: >-
+    The gluteus maximus is the largest and most superficial of your buttock muscles, and it gives the
+    buttocks their shape. It is the main muscle that straightens your hip, as when you stand up from a
+    squat, and it helps turn your thigh outwards.
+  intro: >-
+    Glute training is hip extension. Squats, lunges, deadlifts, hip thrusts and kettlebell swings all
+    finish with your hips straightening, and that is the gluteus maximus' main job. It is used mainly
+    when force is needed, such as in running and climbing. On video, side-on filming shows your hips
+    opening and closing clearly.
+  muscle_notes:
+    glutes: >-
+      Your glutes straighten your hip and help turn your thigh outwards, and they come in mainly when
+      force is needed, such as in running and climbing. Film squats, lunges, deadlifts and swings
+      side-on at hip height, so your hips straightening at the top of each rep are clear.
+  training_tips:
+    - "Use step-ups. In a 2020 review of 16 studies, step-ups and their variations showed the highest glute activity of the exercises compared."
+    - "Hip thrusts, deadlifts, lunges, split squats and squats also showed high glute activity in that review, so pick the ones that suit you or your client."
+    - "Finish each rep standing fully tall with your glutes squeezed, since straightening the hip is their main job."
+    - "Film and check your technique. The same review noted that glute activity can vary a lot with changes in technique."
+  posting_tips:
+    - "Film side-on at hip height, about 2.5 to 3 m away."
+    - "Wear fitted shorts or leggings in a colour that contrasts with the background, and avoid long, loose tops that cover your hips."
+    - "Keep your hips in frame at the top and bottom of every rep, and leave room in front of you for a kettlebell's arc."
+    - "Hip thrusts, swings and deadlifts read clearly side-on, because the hips move through a big range across the frame."
+  faq:
+    - q: What is the best exercise for the glutes?
+      a: >-
+        In a 2020 review, step-ups and their variations showed the highest glute activity, followed by
+        loaded lifts such as deadlifts, hip thrusts, lunges and squats. The authors suggest choosing the
+        exercise that best fits each person's needs.
+    - q: Do squats work the glutes?
+      a: >-
+        Yes. In the same review, squat variations such as the split squat and belt squat were among the
+        exercises with very high glute activity, alongside lunges and deadlifts.
+    - q: Do kettlebell swings work the glutes?
+      a: >-
+        Yes. In a 2015 study, both two-handed and one-handed swings recruited the gluteus maximus and the
+        hamstrings enough to strengthen them.
+    - q: Where does the gluteus maximus attach?
+      a: >-
+        It starts on the back of your pelvis, sacrum and tailbone. Its fibres slope down across the
+        buttock to attach to the top of your thigh bone and the iliotibial tract on the outside of your
+        thigh.
+  sources:
+    - {title: Muscles of the Gluteal Region, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/lower-limb/muscles/gluteal-region/"}
+    - title: "Gluteus Maximus Activation during Common Strength and Hypertrophy Exercises: A Systematic Review (Krause Neto et al., 2020)"
+      publisher: Journal of Sports Science and Medicine
+      url: "https://www.jssm.org/jssm-19-195.xml-Fulltext"
+    - title: "EMG Analysis and Sagittal Plane Kinematics of the Two-Handed and Single-Handed Kettlebell Swing: A Descriptive Study (Van Gelder et al., 2015)"
+      publisher: International Journal of Sports Physical Therapy (PubMed Central)
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/"
+
+legs:
+  name: Legs
+  muscles: [quads, hamstrings, calves]
+  answer: >-
+    Three muscle groups do most of the work in your legs. The quadriceps at the front of the thigh
+    straighten your knee, and the hamstrings at the back bend your knee and help straighten your hip.
+    The calf muscles point your foot down, which lifts your heel when you stand.
+  intro: >-
+    Leg training covers squats, lunges, hinges and calf work. Squats and lunges straighten the knee
+    under load, which is the quads' job. Hinges such as the Romanian deadlift straighten the hip, where
+    the hamstrings help, and calf raises work the ankle. On video, most leg lifts are filmed side-on,
+    where your knees, hips and back are all visible.
+  muscle_notes:
+    quads: >-
+      Your quads are four muscles that straighten your knee, and one of them, the rectus femoris, also
+      crosses the hip to help lift your thigh. Film squats and lunges side-on at hip height, so the knee
+      angle at the bottom of each rep is clear.
+    hamstrings: >-
+      Your hamstrings bend your knee and straighten your hip, so they work in both leg curls and hip
+      hinges. Film squats, lunges and deadlifts side-on at hip height, so your hips and knees both stay
+      in view.
+    calves: >-
+      Your gastrocnemius gives the calf its shape, and it points your foot down and helps bend your
+      knee. Film calf raises side-on with the phone low, at about knee height, so the heel lift is easy
+      to see.
+  training_tips:
+    - "Squat to a depth you can control with your back braced, and keep your knees tracking over your toes."
+    - "Train the hamstrings at both joints: hinges such as the Romanian deadlift work them at the hip, and leg curls work them at the knee."
+    - "Do calf raises with straight knees as well as bent. The gastrocnemius crosses the knee, while the soleus underneath it does not."
+    - "Include single-leg work such as lunges and split squats, so each leg does its share."
+  posting_tips:
+    - "Film side-on at hip height, about 2.5 to 3 m away, so your knees, hips and back all show."
+    - "For lunges, step back to about 3 m so both knees and the step stay in shot."
+    - "Wear shorts or fitted leggings in a colour that contrasts with the floor and the wall. Loose trousers hide the knee angle."
+    - "For calf raises, set the phone low and stand side-on on a step, so the full heel drop and lift are visible."
+  faq:
+    - q: What are the four quadriceps muscles?
+      a: >-
+        The rectus femoris and the three vastus muscles: vastus lateralis, vastus intermedius and vastus
+        medialis. They attach to your kneecap through the quadriceps tendon, and a ligament ties the
+        kneecap to your shin bone. Only the rectus femoris crosses the hip as well as the knee.
+    - q: Which muscles make up the hamstrings?
+      a: >-
+        The biceps femoris, semitendinosus and semimembranosus. Most of them start on your sit bone (the
+        ischial tuberosity) and attach below the knee, which is why they act at both the hip and the knee.
+    - q: What is the difference between the gastrocnemius and the soleus?
+      a: >-
+        The gastrocnemius is the surface calf muscle and starts above the knee, so it points the foot and
+        helps bend the knee. The soleus is a flat muscle underneath it that starts below the knee and only
+        points the foot. Both join to form the Achilles tendon, which attaches to your heel bone.
+    - q: Which exercises work the hamstrings?
+      a: >-
+        In a 2021 study of elite female handball players, the hip thrust, kettlebell swing and Romanian
+        deadlift all produced high hamstring activity. The hip thrust gave the highest overall activity,
+        while the swing and Romanian deadlift worked the inner hamstring more than the outer one.
+  sources:
+    - {title: Muscles in the Anterior Compartment of the Thigh, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/lower-limb/muscles/thigh/anterior-compartment/"}
+    - {title: Muscles in the Posterior Compartment of the Thigh, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/lower-limb/muscles/thigh/hamstrings/"}
+    - {title: Muscles in the Posterior Compartment of the Leg, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/lower-limb/muscles/leg/posterior-compartment/"}
+    - title: "Medio-Lateral Hamstring Muscle Activity in Unilateral vs. Bilateral Strength Exercises in Female Team Handball Players: A Cross-Sectional Study (Sørensen et al., 2021)"
+      publisher: International Journal of Sports Physical Therapy (PubMed Central)
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8168984/"
+
+posterior-chain:
+  name: Posterior chain
+  muscles: [glutes, hamstrings, erectors]
+  answer: >-
+    The posterior chain is a training term for the muscles along the back of your body that work
+    together when you hinge at the hips. Here it means the glutes and hamstrings, which straighten your
+    hip, and the erector spinae, which straighten your spine and hold it in line.
+  intro: >-
+    Posterior-chain training is built on the hip hinge: deadlifts, kettlebell swings and their
+    variations. You push your hips back with your back flat, then drive your hips forwards to stand tall.
+    The glutes and hamstrings drive the movement and the erector spinae keep your back in line. Every
+    hinge is best filmed side-on at hip height, where the hips, back and knees all show.
+  muscle_notes:
+    glutes: >-
+      Your glutes are the main muscles that straighten your hip, and they come in mainly when force is
+      needed. Film deadlifts and swings side-on at hip height, so you can see your hips straighten at
+      the top of each rep.
+    hamstrings: >-
+      Your hamstrings straighten your hip and bend your knee, and in one kettlebell swing study the
+      biceps femoris, one of the hamstrings, switched on before the glutes. Film swings and deadlifts side-on at hip height, so the hinge and
+      the knee bend are both clear.
+    erectors: >-
+      Your erector spinae run from your pelvis and sacrum up both sides of your spine and straighten it,
+      which keeps your back extended while you hinge. Film side-on so the line from hips to shoulders
+      is clear.
+  training_tips:
+    - "Learn the hinge before adding load: push your hips back with a slight knee bend and a flat back."
+    - "Use kettlebell swings as well as deadlifts. In a 2015 study, both two-handed and one-handed swings recruited the glutes and hamstrings enough to strengthen them."
+    - "Finish each rep standing tall with your hips fully forward and your glutes tight, without leaning back."
+    - "Keep the bar close to your legs on deadlifts, and let the bell float in swings so your hips, not your arms, move it."
+  posting_tips:
+    - "Film every hinge side-on at hip height, 2.5 to 3 m away. For deadlifts, have the bar side-on to the camera."
+    - "Leave room in front of you for the kettlebell's arc, so the bell stays in frame at the top."
+    - "Wear fitted shorts or leggings and a top that doesn't ride up, in colours that contrast with the wall, so the line from shoulder to hip to knee is clear."
+    - "Deadlifts and swings read clearly side-on, because your hips travel a long way back and forwards across the frame."
+  faq:
+    - q: What is the posterior chain?
+      a: >-
+        It is a training term for the muscles on the back of your body that work together in hinges such
+        as deadlifts and swings. On this page it means the glutes, hamstrings and erector spinae.
+    - q: Which muscle switches on first in a kettlebell swing?
+      a: >-
+        In a 2015 study of college-age adults, the biceps femoris, one of the hamstrings, was the first of
+        the measured hip muscles to activate. The gluteus maximus and gluteus medius followed.
+    - q: Do deadlifts train the glutes or the back?
+      a: >-
+        Both. In a 2020 review, conventional and hex bar deadlifts were among the exercises with very
+        high glute activity. Your hamstrings also help straighten your hip, and your erector spinae keep
+        your spine extended.
+    - q: Where do the hamstrings attach?
+      a: >-
+        Most of them start on your sit bone (the ischial tuberosity) at the bottom of your pelvis, and they
+        attach below the knee on the bones of your lower leg. That is why they act at both the hip and the
+        knee.
+  sources:
+    - {title: Muscles of the Gluteal Region, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/lower-limb/muscles/gluteal-region/"}
+    - {title: Muscles in the Posterior Compartment of the Thigh, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/lower-limb/muscles/thigh/hamstrings/"}
+    - {title: The Intrinsic Back Muscles, publisher: TeachMeAnatomy, url: "https://teachmeanatomy.info/back/muscles/intrinsic/"}
+    - title: "EMG Analysis and Sagittal Plane Kinematics of the Two-Handed and Single-Handed Kettlebell Swing: A Descriptive Study (Van Gelder et al., 2015)"
+      publisher: International Journal of Sports Physical Therapy (PubMed Central)
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/"
+    - title: "Gluteus Maximus Activation during Common Strength and Hypertrophy Exercises: A Systematic Review (Krause Neto et al., 2020)"
+      publisher: Journal of Sports Science and Medicine
+      url: "https://www.jssm.org/jssm-19-195.xml-Fulltext"

@@ -1,0 +1,515 @@
+# Comparison pages for the marketing site (6 pages).
+# Every fact about another product comes from the pages listed under its `sources`,
+# opened on the `checked` date. Musclit facts are limited to the approved list.
+#
+# Sixth comparison: we looked for a product that automatically adds muscle overlays
+# tracked to the body on an uploaded workout clip and found none with a public website.
+# Closest finds: CCreation Gym Video Editor (muscle-map graphics you place yourself),
+# Pippit "muscle highlight" templates (customisable templates, no tracking stated) and
+# form-check apps that draw skeleton overlays (no muscles). So the sixth page compares
+# against VN, a widely used free phone editor, confirmed still available (App Store
+# update in November 2026, downloads on vlognow.me).
+#
+# Not verifiable on 2026-11-30: canva.com, fiverr.com and upwork.com refuse automated
+# access, so Canva facts come from its App Store listing only and freelance prices come
+# from published guides and a public Freelancer.com job. No Canva watermark claim and no
+# Fiverr or Upwork fee claims are made.
+
+musclit-vs-capcut:
+  name: CapCut
+  title: "Musclit vs CapCut for muscle-overlay Reels"
+  description: "Musclit adds tracked muscle overlays to your gym clip in about 2 minutes. CapCut is a free, all-round editor. Compare time, cost and control."
+  answer: >-
+    Pick Musclit if you want a muscle-overlay Reel from one exercise clip in about
+    2 minutes, without editing it yourself. Pick CapCut if you want a free, all-round
+    editor with full creative control and you're happy to build any muscle graphics by
+    hand. You can also use both: Musclit for the overlay, CapCut for anything else.
+  checked: 2026-11-30
+  rows:
+    - feature: "Muscle overlays"
+      musclit: "Automatic, tracked to the body"
+      other: "Not a listed feature; you add graphics yourself"
+    - feature: "Pauses at rep bottoms"
+      musclit: "Automatic freeze-frames you can nudge"
+      other: "Not automatic"
+    - feature: "Time per Reel"
+      musclit: "About 2 minutes after upload"
+      other: "Depends on how much you edit"
+    - feature: "Price"
+      musclit: "$2 a Reel, $1.50 each in a pack of 90, or 10 a month for $19.99"
+      other: "Free plan; Pro listed at $19.99 a month or $179.99 a year"
+    - feature: "Watermark"
+      musclit: "Never"
+      other: "None for subscribers; mobile exports with Pro items carry one if you don't upgrade"
+    - feature: "Export"
+      musclit: "1080×1920 MP4"
+      other: "Up to 4K at 60 fps for subscribers"
+    - feature: "Creative control"
+      musclit: "One format with 8 styles"
+      other: "Full editor with templates, effects, fonts, music and stickers"
+    - feature: "Your footage"
+      musclit: "Never altered: no filters or colour changes"
+      other: "Colour tools such as LUTs if you want them"
+  sections:
+    - heading: "What each one does"
+      body: |
+        **Musclit** does one job. You upload a phone clip of one exercise, and it adds red muscle overlays that follow the body, freeze-frame pauses at the bottom of each rep and muscle cards with a one-line cue. You get a 1080×1920 MP4 and a suggested caption with hashtags.
+
+        **CapCut** is a general video editor from ByteDance. It has templates, effects, music and AI tools, including auto-editing that turns clips into highlight videos. Its desktop app has camera tracking that can follow a face, body or hand. It doesn't list a feature that draws muscle overlays for you.
+    - heading: "Making a muscle-overlay Reel"
+      body: |
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+
+        In CapCut, you build the same effect yourself. You find each rep bottom, add the pauses, draw or import muscle shapes, keep them on the body as it moves, then add the cards. How long that takes depends on your skill and the clip.
+    - heading: "What it costs"
+      body: |
+        CapCut has a free plan. Its pricing page lists Pro at $19.99 a month or $179.99 a year, and says prices can vary by region and platform. On mobile, if your project uses Pro items and you don't upgrade, the export carries a CapCut watermark.
+
+        Musclit has no free tier. You pay per Reel:
+
+        - $2 for one Reel
+        - $135 for 90 Reels ($1.50 each)
+        - $19.99 a month for 10 Reels
+
+        Reels never expire, you pay only after you've reviewed the plan, and there's never a watermark.
+    - heading: "Limits to know"
+      body: |
+        Musclit handles one exercise per clip, up to 60 seconds, with one person in frame. It covers 12 exercises at launch and works in English only. It doesn't post for you: you download the MP4 and post it yourself. It never changes your footage, so there are no filters or colour tweaks.
+
+        CapCut isn't tied to one exercise or a set format, but the overlay work is yours to do.
+  choose_other:
+    - "You want a free editor and have time to build overlays yourself."
+    - "Your video covers several exercises or people, or runs longer than 60 seconds."
+    - "You want music, transitions, colour tools and templates in the same app."
+  faq:
+    - q: "Can CapCut add muscle overlays automatically?"
+      a: "CapCut's official pages don't list a muscle-overlay feature. You can add your own graphics, and the desktop app's camera tracking can follow a face, body or hand. Musclit adds tracked muscle overlays for you."
+    - q: "Is Musclit cheaper than CapCut?"
+      a: "Not in money. CapCut has a free plan, and Musclit costs $1.50 to $2 per Reel. The trade is time: Musclit makes a muscle-overlay Reel in about 2 minutes without you editing the video."
+    - q: "Can I use both?"
+      a: "Yes. Musclit gives you a 1080×1920 MP4 with no watermark, so you can open it in CapCut to trim it or add music before you post."
+    - q: "Does Musclit add a watermark?"
+      a: "Never. You can add your own logo if you want to, or leave it off."
+  sources:
+    - title: "CapCut pricing"
+      publisher: "CapCut"
+      url: "https://www.capcut.com/pricing"
+    - title: "Why am I prompted to join CapCut Pro when exporting?"
+      publisher: "CapCut Help Center"
+      url: "https://www.capcut.com/help/join-capcut-pro-for-exporting"
+    - title: "Camera tracking from beginner to pro"
+      publisher: "CapCut"
+      url: "https://www.capcut.com/resource/motion-camera-tracking"
+    - title: "CapCut: Video & Photo Editor"
+      publisher: "Apple App Store (US)"
+      url: "https://apps.apple.com/us/app/capcut-photo-video-editor/id1500855883"
+
+musclit-vs-canva:
+  name: Canva
+  title: "Musclit vs Canva for workout Reels"
+  description: "Canva is a design app with a video editor and a big template library. Musclit turns one gym clip into a muscle-overlay Reel in about 2 minutes."
+  answer: >-
+    Pick Musclit if you want a Reel that shows the working muscles on your own clip,
+    done in about 2 minutes. Pick Canva if you want one tool for posts, flyers, stories
+    and simple videos, and you're happy to add any muscle graphics by hand.
+  checked: 2026-11-30
+  rows:
+    - feature: "Muscle overlays"
+      musclit: "Automatic, tracked to the body"
+      other: "Not a listed feature; you place graphics yourself"
+    - feature: "Pauses at rep bottoms"
+      musclit: "Automatic freeze-frames you can nudge"
+      other: "Not automatic"
+    - feature: "Time per Reel"
+      musclit: "About 2 minutes after upload"
+      other: "Depends on how much you edit"
+    - feature: "Price"
+      musclit: "$2 a Reel, $1.50 each in a pack of 90, or 10 a month for $19.99"
+      other: "Free plan; US App Store lists Pro at $14.99 to $18 a month"
+    - feature: "Templates"
+      musclit: "8 styles made for exercise Reels"
+      other: "Large template library for many kinds of design"
+    - feature: "Media library"
+      musclit: "Your own clip"
+      other: "Photos, videos, graphics, audio and fonts"
+  sections:
+    - heading: "What each one does"
+      body: |
+        **Musclit** turns one exercise clip into a Reel with red muscle overlays that follow the body, freeze-frame pauses at the bottom of each rep and muscle cards with a one-line cue. You also get a suggested caption and hashtags.
+
+        **Canva** is a design app for posters, flyers, social posts and video. It has a large library of photos, videos, graphics, audio and fonts, a video editor with a timeline, and photo tools such as a one-tap background remover. Its listing doesn't mention a feature that draws muscle overlays on a moving body.
+    - heading: "Making a muscle-overlay Reel"
+      body: |
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, and the Reel is ready in about 2 minutes.
+
+        In Canva, you add muscle shapes or graphics on top of your clip, find the rep bottoms and add any pauses and cards yourself. The listing we checked doesn't mention tracking graphics to a moving body, so plan to position them yourself.
+    - heading: "What it costs"
+      body: |
+        Canva has a free plan and a paid Canva Pro plan, sold monthly or yearly. The US App Store lists Pro at $14.99 to $18 a month, or $119.99 to $143.99 a year. Your price may differ by region.
+
+        Musclit has no free tier. You pay per Reel:
+
+        - $2 for one Reel
+        - $135 for 90 Reels ($1.50 each)
+        - $19.99 a month for 10 Reels
+
+        Reels never expire, and you pay only after you've reviewed the plan.
+    - heading: "Limits to know"
+      body: |
+        Musclit does one thing: muscle-overlay Reels from one exercise per clip, up to 60 seconds, with one person in frame. It covers 12 exercises at launch, works in English only and doesn't post for you. It never changes your footage, so there are no filters or colour tweaks.
+
+        Canva covers far more kinds of design, but the overlay work is yours to do.
+  choose_other:
+    - "You already make your posts, stories and flyers in Canva and want one tool."
+    - "You need designs beyond exercise clips, such as class timetables or offers."
+    - "You want a free plan and don't need muscle overlays that follow the body."
+  faq:
+    - q: "Can Canva highlight muscles on my workout video?"
+      a: "Canva's listing doesn't mention a muscle-overlay feature. You can add your own shapes or graphics on top of a clip and position them yourself. Musclit draws the overlays and keeps them on the body for you."
+    - q: "Can I edit my Musclit Reel afterwards?"
+      a: "Yes. You download a standard 1080×1920 MP4 with no watermark, so you can open it in the editor you already use."
+    - q: "Which exercises does Musclit cover?"
+      a: "12 at launch: deadlift, squat, kettlebell swing, kettlebell snatch, overhead press, clean and jerk, pull-up, lat pulldown, push-up, bench press, lunge and biceps curl."
+    - q: "Can I try Musclit for free?"
+      a: "There's no free tier, but the quality check on your clip is free, and you pay only after you've reviewed the plan for your Reel."
+  sources:
+    - title: "Canva: AI Video & Photo Editor"
+      publisher: "Apple App Store (US)"
+      url: "https://apps.apple.com/us/app/canva-ai-photo-video-editor/id897446215"
+
+musclit-vs-inshot:
+  name: InShot
+  title: "Musclit vs InShot for gym Reels"
+  description: "InShot is a phone video editor with keyframes and AI tools. Musclit adds tracked muscle overlays to one gym clip in about 2 minutes. See which fits."
+  answer: >-
+    Pick Musclit if you want muscle overlays, rep pauses and cards added to one exercise
+    clip in about 2 minutes. Pick InShot if you want a low-cost phone editor for all
+    kinds of videos and you're happy to build muscle graphics yourself.
+  checked: 2026-11-30
+  rows:
+    - feature: "Muscle overlays"
+      musclit: "Automatic, tracked to the body"
+      other: "Not a listed feature; you add graphics yourself"
+    - feature: "Pauses at rep bottoms"
+      musclit: "Automatic freeze-frames you can nudge"
+      other: "Not automatic"
+    - feature: "Time per Reel"
+      musclit: "About 2 minutes after upload"
+      other: "Depends on how much you edit"
+    - feature: "Price"
+      musclit: "$2 a Reel, $1.50 each in a pack of 90, or 10 a month for $19.99"
+      other: "Free to download; Pro listed at $4.99 a month, $19.99 a year or $49.99 for life"
+    - feature: "Logo and watermark"
+      musclit: "Never a watermark; your own logo is optional"
+      other: "Pro removes the InShot logo and ads"
+    - feature: "Export"
+      musclit: "1080×1920 MP4"
+      other: "Up to 4K at 60 fps"
+    - feature: "Editing tools"
+      musclit: "Plan review: muscles, pauses, style and logo"
+      other: "Keyframes, auto captions, AI cutout, speed curve and tracking"
+    - feature: "Your footage"
+      musclit: "Never altered: no filters or colour changes"
+      other: "Filters, effects and colour tools if you want them"
+  sections:
+    - heading: "What each one does"
+      body: |
+        **Musclit** turns one exercise clip into a Reel with red muscle overlays that follow the body, freeze-frame pauses at the bottom of each rep and muscle cards with a one-line cue. You get a 1080×1920 MP4 and a suggested caption with hashtags.
+
+        **InShot** is a general video editor for iPhone and Android. It has keyframes, auto captions, AI tools such as cutout and voice enhance, a music library, stickers and text, and a tracking tool. It doesn't list a feature that draws muscle overlays for you.
+    - heading: "Making a muscle-overlay Reel"
+      body: |
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+
+        In InShot, you build it yourself: find each rep bottom, add the pauses, add muscle shapes as stickers or graphics, keep them in place as the body moves, then add text cards. How long that takes depends on your skill and the clip.
+    - heading: "What it costs"
+      body: |
+        InShot is free to download. The US App Store lists InShot Pro at $4.99 a month, $19.99 a year or $49.99 for lifetime access, plus separate packs. InShot's terms say a subscription removes the InShot logo and ads.
+
+        Musclit has no free tier. You pay per Reel:
+
+        - $2 for one Reel
+        - $135 for 90 Reels ($1.50 each)
+        - $19.99 a month for 10 Reels
+
+        Reels never expire, you pay only after you've reviewed the plan, and there's never a watermark.
+    - heading: "Limits to know"
+      body: |
+        Musclit handles one exercise per clip, up to 60 seconds, with one person in frame. It covers 12 exercises at launch, works in English only and doesn't post for you: you download the MP4 and post it yourself. It never changes your footage.
+
+        InShot isn't tied to one exercise or a set format, but the overlay work is yours to do.
+  choose_other:
+    - "You want a low-cost editor for all your videos, not just exercise clips."
+    - "You want to join several clips, add music and transitions, or use filters."
+    - "Your clip is longer than 60 seconds or shows more than one person."
+  faq:
+    - q: "Can InShot add muscle overlays automatically?"
+      a: "InShot's official pages don't list a muscle-overlay feature. You can add stickers or graphics and use its tracking and keyframe tools, but you place the muscles yourself. Musclit does that part for you."
+    - q: "Which costs less, Musclit or InShot?"
+      a: "InShot costs less in money: Pro is listed at $19.99 a year in the US App Store, while Musclit costs $1.50 to $2 per Reel. What Musclit saves you is building each overlay by hand."
+    - q: "Does Musclit add a watermark?"
+      a: "Never. You can add your own logo to a corner, or turn it off for any video."
+    - q: "Can I use both?"
+      a: "Yes. You download a 1080×1920 MP4 from Musclit, which you can open in InShot to trim it or add music before you post."
+  sources:
+    - title: "InShot - Video Editor & Maker"
+      publisher: "InShot"
+      url: "https://inshot.com/"
+    - title: "InShot Terms of Use"
+      publisher: "InShot"
+      url: "https://inshot.com/terms.html"
+    - title: "InShot - Video Editor"
+      publisher: "Apple App Store (US)"
+      url: "https://apps.apple.com/us/app/inshot-video-editor/id997362197"
+
+musclit-vs-instagram-edits:
+  name: Edits
+  title: "Musclit vs Edits, Instagram's video app"
+  description: "Edits is Instagram's free video editor. Musclit adds tracked muscle overlays, rep pauses and cards to one gym clip in about 2 minutes. See how they differ."
+  answer: >-
+    Pick Edits if you want a free editor that films, edits and shares straight to
+    Instagram. Pick Musclit if you want the working muscles shown on your clip, with
+    pauses and cards, without building them yourself. You can make the overlay in
+    Musclit and still post however you like.
+  checked: 2026-11-30
+  rows:
+    - feature: "Muscle overlays"
+      musclit: "Automatic, tracked to the body"
+      other: "Not a listed feature"
+    - feature: "Pauses at rep bottoms"
+      musclit: "Automatic freeze-frames you can nudge"
+      other: "Not automatic"
+    - feature: "Time per Reel"
+      musclit: "About 2 minutes after upload"
+      other: "Depends on how much you edit"
+    - feature: "Price"
+      musclit: "$2 a Reel, $1.50 each in a pack of 90, or 10 a month for $19.99"
+      other: "Free to download; the App Store lists in-app purchases"
+    - feature: "Watermark"
+      musclit: "Never"
+      other: "None on exports, says Meta"
+    - feature: "Export"
+      musclit: "1080×1920 MP4"
+      other: "Up to 4K"
+    - feature: "Filming"
+      musclit: "Upload a clip from your phone's camera app"
+      other: "In-app camera records clips up to 10 minutes"
+    - feature: "Posting"
+      musclit: "You download the MP4 and post it yourself"
+      other: "Share straight to Instagram, or export for other apps"
+  sections:
+    - heading: "What each one does"
+      body: |
+        **Musclit** turns one exercise clip into a Reel with red muscle overlays that follow the body, freeze-frame pauses at the bottom of each rep and muscle cards with a one-line cue. You get a 1080×1920 MP4 and a suggested caption with hashtags.
+
+        **Edits** is a video editor from Instagram. It has an in-app camera, green screen, cutouts, automatic captions, trending audio for reels, AI animation for still images and a dashboard of how your reels perform. You sign in with an Instagram account. It doesn't list a feature that draws muscle overlays.
+    - heading: "Making a muscle-overlay Reel"
+      body: |
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+
+        In Edits, you'd add any muscle graphics, pauses and cards yourself, using its overlays, stickers and text. How long that takes depends on your skill and the clip.
+    - heading: "What it costs"
+      body: |
+        Meta describes Edits as free to download, and the App Store listing shows it has in-app purchases. Meta says exports have no watermark.
+
+        Musclit has no free tier. You pay per Reel:
+
+        - $2 for one Reel
+        - $135 for 90 Reels ($1.50 each)
+        - $19.99 a month for 10 Reels
+
+        Reels never expire, you pay only after you've reviewed the plan, and there's never a watermark.
+    - heading: "Limits to know"
+      body: |
+        Musclit handles one exercise per clip, up to 60 seconds, with one person in frame. It covers 12 exercises at launch and works in English only. It doesn't post for you, and it never changes your footage, so there are no filters or colour tweaks.
+
+        Edits films, edits and shares to Instagram in one app, but the overlay work is yours to do.
+  choose_other:
+    - "You want a free app and don't need muscle overlays."
+    - "You want to film, edit and post to Instagram in one place and see how your reels perform."
+    - "Your video mixes several clips, people or exercises, or runs past 60 seconds."
+  faq:
+    - q: "Does Edits add muscle overlays?"
+      a: "Not automatically. Meta's pages and the App Store listing don't mention a muscle-overlay feature. You can add your own overlays, stickers and text, but you place them yourself."
+    - q: "Is Edits free?"
+      a: "Meta describes it as free to download, and its App Store listing shows in-app purchases. Musclit costs $1.50 to $2 per Reel, with no free tier."
+    - q: "Can I post my Musclit Reel to Instagram?"
+      a: "Yes. Musclit doesn't post for you. You download the 1080×1920 MP4, copy the suggested caption and hashtags, and post it yourself."
+    - q: "Does Musclit add a watermark?"
+      a: "Never. You can add your own logo if you want to, or leave it off."
+  sources:
+    - title: "Edits, a new video creation app"
+      publisher: "Meta for Creators"
+      url: "https://creators.facebook.com/blog/edits-video-creation-app"
+    - title: "Edits: Video Editor"
+      publisher: "Apple App Store (US)"
+      url: "https://apps.apple.com/us/app/id6738967378"
+
+musclit-vs-hiring-a-video-editor:
+  name: Hiring a video editor
+  title: "Musclit vs hiring a video editor for Reels"
+  description: "Freelance editors can make any Reel you brief. Musclit makes muscle-overlay Reels from one gym clip in about 2 minutes for $1.50 to $2 each."
+  answer: >-
+    Hire an editor if you want a person to shape every part of your video, from cuts
+    and music to captions and colour. Pick Musclit if you need a steady stream of
+    muscle-overlay Reels from single exercise clips, each ready in about 2 minutes for
+    $1.50 to $2.
+  checked: 2026-11-30
+  rows:
+    - feature: "Price per Reel"
+      musclit: "$1.50 to $2"
+      other: "About $15 to $150 in 2026 price guides; more with heavy graphics"
+    - feature: "Turnaround"
+      musclit: "About 2 minutes"
+      other: "Agreed per job; bids on one public Reel job ranged from 1 to 14 days"
+    - feature: "Muscle overlays"
+      musclit: "Automatic, tracked to the body"
+      other: "If the editor has the skills; you brief it each time"
+    - feature: "Changes"
+      musclit: "You review and adjust the plan before paying"
+      other: "Set by the editor's offer"
+    - feature: "Range of work"
+      musclit: "One format: overlays, pauses and cards"
+      other: "Anything you can brief"
+    - feature: "Finding someone"
+      musclit: "Not needed"
+      other: "Search, compare offers and write a brief"
+    - feature: "Branding"
+      musclit: "Never a watermark; optional logo"
+      other: "Agreed with the editor"
+    - feature: "Your footage"
+      musclit: "Never altered: no filters or colour changes"
+      other: "Colour work if you ask for it"
+  sections:
+    - heading: "How the two compare"
+      body: |
+        A freelance editor, found on a site such as Fiverr or Upwork, can make whatever you brief: cuts, music, captions, colour and graphics. A skilled motion-graphics editor can also draw muscle overlays, but you brief the muscles, pauses and cards for each clip.
+
+        **Musclit** does one job. You upload a phone clip of one exercise, review the plan, and get a Reel with red muscle overlays that follow the body, freeze-frame pauses at the bottom of each rep and muscle cards with a one-line cue, plus a suggested caption and hashtags.
+    - heading: "What it costs"
+      body: |
+        Published 2026 guides put freelance Reel editing roughly here:
+
+        - Budget freelancers: about $10 to $40 per Reel
+        - Experienced US or UK freelancers: about $50 to $150 per Reel
+        - Edits with graphics and effects: about $75 to $200 per Reel
+
+        These guides come from editing services that sell their own plans, so treat them as rough. On one public Freelancer.com job for a single Reel, 36 freelancers bid an average of $17.
+
+        Musclit costs $2 for one Reel, $135 for 90 ($1.50 each) or $19.99 a month for 10. Reels never expire, and you pay only after you've reviewed the plan.
+    - heading: "Speed and volume"
+      body: |
+        A Musclit Reel is ready in about 2 minutes after upload. A free automatic quality check runs first, so a clip that won't work isn't charged.
+
+        With an editor, you agree the turnaround per job. On the public Freelancer.com job above, bids ranged from 1 to 14 days. If you post several Reels a week, the wait and the briefing add up.
+    - heading: "When a person is worth it"
+      body: |
+        Musclit handles one exercise per clip, up to 60 seconds, with one person in frame. It covers 12 exercises at launch, works in English only and doesn't post for you. It never changes your footage, so there's no colour grading.
+
+        If your video needs more than that, such as several clips, a story, music or a custom look, a good editor is the better fit.
+  choose_other:
+    - "You want help with the whole video: cuts, music, captions and colour."
+    - "Your videos mix several exercises, people or angles, or run past 60 seconds."
+    - "You want a custom look that a set of styles can't give you."
+  faq:
+    - q: "How much does a freelance editor charge for a Reel?"
+      a: "It varies a lot. The 2026 guides we checked range from about $15 to $150 per Reel, and more for heavy graphics. Musclit costs $1.50 to $2 per Reel."
+    - q: "Can an editor add muscle overlays like Musclit?"
+      a: "A skilled motion-graphics editor can. You'd brief the muscles, pauses and cards for each clip, and the price and turnaround depend on that editor."
+    - q: "Can Musclit replace my editor?"
+      a: "For muscle-overlay Reels from one exercise clip, it can. For anything outside that, such as multi-clip edits, music or colour grading, an editor does more."
+  sources:
+    - title: "One Instagram Reel Edit (public job and bids)"
+      publisher: "Freelancer.com"
+      url: "https://www.freelancer.com/projects/adobe-premiere-pro/one-instagram-reel-edit.html"
+    - title: "Instagram Reels Editing Service: Costs, Quality & Top Options"
+      publisher: "Increditors (sells its own editing service)"
+      url: "https://increditors.com/instagram-reels-editing-service-costs-quality-top-options/"
+    - title: "Pay Someone to Edit Instagram Reels"
+      publisher: "Editvideo.io (sells its own editing service)"
+      url: "https://editvideo.io/can-i-pay-someone-to-make-reels-on-instagram/"
+    - title: "Instagram Reels Editing Service: A Guide"
+      publisher: "Pixel8 Production (sells its own editing service)"
+      url: "https://www.pixel8production.com/blog/instagram-reels-editing-service"
+
+musclit-vs-vn:
+  name: VN
+  title: "Musclit vs VN Video Editor for gym Reels"
+  description: "VN is a free phone video editor with no watermark. Musclit adds tracked muscle overlays, rep pauses and cards to one gym clip in about 2 minutes."
+  answer: >-
+    Pick VN if you want a free, no-watermark editor with a full timeline and you're
+    happy to build muscle graphics yourself. Pick Musclit if you want the overlays, rep
+    pauses and cards done for you in about 2 minutes.
+  checked: 2026-11-30
+  rows:
+    - feature: "Muscle overlays"
+      musclit: "Automatic, tracked to the body"
+      other: "Not a listed feature; you add graphics yourself"
+    - feature: "Pauses at rep bottoms"
+      musclit: "Automatic freeze-frames you can nudge"
+      other: "Not automatic"
+    - feature: "Time per Reel"
+      musclit: "About 2 minutes after upload"
+      other: "Depends on how much you edit"
+    - feature: "Price"
+      musclit: "$2 a Reel, $1.50 each in a pack of 90, or 10 a month for $19.99"
+      other: "Free; optional VN Pro (US App Store lists $7.99 and $69.99)"
+    - feature: "Watermark"
+      musclit: "Never"
+      other: "None, says VN"
+    - feature: "Export"
+      musclit: "1080×1920 MP4"
+      other: "Up to 4K at 60 fps"
+    - feature: "Editing tools"
+      musclit: "Plan review: muscles, pauses, style and logo"
+      other: "Multi-track timeline, keyframes, masks and auto captions"
+    - feature: "Your footage"
+      musclit: "Never altered: no filters or colour changes"
+      other: "Filters and transitions if you want them"
+  sections:
+    - heading: "What each one does"
+      body: |
+        **Musclit** turns one exercise clip into a Reel with red muscle overlays that follow the body, freeze-frame pauses at the bottom of each rep and muscle cards with a one-line cue. You get a 1080×1920 MP4 and a suggested caption with hashtags.
+
+        **VN** is a general video editor for iPhone, Android, Mac and Windows. It has a multi-track timeline, keyframes, masks, keyframe-animated text and stickers, auto captions and templates for Reels. It doesn't list a feature that draws muscle overlays for you.
+    - heading: "Making a muscle-overlay Reel"
+      body: |
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+
+        In VN, you build it yourself: find each rep bottom, add the pauses, add muscle shapes, animate them with keyframes so they stay on the body, then add text cards. How long that takes depends on your skill and the clip.
+    - heading: "What it costs"
+      body: |
+        VN describes itself as free with no watermark. The US App Store lists an optional VN Pro at $7.99 and $69.99, plus credit packs.
+
+        Musclit has no free tier. You pay per Reel:
+
+        - $2 for one Reel
+        - $135 for 90 Reels ($1.50 each)
+        - $19.99 a month for 10 Reels
+
+        Reels never expire, you pay only after you've reviewed the plan, and there's never a watermark.
+    - heading: "Limits to know"
+      body: |
+        Musclit handles one exercise per clip, up to 60 seconds, with one person in frame. It covers 12 exercises at launch, works in English only and doesn't post for you: you download the MP4 and post it yourself. It never changes your footage.
+
+        VN isn't tied to one exercise or a set format, but the overlay work is yours to do.
+  choose_other:
+    - "You want a free editor with no watermark and have time to build overlays."
+    - "You edit longer videos, several clips or more than one person."
+    - "You want keyframes, masks and filters for full control over the look."
+  faq:
+    - q: "Can VN add muscle overlays automatically?"
+      a: "VN's official pages don't list a muscle-overlay feature. You can add shapes or stickers and animate them with keyframes, but you place them yourself. Musclit does that part for you."
+    - q: "Is VN still available?"
+      a: "Yes. When we checked on 30 November 2026, VN was on the App Store with a November 2026 update, and its website offered downloads for iPhone, Android, Mac and Windows."
+    - q: "Does Musclit add a watermark?"
+      a: "Never. You can add your own logo if you want to, or leave it off."
+    - q: "Can I use both?"
+      a: "Yes. You download a 1080×1920 MP4 from Musclit, which you can open in VN to trim it or add music before you post."
+  sources:
+    - title: "VN Video Editor"
+      publisher: "VN (VlogNow)"
+      url: "https://www.vlognow.me/"
+    - title: "VN: Photo & Video Editor"
+      publisher: "Apple App Store (US)"
+      url: "https://apps.apple.com/us/app/id1343581380"

@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP, twoFactor } from "better-auth/plugins";
 import { db, schema } from "@musclit/db";
+import { recordSignupSource } from "./attribution";
 import { sendCodeEmail } from "./email";
 
 // Email + password, verified with 6-digit codes typed in the app (D27: iOS PWAs don't share logins with Safari,
@@ -22,6 +23,10 @@ export const auth = betterAuth({
     },
   },
   rateLimit: { enabled: true, window: 60, max: 30, storage: "memory" },
+  databaseHooks: {
+    // Where the trainer first came from (marketing pages' first-party cookie), for /admin/funnel (D62).
+    user: { create: { after: async (u, ctx) => { await recordSignupSource(u.id, ctx?.headers?.get("cookie") ?? ctx?.request?.headers.get("cookie")); } } },
+  },
   plugins: [
     emailOTP({
       otpLength: 6,

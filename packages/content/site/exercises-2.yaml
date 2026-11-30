@@ -1,0 +1,496 @@
+# SEO content for exercise pages ("What muscles does the X work?"), batch 2.
+# Keys are catalogue exercise ids (packages/catalogue/catalogue.yaml). Muscle ids and roles follow the
+# catalogue; where research disagrees, the catalogue wins in `answer` and the gap is explained in `notes`.
+# Every anatomy/EMG claim is backed by an entry in that exercise's `sources`.
+
+pull_up:
+  answer: >-
+    The pull-up mainly works your lats (latissimus dorsi), the large muscles down the sides of your back.
+    Your biceps are the main secondary muscle. Your rear delts and traps assist by moving and steadying
+    your shoulder blades.
+  intro: >-
+    A pull-up is a bodyweight pull: you hang from a bar with your palms facing away and pull your chin up
+    over it. It needs only a bar and is used in gyms, calisthenics and sports training to build back and
+    arm strength. Band or machine assisted versions help you build up to full reps.
+  muscles:
+    lats: >-
+      Your lats pull your upper arms down towards your sides, which lifts your body to the bar. In EMG
+      studies they are the most active muscle in the pull-up.
+    biceps: >-
+      Your biceps bend your elbows as you pull. They are the second most active muscle in the lift, and a
+      palms-facing-you chin-up grip makes them work harder.
+    rear_delts: >-
+      Your rear delts work with the lats to pull your upper arms back and down, and help keep the shoulder
+      steady.
+    traps: >-
+      Your middle and lower traps hold your shoulder blades down and back. The lower traps switch on early
+      in each rep, and a palms-away grip works the middle traps more than a neutral grip.
+  steps:
+    - Grip the bar with your palms facing away, hands a little wider than your shoulders.
+    - Hang with straight arms, brace your abs and pull your shoulder blades down and back.
+    - Drive your elbows down towards your ribs to pull yourself up.
+    - Keep your body still and your elbows close to your sides.
+    - Pull until your chin is level with or over the bar.
+    - Pause briefly, then lower slowly until your arms are fully straight.
+  mistakes:
+    - mistake: Swinging or kicking to get up.
+      fix: Brace your abs, cross your ankles and start every rep from a still hang.
+    - mistake: Pulling with your arms only.
+      fix: Set your shoulder blades first, then think about driving your elbows down to your ribs.
+    - mistake: Half reps.
+      fix: Start each rep from straight arms and finish with your chin at the bar.
+    - mistake: Dropping fast on the way down.
+      fix: Lower yourself slowly and keep tension in your back the whole way.
+  filming: >-
+    Filming from directly behind you at chest height, about 3 metres away, shows both lats and shoulder
+    blades working, so you can check your elbows drive down evenly. At that distance the whole bar and your
+    feet stay in frame for every rep.
+  caption: >-
+    Your lats do most of the work in a pull-up, with your biceps close behind. Watch the elbows drive down
+    to the ribs and the shoulder blades set before each rep. Save this for your next back day.
+  hashtags: [pullups, backworkout, latsworkout, calisthenics, backday, strengthtraining, personaltrainer, formcheck]
+  faq:
+    - q: Do pull-ups work your back or your arms?
+      a: >-
+        Both, but mostly your back. In an EMG study of pull-ups and chin-ups, the lats were the most active
+        muscle and the biceps came second. Driving your elbows down keeps the focus on your back.
+    - q: What is the difference between a pull-up and a chin-up?
+      a: >-
+        A pull-up uses a palms-away grip and a chin-up uses a palms-facing-you grip. One study found the
+        chin-up used more biceps and chest, while the pull-up used more of the lower traps. Both worked the
+        lats hard.
+    - q: Does grip change which muscles a pull-up works?
+      a: >-
+        Less than most people think. A study comparing palms-away, palms-facing-you, neutral and rope
+        pull-ups found muscle activity was similar overall. The main difference was more middle trap activity
+        with the palms-away grip than with the neutral grip.
+    - q: Is the lat pulldown a good substitute for pull-ups?
+      a: >-
+        It trains the same main muscles. In one study, both lifts worked the lats and biceps most, but
+        chin-ups used more biceps and lower back muscle on the way up. The researchers judged the chin-up
+        the more functional of the two.
+  sources:
+    - title: Surface electromyographic activation patterns and elbow joint motion during a pull-up, chin-up, or perfect-pullup rotational exercise
+      publisher: Journal of Strength and Conditioning Research (Youdas et al., 2010)
+      url: https://pubmed.ncbi.nlm.nih.gov/21068680/
+    - title: Electromyographic analysis of muscle activation during pull-up variations
+      publisher: Journal of Electromyography and Kinesiology (Dickie et al., 2017)
+      url: https://pubmed.ncbi.nlm.nih.gov/28011412/
+    - title: Kinematic and electromyographic comparisons between chin-ups and lat-pull down exercises
+      publisher: Sports Biomechanics (Doma et al., 2013)
+      url: https://pubmed.ncbi.nlm.nih.gov/24245055/
+    - title: Pull-Up
+      publisher: NASM Exercise Library
+      url: https://www.nasm.org/resource-center/exercise-library/pull-up
+    - title: Pull-ups
+      publisher: ACE Exercise Library
+      url: https://www.acefitness.org/resources/everyone/exercise-library/191/pull-up/
+  notes: >-
+    NASM lists the rhomboids as a primary mover alongside the lats, and Youdas et al. (2010) found high
+    infraspinatus activity; neither muscle has a catalogue id. Research supports the catalogue's order of
+    lats first and biceps second.
+
+lat_pulldown:
+  answer: >-
+    The lat pulldown mainly works your lats (latissimus dorsi). Your biceps are the main secondary muscle.
+    Your rear delts and traps assist by pulling your shoulders down and back.
+  intro: >-
+    The lat pulldown is a seated cable machine exercise: you pull a bar from overhead down to your upper
+    chest. It follows a similar path to a pull-up but lets you choose the weight. That makes it a good fit
+    for beginners, people building up to pull-ups and anyone training their back.
+  muscles:
+    lats: >-
+      Your lats are the main driver, pulling your elbows down and back towards your sides. A wide grip with
+      the bar pulled in front of your face gave the highest lat activity in one study.
+    biceps: >-
+      Your biceps bend your elbows as the bar comes down. Beginners tend to lean on them, and in one study
+      simple technique coaching raised lat activity.
+    rear_delts: >-
+      Your rear delts help the lats pull your upper arms down and back. How hard they work changes with
+      your grip.
+    traps: >-
+      Your traps help control your shoulder blades. Pulling your shoulders down, away from your ears, before
+      you bend your arms sets them up for the pull.
+  steps:
+    - Sit with the thigh pad snug on your thighs and your feet flat on the floor.
+    - Grip the bar with your palms facing away, a little wider than your shoulders.
+    - Brace your abs and lean back slightly, no more than about 30 degrees.
+    - Pull your shoulders down, away from your ears.
+    - Drive your elbows down towards the floor and bring the bar to your upper chest.
+    - Pause briefly, then let the bar rise slowly until your arms are straight.
+  mistakes:
+    - mistake: Leaning far back or swinging to move the weight.
+      fix: Keep a slight lean and a still torso, and lower the weight if you have to rock.
+    - mistake: Pulling the bar behind your neck.
+      fix: Pull the bar in front of your face to your upper chest.
+    - mistake: Shrugging your shoulders up during the pull.
+      fix: Set your shoulders down away from your ears before each rep and keep them there.
+    - mistake: Pulling mainly with your arms.
+      fix: Think about driving your elbows down and back, not pulling with your hands.
+  filming: >-
+    Filming from directly behind the seat at seated shoulder height, about 2 metres back, shows your
+    shoulder blades move down and both elbows travel towards the floor. From the front, your arms and the
+    bar hide the back muscles you want to see.
+  caption: >-
+    Feel your pulldowns in your arms? Pull your shoulders down first, then drive your elbows to the floor.
+    That keeps your lats doing the work. Save this for back day.
+  hashtags: [latpulldown, backworkout, latsworkout, backday, gymtips, strengthtraining, personaltrainer, formcheck]
+  faq:
+    - q: Is a wide grip or close grip better for lat pulldowns?
+      a: >-
+        In one study, a wide grip pulled in front of the face gave more lat activity than close, underhand or
+        behind-the-neck grips. NASM notes that an underhand grip brings in more biceps and a neutral grip is
+        often easiest on the shoulders. Choose the grip that lets you pull with your elbows and no pain.
+    - q: Should I pull the bar behind my neck?
+      a: >-
+        No. NASM advises against the behind-the-neck pulldown because it puts the neck and shoulders in a
+        poorer position. A study also found more lat activity when the wide-grip bar was pulled to the
+        front.
+    - q: Why do I feel lat pulldowns in my arms?
+      a: >-
+        Beginners often pull mostly with the muscles that bend the elbow. In a study of women new to
+        strength training, technique coaching raised lat activity. Think about driving your elbows down to
+        the floor rather than pulling with your hands.
+    - q: Is the lat pulldown as good as a pull-up?
+      a: >-
+        They work the same main muscles. One study found the lats and biceps were the most active muscles
+        in both, with chin-ups using more biceps and lower back muscle on the way up. The pulldown lets you
+        set the weight to your level.
+  sources:
+    - title: A comparative electromyographical investigation of muscle utilization patterns using various hand positions during the lat pull-down
+      publisher: Journal of Strength and Conditioning Research (Signorile et al., 2002)
+      url: https://pubmed.ncbi.nlm.nih.gov/12423182/
+    - title: Voluntary increase in latissimus dorsi muscle activity during the lat pull-down following expert instruction
+      publisher: Journal of Strength and Conditioning Research (Snyder and Leech, 2009)
+      url: https://pubmed.ncbi.nlm.nih.gov/19826307/
+    - title: Kinematic and electromyographic comparisons between chin-ups and lat-pull down exercises
+      publisher: Sports Biomechanics (Doma et al., 2013)
+      url: https://pubmed.ncbi.nlm.nih.gov/24245055/
+    - title: "The Biomechanics of the Lat Pulldown: Muscles, Grip and Form"
+      publisher: NASM
+      url: https://www.nasm.org/resource-center/blog/training/the-biomechanics-of-the-lat-pulldown-muscles-grip-and-form
+    - title: Seated Lat Pulldown
+      publisher: ACE Exercise Library
+      url: https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/
+  notes: ""
+
+push_up:
+  answer: >-
+    The push-up mainly works your chest (pectoralis major). Your triceps and front delts are the secondary
+    muscles. Your abs assist by holding your body in one straight line.
+  intro: >-
+    The push-up is a bodyweight press from the floor: you lower your chest towards the ground and push back
+    up while holding a plank. It needs no kit and scales from incline or knee push-ups up to banded or
+    weighted versions. Trainers use it in home workouts, group classes and strength programmes.
+  muscles:
+    pecs: >-
+      Your chest is the main mover. It brings your upper arms in towards your body to press you up, and it
+      controls the way down.
+    triceps: >-
+      Your triceps straighten your elbows to finish each rep. Placing your hands closer together makes both
+      the triceps and the chest work harder than a wide hand position.
+    front_delts: >-
+      Your front delts help move your upper arms forward as you press. They work hardest when your hands
+      are on a stable surface, like the floor.
+    abs: >-
+      Your abs stop your hips from sagging and keep you in one straight line. Making the push-up less
+      stable, for example on suspension straps, makes the abs work harder.
+  steps:
+    - Start in a high plank with your hands a little wider than your shoulders.
+    - Brace your abs so your body is a straight line from head to heels.
+    - Lower your chest towards the floor with your elbows at about 45 degrees.
+    - Stop when your chest is just above the floor.
+    - Push the floor away to straighten your arms.
+    - Keep your head in line with your body the whole time.
+  mistakes:
+    - mistake: Letting your hips sag.
+      fix: Brace your abs and keep one straight line from head to heels.
+    - mistake: Flaring your elbows out wide.
+      fix: Keep your elbows at about 45 degrees from your body.
+    - mistake: Short reps that stop halfway down.
+      fix: Lower until your chest nearly touches the floor, and raise your hands on a bench if you need to.
+    - mistake: Bouncing or rushing the reps.
+      fix: Move at a steady pace and control the way down.
+  filming: >-
+    A low, side-on view about 2 metres away shows your body line from head to heels, so sagging hips and
+    short reps are easy to spot. Filmed head-on, depth and body line are hidden.
+  caption: >-
+    Push-ups are a chest exercise first, with your triceps and front delts helping. Elbows at about 45
+    degrees, body in one straight line, chest close to the floor. How many clean reps can you do?
+  hashtags: [pushups, chestworkout, bodyweighttraining, calisthenics, homeworkout, strengthtraining, personaltrainer, formcheck]
+  faq:
+    - q: Does hand position change the muscles a push-up works?
+      a: >-
+        Yes, a little. A study of 40 adults found narrow-hand push-ups produced more chest and triceps
+        activity than wide-hand push-ups. NASM uses hands slightly wider than shoulder width as the standard
+        set-up.
+    - q: Are push-ups as good as bench press for strength?
+      a: >-
+        They can be when the effort is matched. In a study of trained university students, five weeks of
+        banded push-ups at a six-rep max gave strength gains similar to bench press at the same effort.
+    - q: Do push-ups work your abs?
+      a: >-
+        Yes. Your abs work to hold your body straight, and NASM lists the core stabilisers as secondary
+        muscles. One study found banded push-ups gave a bigger core challenge than bench press, and
+        suspended push-ups worked the abs hard.
+    - q: How far should my elbows go out in a push-up?
+      a: >-
+        NASM recommends keeping your elbows at about 45 degrees from your body. Flaring them out wide puts
+        more stress on your shoulders and takes work away from your chest.
+  sources:
+    - title: Push-Up
+      publisher: NASM Exercise Library
+      url: https://www.nasm.org/resource-center/exercise-library/push-up
+    - title: Comparison of muscle activation using various hand positions during the push-up exercise
+      publisher: Journal of Strength and Conditioning Research (Cogley et al., 2005)
+      url: https://pubmed.ncbi.nlm.nih.gov/16095413/
+    - title: Muscle activity levels in upper-body push exercises with different loads and stability conditions
+      publisher: The Physician and Sportsmedicine (Calatayud et al., 2014)
+      url: https://pubmed.ncbi.nlm.nih.gov/25419894/
+    - title: Bench press and push-up at comparable levels of muscle activity results in similar strength gains
+      publisher: Journal of Strength and Conditioning Research (Calatayud et al., 2015)
+      url: https://pubmed.ncbi.nlm.nih.gov/24983847/
+  notes: >-
+    NASM lists the triceps as a primary mover alongside the chest; the catalogue ranks them secondary. The
+    serratus anterior is also highly active in stable push-ups (Calatayud et al., 2014) but has no
+    catalogue id.
+
+bench_press:
+  answer: >-
+    The bench press mainly works your chest (pectoralis major). Your triceps and front delts are the
+    secondary muscles that help you press the bar.
+  intro: >-
+    The bench press is a barbell press done lying on a flat bench: you lower the bar to your chest and
+    press it back up. It is one of the three powerlifts and a common test of upper-body strength. Trainers
+    use it to build pressing strength in the chest, shoulders and arms.
+  muscles:
+    pecs: >-
+      Your chest does the main pressing work, driving your upper arms up and in. A wider grip uses a little
+      more of the lower (sternal) part of the chest.
+    triceps: >-
+      Your triceps straighten your elbows to finish the press. Research shows they work about as hard as
+      the chest, and a narrower grip makes them work more.
+    front_delts: >-
+      Your front delts help lift your upper arms as you press. EMG studies show they are less active than
+      the chest and triceps.
+  steps:
+    - Lie on the bench with your feet flat on the floor and your eyes under the bar.
+    - Grip the bar a little wider than your shoulders.
+    - Pull your shoulder blades back and keep them pinned to the bench.
+    - Lift the bar out and hold it over your shoulders with straight arms.
+    - Lower the bar with control to your mid chest.
+    - Press your feet into the floor and push the bar up and slightly back.
+  mistakes:
+    - mistake: Elbows flared very wide or tucked tight to your sides.
+      fix: Keep your elbows at a moderate angle so the bar lands on your mid chest.
+    - mistake: Dropping the bar fast or bouncing it off your chest.
+      fix: Lower the bar under control and press from a brief touch.
+    - mistake: Arching hard or lifting your hips off the bench.
+      fix: Press your feet into the floor and keep your hips on the bench.
+    - mistake: Loose shoulder blades.
+      fix: Pull them back and down before you lift the bar out, and keep them pinned for the whole set.
+  filming: >-
+    Side-on at bench height, about 2 metres away, the camera sees the bar path, how low the bar goes and
+    your elbow angle. Filmed from the feet end, the bar and plates hide your chest and the depth of each
+    rep.
+  caption: >-
+    Bench press works your chest, with your triceps and front delts close behind. Shoulder blades pinned,
+    bar to mid chest, press up and slightly back. Save this for chest day.
+  hashtags: [benchpress, chestday, chestworkout, powerlifting, gymtips, strengthtraining, personaltrainer, formcheck]
+  faq:
+    - q: Is the bench press a chest or triceps exercise?
+      a: >-
+        Both. A systematic review of EMG studies found the chest and triceps work at similar levels during
+        the bench press, and both work harder than the front delts.
+    - q: Does grip width change which muscles you use?
+      a: >-
+        Yes, but only a little. One study found a narrower grip raised triceps activity and lowered activity
+        in the lower part of the chest. Because the changes were small, the author suggested choosing your
+        grip to suit your sport.
+    - q: What does a reverse (underhand) grip do on the bench press?
+      a: >-
+        In the same study, an underhand grip increased activity in the biceps and the upper (clavicular)
+        part of the chest. It is less common, so start light if you try it.
+    - q: Can push-ups replace the bench press?
+      a: >-
+        For strength, they can. Trained students who did banded push-ups for five weeks gained similar
+        strength to those who benched, when both were done at a six-rep max with similar muscle activity.
+  sources:
+    - title: Barbell Bench Press
+      publisher: NASM Exercise Library
+      url: https://www.nasm.org/resource-center/exercise-library/barbell-bench-press
+    - title: Chest Press
+      publisher: ACE Exercise Library
+      url: https://acefitness.org/resources/everyone/exercise-library/5/chest-press
+    - title: A systematic review of surface electromyography analyses of the bench press movement task
+      publisher: PLoS One (Stastny et al., 2017)
+      url: https://pubmed.ncbi.nlm.nih.gov/28170449/
+    - title: The influence of grip width and forearm pronation/supination on upper-body myoelectric activity during the flat bench press
+      publisher: Journal of Strength and Conditioning Research (Lehman, 2005)
+      url: https://pubmed.ncbi.nlm.nih.gov/16095407/
+    - title: Bench press and push-up at comparable levels of muscle activity results in similar strength gains
+      publisher: Journal of Strength and Conditioning Research (Calatayud et al., 2015)
+      url: https://pubmed.ncbi.nlm.nih.gov/24983847/
+  notes: >-
+    A systematic review (Stastny et al., 2017) found triceps activity similar to the chest, and NASM lists
+    the triceps as a primary mover; the catalogue ranks them secondary. Research agrees the front delts are
+    less active than both.
+
+lunge:
+  answer: >-
+    The lunge mainly works your quads and glutes (gluteus maximus), which are both primary muscles. Your
+    hamstrings are the secondary muscle, helping to steady your hip and knee.
+  intro: >-
+    A lunge is a single-leg strength exercise: you step forward, lower your back knee towards the floor and
+    push back up. Because each leg works on its own, trainers use it for leg strength, balance and rehab.
+    You can do it with bodyweight, dumbbells or a barbell.
+  muscles:
+    quads: >-
+      Your quads straighten your front knee to stand you up and brake you on the way down. In EMG studies
+      the inner and outer quads are the most active muscles in the forward lunge.
+    glutes: >-
+      Your glutes extend your front hip to drive you back up. Leaning your trunk slightly forward from the
+      hips makes them work harder.
+    hamstrings: >-
+      Your hamstrings help steady your hip and knee, holding tension early in the step. They work much less
+      than your quads in a forward lunge.
+  steps:
+    - Stand tall with your feet together and brace your abs.
+    - Step forward with one leg and land heel first.
+    - Drop your hips straight down towards the floor.
+    - Lower until your front thigh is about parallel with the floor.
+    - Keep your front knee in line with your toes.
+    - Push through your front heel to return to standing.
+  mistakes:
+    - mistake: Driving your hips forward instead of down.
+      fix: Think about dropping your hips towards the floor.
+    - mistake: Upper body tilting or swaying to the side.
+      fix: Brace your abs and keep your shoulders level over your hips.
+    - mistake: Front knee caving inwards.
+      fix: Keep your front knee pointing the same way as your toes.
+    - mistake: Dropping fast into the bottom.
+      fix: Lower yourself slowly and under control.
+  filming: >-
+    Side-on at hip height, about 3 metres away, the camera sees both knees, the depth of each rep and how
+    far your trunk leans. The distance leaves room in the frame for the full step.
+  caption: >-
+    Lunges work your quads and glutes, with your hamstrings helping to steady the hip and knee. Drop your
+    hips straight down and push through the front heel. Which leg feels stronger for you?
+  hashtags: [lunges, legday, gluteworkout, quadworkout, lowerbodyworkout, strengthtraining, personaltrainer, formcheck]
+  faq:
+    - q: Do lunges work your quads or glutes more?
+      a: >-
+        Mostly the quads. A study of forward lunges found the inner and outer quads were the most active
+        muscles, followed by the gluteus medius and gluteus maximus. Both groups still work hard.
+    - q: How do I make lunges work my glutes more?
+      a: >-
+        Lean your trunk slightly forward from the hips while keeping a flat back. In one study, this raised
+        glute and hamstring activity compared with an upright lunge.
+    - q: Do lunges work your hamstrings?
+      a: >-
+        A little. Studies show the hamstrings work far less than the quads in forward lunges and mostly hold
+        steady rather than lengthening under load. A single-leg deadlift gave a much more even balance of
+        quads and hamstrings in the same research.
+    - q: Should my front knee go past my toes in a lunge?
+      a: >-
+        Some forward knee travel is normal. ACE suggests dropping your hips towards the floor rather than
+        driving them forward, which controls how far your shin moves over your foot. Aim for a slight
+        forward lean in the shin.
+  sources:
+    - title: Forward Lunge
+      publisher: ACE Exercise Library
+      url: https://acefitness.org/resources/everyone/exercise-library/94/forward-lunge/
+    - title: Electromyographic activity in the gluteus medius, gluteus maximus, biceps femoris, vastus lateralis, vastus medialis and rectus femoris during the Monopodal Squat, Forward Lunge and Lateral Step-Up exercises
+      publisher: PLoS One (Muyor et al., 2020)
+      url: https://pubmed.ncbi.nlm.nih.gov/32236133/
+    - title: Trunk position influences the kinematics, kinetics, and muscle activity of the lead lower extremity during the forward lunge exercise
+      publisher: Journal of Orthopaedic and Sports Physical Therapy (Farrokhi et al., 2008)
+      url: https://pubmed.ncbi.nlm.nih.gov/18591759/
+    - title: Quadriceps and hamstrings coactivation during common therapeutic exercises
+      publisher: Journal of Athletic Training (Begalle et al., 2012)
+      url: https://pubmed.ncbi.nlm.nih.gov/22889655/
+    - title: "Muscle activation and length changes during two lunge exercises: implications for rehabilitation"
+      publisher: Scandinavian Journal of Medicine and Science in Sports (Jönhagen et al., 2009)
+      url: https://pubmed.ncbi.nlm.nih.gov/19708966/
+  notes: >-
+    Forward-lunge studies find the quads more active than the gluteus maximus (Muyor et al., 2020), so the
+    glutes' co-primary role fits best with a slight forward trunk lean (Farrokhi et al., 2008). The
+    hamstrings are far less active than the quads and work mostly isometrically (Begalle et al., 2012;
+    Jönhagen et al., 2009), so they sit closer to an assist role. The same work credits the eccentric
+    "control the way down" to the quads, not the hamstrings, which affects the catalogue's hamstring cue.
+    The gluteus medius is also active but has no catalogue id.
+
+biceps_curl:
+  answer: >-
+    The biceps curl mainly works your biceps (biceps brachii). Your forearm muscles are the secondary
+    muscles, helping you grip the weight and bend the elbow.
+  intro: >-
+    The biceps curl is a single-joint arm exercise: you bend your elbows to lift a barbell, EZ bar or
+    dumbbells from your thighs towards your shoulders. It is the classic exercise for the front of the upper
+    arm, and you can do it with almost any gym kit.
+  muscles:
+    biceps: >-
+      Your biceps bend your elbows to lift the weight and control it on the way down. They are the main
+      target of every curl variation.
+    forearms: >-
+      Your forearm muscles hold the weight and keep your wrists straight. The brachioradialis, on the thumb
+      side of your forearm, also helps bend the elbow.
+  steps:
+    - Stand tall holding the weight with your palms facing forward, hands about shoulder width apart.
+    - Keep your elbows by your sides and your wrists straight.
+    - Brace your abs and keep your chest still.
+    - Bend your elbows to curl the weight towards your shoulders.
+    - Squeeze your biceps at the top.
+    - Lower slowly until your arms are almost straight.
+  mistakes:
+    - mistake: Swinging the weight up with your body.
+      fix: Use a lighter weight and keep your chest still.
+    - mistake: Elbows drifting forward or out to the sides.
+      fix: Keep your elbows by your sides for the whole rep.
+    - mistake: Bending your wrists back.
+      fix: Keep your wrists in a straight line with your forearms.
+    - mistake: Letting the weight drop on the way down.
+      fix: Lower it slowly and keep your biceps working.
+  filming: >-
+    Facing the camera at chest height, about 2.5 metres away, the camera sees both arms at once. You can
+    check that your elbows stay by your sides and that both arms move evenly.
+  caption: >-
+    Elbows still, wrists straight, squeeze at the top. Your biceps do the lifting and your forearms hold
+    the weight. If your elbows drift forward, go lighter 💪 Save this for arm day.
+  hashtags: [bicepscurl, armday, bicepsworkout, armworkout, gymtips, strengthtraining, personaltrainer, formcheck]
+  faq:
+    - q: Barbell, EZ bar or dumbbell curls, which is best?
+      a: >-
+        A study found the EZ bar produced more biceps and brachioradialis activity than dumbbells. The
+        difference between a straight bar and an EZ bar was small, so the authors suggested choosing between
+        them by comfort.
+    - q: What muscles do biceps curls work apart from the biceps?
+      a: >-
+        NASM lists the brachialis, brachioradialis and forearm muscles as secondary muscles. They help bend
+        the elbow or hold the weight.
+    - q: Why do my elbows move forward when I curl?
+      a: >-
+        Usually the weight is too heavy or you are swinging. NASM notes that letting your elbows drift away
+        from your body and swinging the bar both take work off the biceps. Keep your elbows by your sides
+        and your chest still.
+    - q: Does the lowering part of a curl matter?
+      a: >-
+        Yes. NASM lists poor control on the way down as a common mistake because it cuts the time your
+        biceps spend working. Lower the weight slowly rather than letting it drop.
+  sources:
+    - title: Barbell Bicep Curl
+      publisher: NASM Exercise Library
+      url: https://www.nasm.org/resource-center/exercise-library/barbell-bicep-curl
+    - title: Bicep Curl
+      publisher: ACE Exercise Library
+      url: https://www.acefitness.org/resources/everyone/exercise-library/70/bicep-curl/
+    - title: Seated Biceps Curl
+      publisher: ACE Exercise Library
+      url: https://www.acefitness.org/exerciselibrary/44/seated-dumbbell-bicep-curl
+    - title: Differences in electromyographic activity of biceps brachii and brachioradialis while performing three variants of curl
+      publisher: PeerJ (Marcolin et al., 2018)
+      url: https://pubmed.ncbi.nlm.nih.gov/30013836/
+  notes: >-
+    NASM and Marcolin et al. (2018) name the brachialis and brachioradialis as the main helpers. The
+    brachialis has no catalogue id, and the brachioradialis sits in the forearm but bends the elbow rather
+    than the wrist. The catalogue's secondary "forearms" role matches NASM's secondary "forearm muscles".

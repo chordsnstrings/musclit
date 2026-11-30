@@ -43,6 +43,13 @@
       "when": 1796052714810,
       "tag": "0005_glamorous_vanisher",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796067217132,
+      "tag": "0006_secret_terrax",
+      "breakpoints": true
     }
   ]
 }

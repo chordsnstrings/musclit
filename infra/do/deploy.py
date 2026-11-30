@@ -162,6 +162,8 @@ def app_spec(branch, bucket, scoped, existing):
         old["S3_ACCESS_KEY_ID"] if not scoped and "S3_ACCESS_KEY_ID" in old else env("S3_ACCESS_KEY_ID", scoped["access_key"], secret=True, scope="RUN_TIME"),
         old["S3_SECRET_ACCESS_KEY"] if not scoped and "S3_SECRET_ACCESS_KEY" in old else env("S3_SECRET_ACCESS_KEY", scoped["secret_key"], secret=True, scope="RUN_TIME"),
         keep("BILLING_ENABLED", lambda: env("BILLING_ENABLED", "false", scope="RUN_TIME")),
+        # Search engines stay out until the real domain is live (D62): set to "true" in App Platform, then redeploy.
+        keep("SITE_INDEXABLE", lambda: env("SITE_INDEXABLE", "false")),
         keep("EMAIL_FROM", lambda: env("EMAIL_FROM", "Musclit <onboarding@resend.dev>", scope="RUN_TIME")),
     ]
     # optional keys added later by hand in App Platform (Resend, Stripe, Claude) are carried over untouched

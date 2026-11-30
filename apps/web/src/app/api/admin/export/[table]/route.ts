@@ -7,6 +7,7 @@ import { toCsv, type Col } from "@/lib/admin/csv";
 import { loadEvents, loadJobs, loadPnl, loadPurchases } from "@/lib/admin/data";
 import { adminFromRequest } from "@/lib/admin/guard";
 import { customers, subscribers } from "@/lib/admin/views";
+import { loadSignups, sourceOf } from "@/lib/admin/funnel";
 
 const usd = (micros: number) => (micros / 1e6).toFixed(6).replace(/0{1,4}$/, "");
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : "");
@@ -73,6 +74,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ table: s
         { label: "reels", value: (e) => e.delta }, { label: "source", value: (e) => e.source }, { label: "unit_revenue_usd", value: (e) => usd(e.unitRevenueMicros) },
         { label: "job", value: (e) => e.jobId }, { label: "note", value: (e) => e.note },
       ], await loadEvents());
+      break;
+    case "funnel":
+      csv = toCsv([
+        { label: "created_at", value: (s) => iso(s.createdAt) }, { label: "email", value: (s) => s.email }, { label: "verified", value: (s) => (s.verified ? "yes" : "no") },
+        { label: "landing", value: (s) => s.landing }, { label: "source", value: (s) => sourceOf(s) }, { label: "referrer", value: (s) => s.referrer },
+        { label: "utm_source", value: (s) => s.utmSource }, { label: "utm_medium", value: (s) => s.utmMedium }, { label: "utm_campaign", value: (s) => s.utmCampaign },
+        { label: "cta", value: (s) => s.cta }, { label: "uploaded", value: (s) => (s.uploaded ? "yes" : "no") }, { label: "made_reel", value: (s) => (s.made ? "yes" : "no") }, { label: "paid", value: (s) => (s.paid ? "yes" : "no") },
+      ], await loadSignups(r));
       break;
     case "audit":
       csv = toCsv([

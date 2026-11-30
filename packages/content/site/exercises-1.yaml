@@ -1,0 +1,525 @@
+# SEO content for exercise pages ("What muscles does the X work?"), batch 1.
+# Keys are catalogue exercise ids (packages/catalogue/catalogue.yaml). Muscle ids and roles follow the
+# catalogue; where research disagrees, the catalogue wins in `answer` and the gap is explained in `notes`.
+# Every anatomy/EMG claim is backed by an entry in that exercise's `sources`.
+
+deadlift:
+  answer: >-
+    The deadlift mainly works your glutes and hamstrings, which straighten your hips to lift the bar.
+    Your lower back (erector spinae) is the main secondary muscle and holds your spine flat under the
+    load. Your quads, traps and forearms assist by pushing the floor away, holding your shoulders in place
+    and keeping your grip on the bar.
+  intro: >-
+    The deadlift is a hip hinge: you lift a loaded barbell from the floor until you are standing tall,
+    then lower it back down under control. It is one of the three powerlifting lifts and a staple of
+    general strength training, from beginners to competitive lifters.
+  muscles:
+    glutes: >-
+      Your glutes straighten your hips to bring you upright and finish the lift. They work hardest in the
+      first half of the pull, when your hips and knees are most bent.
+    hamstrings: >-
+      Your hamstrings work with the glutes to straighten your hips, and they work harder as you get close
+      to lockout. Studies disagree on whether they or the glutes do more.
+    erectors: >-
+      Your lower back muscles hold your spine flat while your hips do the lifting. In EMG studies of the
+      deadlift they are among the most active muscles measured.
+    quads: >-
+      Your quads straighten your knees as the bar leaves the floor. They are busiest early in the pull,
+      and EMG studies show high activity from them.
+    traps: >-
+      Your traps stay switched on to hold your shoulders in place while the bar hangs from your arms. The
+      middle traps work more off the floor and the upper traps more near lockout.
+    forearms: >-
+      Your forearm muscles keep your grip on the bar for the whole rep. A thicker bar handle makes them
+      work harder but lowers how much you can lift.
+  steps:
+    - Stand with your feet hip- to shoulder-width apart, shins close to the bar.
+    - Hinge at your hips, bend your knees and grip the bar just outside your legs.
+    - Pull your shoulders back and down, brace your stomach and keep your back flat.
+    - Push the floor away so your hips and shoulders rise together, with the bar close to your legs.
+    - Stand tall at the top with your hips through, without leaning back.
+    - Push your hips back and lower the bar along your legs under control.
+    - Reset your grip and brace before the next rep.
+  mistakes:
+    - mistake: Lifting with your back instead of your hips.
+      fix: Brace first, then push the floor away so your hips and shoulders rise at the same time.
+    - mistake: Letting your back round.
+      fix: Set your chest and shoulders before every pull, and use a weight you can lift with a flat back.
+    - mistake: Letting the bar drift away from your legs.
+      fix: Keep the bar close enough to skim your shins and thighs all the way up and down.
+    - mistake: Rushing the set-up or going heavy too soon.
+      fix: Take a moment to set your grip and brace. While you learn, pick a weight you can lift for 8 to 12 clean reps.
+  filming: >-
+    Film side-on at hip height from 2.5 to 3 m away. The side view shows your back angle, whether your
+    hips and shoulders rise together and whether the bar stays close to your legs; the near plate may hide
+    your shins at the bottom, and that's fine.
+  caption: >-
+    Deadlift breakdown: glutes and hamstrings drive the hips, your lower back keeps it all flat. Use the
+    pause at lockout to check you finish tall. 📌 Save this for your next pull day.
+  hashtags: [deadlift, deadlifts, deadlifttechnique, posteriorchain, glutes, hamstrings, strengthtraining, personaltrainer]
+  faq:
+    - q: Is the deadlift a back or a leg exercise?
+      a: >-
+        It works both. Your glutes, hamstrings and quads straighten your hips and knees, while your lower
+        back muscles hold your spine flat. In EMG studies the lower back and quads are among the most
+        active muscles in the lift.
+    - q: Do deadlifts work your traps?
+      a: >-
+        Yes, as support rather than as the main movers. Your traps hold your shoulders in place while the
+        bar hangs from your arms. The middle traps are more active off the floor and the upper traps more
+        active near lockout.
+    - q: Which muscles change between a sumo and a conventional deadlift?
+      a: >-
+        A study comparing the two styles found more quad activity in the sumo deadlift and more calf
+        activity in the conventional deadlift. Both styles work the glutes, hamstrings and lower back, so
+        choose the one that suits your body and your goals.
+    - q: Why does my grip give out before my legs?
+      a: >-
+        Your forearm muscles have to hold the full load for every second of the set. Chalk and an
+        over-under grip help on heavy sets, and holding the bar at the top for time trains the grip
+        directly.
+  sources:
+    - title: "Electromyographic activity in deadlift exercise and its variants. A systematic review"
+      publisher: PLOS ONE (Martín-Fuentes et al., 2020)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7046193/
+    - title: "An electromyographic analysis of sumo and conventional style deadlifts"
+      publisher: Medicine & Science in Sports & Exercise (Escamilla et al., 2002)
+      url: https://pubmed.ncbi.nlm.nih.gov/11932579/
+    - title: "Technique Series: How to Deadlift"
+      publisher: American Council on Exercise (ACE)
+      url: https://www.acefitness.org/continuing-education/prosource/september-2015/5579/technique-series-how-to-deadlift/
+  notes: >-
+    Research ranks the muscles differently from the catalogue. The Martín-Fuentes et al. (2020) review
+    found the erector spinae and quadriceps more active than the gluteus maximus and hamstrings in the
+    deadlift, and ACE lists the glutes and quads as prime movers with the hamstrings as synergists.
+    Studies also disagree on whether the hamstrings or glutes work harder. The catalogue (glutes and
+    hamstrings primary, erectors secondary, quads assist) is kept in `answer`.
+
+squat:
+  answer: >-
+    The squat mainly works your quads and glutes: your quads straighten your knees and your glutes
+    straighten your hips as you stand up. Your hamstrings are the secondary muscle and help the glutes
+    extend your hips. Your lower back (erector spinae) assists by holding your torso steady.
+  intro: >-
+    The barbell back squat is a multi-joint lift: with a bar across your upper back, you bend at the hips
+    and knees, then stand back up. It is a basic lift in strength training, powerlifting and sport, and is
+    widely used both to build and to measure lower-body strength.
+  muscles:
+    quads: >-
+      Your quads are the main knee extensors and straighten your legs as you drive up. A more upright,
+      high-bar squat puts more work on them than a low-bar squat.
+    glutes: >-
+      Your glutes straighten your hips, especially on the way up. Depth matters: in one training study,
+      full squats grew the glutes more than half squats.
+    hamstrings: >-
+      Your hamstrings help control the way down and assist the glutes in extending your hips. They do
+      less than the quads and glutes: in one 10-week study, squat training did not grow the hamstrings.
+    erectors: >-
+      Your lower back muscles hold still to keep your torso upright and your back flat. A low-bar squat,
+      with more forward lean, asks more of them.
+  steps:
+    - Set the bar across your upper back and stand with your feet slightly wider than hip-width, toes turned a little out.
+    - Brace your stomach and keep your chest up.
+    - Push your hips back and down so your hips and knees bend together.
+    - Keep your knees in line with your toes as you lower.
+    - Go as deep as you can while your back stays flat and your heels stay down.
+    - Push your feet into the floor and stand up, breathing out as you rise.
+  mistakes:
+    - mistake: Knees caving in.
+      fix: Keep your knees tracking over your toes, and strengthen your glutes, including the side of the hip.
+    - mistake: Heels lifting off the floor.
+      fix: This often points to stiff ankles. Work on ankle mobility and use a small heel lift in the meantime.
+    - mistake: Leaning too far forward.
+      fix: Work on ankle and hip mobility, then brace harder and keep your chest up.
+    - mistake: Forcing depth until your back rounds.
+      fix: Squat only as deep as you can with a flat back, and build depth over time.
+  filming: >-
+    Film side-on at hip height from 2.5 to 3 m away. The side view shows your knees, hips and back at
+    once, so depth, forward lean and heel lift are easy to judge.
+  caption: >-
+    Squat check: quads straighten the knees, glutes drive the hips. The pause shows your bottom position,
+    so look at depth, knee line and back angle. Which part of your squat needs the most work?
+  hashtags: [squat, backsquat, squattechnique, legday, quads, glutes, strengthtraining, personaltrainer]
+  faq:
+    - q: Do squats work your glutes or your quads more?
+      a: >-
+        Both work hard, and your style shifts the balance. A high-bar, upright squat puts more work on the
+        quads, while a low-bar squat with more forward lean works the glutes and lower back more.
+        Squatting deeper also builds the glutes more than half squats.
+    - q: Do squats work your hamstrings?
+      a: >-
+        Only a little. The hamstrings help extend your hips, but in a 10-week MRI study squat training grew
+        the quads, glutes and inner thighs while the hamstrings did not change.
+    - q: How deep should I squat?
+      a: >-
+        There is no single depth everyone must reach. Go as deep as you can while keeping a neutral spine,
+        stable feet and control. In one study, full squats built the glutes and inner thighs more than half
+        squats.
+    - q: Why do my knees cave in when I squat?
+      a: >-
+        Knees caving in is often linked to weak glutes, including the gluteus medius on the side of the
+        hip, and overactive inner-thigh muscles. Strengthen your glutes and keep your knees tracking over
+        your toes.
+  sources:
+    - title: "The Biomechanics of the Squat: What Personal Trainers Need to Know"
+      publisher: National Academy of Sports Medicine (NASM)
+      url: https://www.nasm.org/resource-center/blog/training/biomechanics-of-the-squat
+    - title: "Effects of squat training with different depths on lower limb muscle volumes"
+      publisher: European Journal of Applied Physiology (Kubo et al., 2019)
+      url: https://pubmed.ncbi.nlm.nih.gov/31230110/
+    - title: "A Review of the Biomechanical Differences Between the High-Bar and Low-Bar Back-Squat"
+      publisher: Journal of Strength and Conditioning Research (Glassbrook et al., 2017)
+      url: https://pubmed.ncbi.nlm.nih.gov/28570490/
+    - title: "The back squat: A proposed assessment of functional deficits and technical factors that limit performance"
+      publisher: Strength and Conditioning Journal (Myer et al., 2014)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4262933/
+  notes: >-
+    NASM also names the adductor magnus as a major hip extensor as the squat gets deeper, and Kubo et al.
+    (2019) found squats grew the adductors but not the hamstrings. The catalogue has no adductor muscle
+    and ranks the hamstrings secondary; that role is kept in `answer`.
+
+kettlebell_swing:
+  answer: >-
+    The kettlebell swing mainly works your glutes and hamstrings, which snap your hips forward to drive
+    the bell. Your lower back (erector spinae) is the secondary muscle and holds your back flat through
+    the hinge. Your forearms, front delts and quads assist by gripping the handle, raising your arms and
+    straightening your legs at the top.
+  intro: >-
+    The kettlebell swing is a fast, repeated hip hinge: you swing the bell back between your legs, then
+    drive your hips forward so it floats up to about chest height. Coaches use it to train power from the
+    hips with a single kettlebell and very little space.
+  muscles:
+    glutes: >-
+      Your glutes drive your hips forward to send the bell up. Studies record high glute activity in the
+      swing, around 75 to 80% of a maximal contraction.
+    hamstrings: >-
+      Your hamstrings load up as you hinge back and help drive your hips forward. In one study they were
+      the most active hip muscle measured and often fired before the glutes.
+    erectors: >-
+      Your lower back muscles hold your spine flat as the bell swings. In one study they worked at about
+      half of a maximal contraction, less than the glutes.
+    forearms: >-
+      Your forearm muscles keep hold of the handle through every swing.
+    front_delts: >-
+      Your front delts raise your arms as the bell floats up and are most active on the upward drive.
+      The force should still come from your hips, not your shoulders.
+    quads: >-
+      Your quads straighten your knees so you finish each rep standing tall.
+  steps:
+    - Stand with your feet about shoulder-width apart and the bell on the floor between your feet.
+    - Hinge at your hips with soft knees and grip the handle with both hands.
+    - Keep your back flat and hike the bell back between your legs.
+    - Drive your hips forward hard so the bell floats up to chest height.
+    - Stand tall at the top with your glutes and stomach tight.
+    - Let the bell fall, then hinge back and guide it between your legs into the next rep.
+  mistakes:
+    - mistake: Squatting the bell up instead of hinging.
+      fix: Push your hips back rather than down, with only a slight knee bend.
+    - mistake: Lifting the bell with your arms.
+      fix: Keep your arms loose and let the drive from your hips float the bell up.
+    - mistake: Letting your back round at the bottom.
+      fix: Keep your spine long and flat, and hike the bell high between your legs rather than down towards the floor.
+    - mistake: Not finishing the hips at the top.
+      fix: Stand fully tall and squeeze your glutes at the top of every rep.
+  filming: >-
+    Film side-on at hip height from 2.5 to 3 m away, with room in front of you for the bell's arc. The
+    side view shows your hinge, your back angle and whether your hips finish fully at the top.
+  caption: >-
+    Swing breakdown: glutes and hamstrings snap the hips, the arms just guide the bell. Check the pause
+    at the top: are your hips fully through? 📌 Save this for your next kettlebell session.
+  hashtags: [kettlebellswing, kettlebell, kettlebelltraining, hiphinge, posteriorchain, glutes, conditioning, personaltrainer]
+  faq:
+    - q: Are kettlebell swings good for your glutes?
+      a: >-
+        Yes. Studies record glute activity in the swing of around 75 to 80% of a maximal contraction, above
+        the level usually linked with strength gains. Finishing every rep standing fully tall helps you use
+        them.
+    - q: Do kettlebell swings work your shoulders?
+      a: >-
+        A little. Your front delts help raise your arms and are most active on the way up, but the bell
+        should be driven by your hips, not your shoulders.
+    - q: Are kettlebell swings bad for your lower back?
+      a: >-
+        Many people use them without problems, but swings load the lower back differently from a deadlift,
+        with more shear force. If swings irritate your back, use a lighter bell, keep your spine flat and
+        get coaching on the hinge.
+    - q: Is the kettlebell swing a squat or a hinge?
+      a: >-
+        A hinge. Push your hips back with only a slight knee bend, then drive them forward. Squatting the
+        bell up is one of the most common mistakes when learning the swing.
+  sources:
+    - title: "EMG Analysis and Sagittal Plane Kinematics of the Two-Handed and Single-Handed Kettlebell Swing: A Descriptive Study"
+      publisher: International Journal of Sports Physical Therapy (Van Gelder et al., 2015)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/
+    - title: "Kettlebell swing, snatch, and bottoms-up carry: back and hip muscle activation, motion, and low back loads"
+      publisher: Journal of Strength and Conditioning Research (McGill and Marshall, 2012)
+      url: https://pubmed.ncbi.nlm.nih.gov/21997449/
+    - title: "Do it Better: ACE's Technique Series Continues With the Two-handed Kettlebell Swing"
+      publisher: American Council on Exercise (ACE)
+      url: https://www.acefitness.org/continuing-education/prosource/october-2015/5635/do-it-better-ace-s-technique-series-continues-with-the-two-handed-kettlebell-swing/
+    - title: "Asymmetry of muscle co-activation during the two-armed kettlebell swing: insights into neuromuscular stability"
+      publisher: Frontiers in Bioengineering and Biotechnology (Abuwarda et al., 2025)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12756136/
+  notes: ""
+
+kettlebell_snatch:
+  answer: >-
+    The kettlebell snatch mainly works your glutes, which launch the bell upward, and your front delts,
+    which guide it to lockout overhead. Your hamstrings and traps are the secondary muscles: the
+    hamstrings load the hinge and the traps steady your shoulder blade as your arm goes up. Your triceps
+    and forearms assist by locking your elbow and holding the handle.
+  intro: >-
+    The kettlebell snatch takes the bell from between your legs to straight overhead in one movement, with
+    one arm. It starts like a one-arm swing and finishes with your arm locked out above your head. Coaches
+    use it, often alongside the swing, for explosive power and conditioning.
+  muscles:
+    glutes: >-
+      Your glutes drive your hips forward to launch the bell. As in the swing, the power starts at the
+      hips, and one study found the snatch raised activity in almost every muscle measured compared with
+      a swing.
+    front_delts: >-
+      Your front delts raise your arm and guide the bell overhead to lockout. They steer the bell, but
+      your hips do most of the lifting.
+    hamstrings: >-
+      Your hamstrings load up as you hinge back on the backswing, then help drive your hips forward.
+    traps: >-
+      Your upper traps help lift and rotate your shoulder blade as your arm goes overhead, giving your
+      shoulder a stable base at lockout.
+    triceps: >-
+      Your triceps straighten your elbow so your arm locks out under the bell.
+    forearms: >-
+      Your forearm muscles hold the handle through the whole arc, while a relaxed grip lets the bell turn
+      over your hand smoothly.
+  steps:
+    - Stand with your feet about shoulder-width apart and the bell on the floor just in front of you.
+    - Hinge at your hips, grip the handle with one hand and hike the bell back between your legs.
+    - Drive your hips forward hard so the bell floats up close to your body.
+    - As it rises, let your elbow bend and travel up, then punch your hand up through the handle.
+    - Lock your arm straight overhead, with the bell resting on the back of your forearm.
+    - Let the bell drop, hinge and guide it back between your legs into the next rep.
+    - Switch arms after each set.
+  mistakes:
+    - mistake: Lifting the bell with your arm instead of your hips.
+      fix: Start every rep like a swing and let your hip drive send the bell up.
+    - mistake: Letting the bell crash onto your forearm.
+      fix: Keep the bell close to your body and punch your hand through the handle before it turns over.
+    - mistake: A bent or wobbly arm at the top.
+      fix: Lock your elbow fully and hold the lockout for a moment before the drop.
+    - mistake: Arching your lower back at lockout.
+      fix: Brace your stomach and squeeze your glutes so your ribs stay down.
+  filming: >-
+    Film side-on at hip height from about 3 m away, with your working arm nearest the camera and room
+    above your head. The side view shows your hip drive, the path of the bell and a full lockout without
+    your body hiding the arm.
+  caption: >-
+    Snatch breakdown: glutes launch the bell, front delts guide it to lockout. Check the pause at the
+    top. Is your elbow fully locked, or is it soft?
+  hashtags: [kettlebellsnatch, kettlebell, kettlebelltraining, kettlebellworkout, hardstyle, conditioning, strengthtraining, personaltrainer]
+  faq:
+    - q: What is the difference between a kettlebell swing and a snatch?
+      a: >-
+        Both start with the same hip hinge, but the snatch finishes with the bell locked out overhead in
+        one hand. A force-plate study found the two have similar mechanical output, with the snatch moving
+        you more vertically and the two-handed swing more horizontally.
+    - q: Is the kettlebell snatch a shoulder exercise?
+      a: >-
+        Partly. Your front delts and triceps take the bell to lockout, but the drive comes from your hips.
+        One study concluded that the kettlebell snatch, swing and clean are all total-body exercises.
+    - q: Why does the kettlebell hit my forearm?
+      a: >-
+        The bell is usually travelling too far from your body or turning over late. Keep it close on the
+        way up and punch your hand through the handle as it turns over.
+    - q: Should I learn the swing before the snatch?
+      a: >-
+        It helps. The snatch starts the same way as the swing, so a solid hinge and strong hip drive make
+        the snatch much easier to learn.
+  sources:
+    - title: "Kettlebell swing, snatch, and bottoms-up carry: back and hip muscle activation, motion, and low back loads"
+      publisher: Journal of Strength and Conditioning Research (McGill and Marshall, 2012)
+      url: https://pubmed.ncbi.nlm.nih.gov/21997449/
+    - title: "Electromyographical Comparison of Muscle Activation Patterns Across Three Commonly Performed Kettlebell Exercises"
+      publisher: Journal of Strength and Conditioning Research (Lyons et al., 2017)
+      url: https://pubmed.ncbi.nlm.nih.gov/28394829/
+    - title: "Magnitude and relative distribution of kettlebell snatch force-time characteristics"
+      publisher: Journal of Strength and Conditioning Research (Lake et al., 2014)
+      url: https://pubmed.ncbi.nlm.nih.gov/24845206/
+    - title: "Do it Better: ACE's Technique Series Continues With the Two-handed Kettlebell Swing"
+      publisher: American Council on Exercise (ACE)
+      url: https://www.acefitness.org/continuing-education/prosource/october-2015/5635/do-it-better-ace-s-technique-series-continues-with-the-two-handed-kettlebell-swing/
+    - title: "Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training"
+      publisher: Frontiers in Physiology (Coratella et al., 2022)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9354811/
+  notes: >-
+    No study found ranks the muscles in the kettlebell snatch. McGill and Marshall (2012) and Lake et al.
+    (2014) show it is hip-driven like the swing; Lyons et al. (2017) measured the front delts but reported
+    no deltoid differences between lifts. No study found measured the traps, triceps or forearms in the
+    snatch, so their roles lean on swing (ACE) and overhead-press (Coratella et al., 2022) anatomy.
+    front_delts as primary is not directly supported by EMG; the catalogue role is kept in `answer`.
+
+overhead_press:
+  answer: >-
+    The overhead press mainly works your front delts, which lift the weight from your shoulders to
+    overhead. Your triceps and traps are the secondary muscles: the triceps straighten your elbows and the
+    upper traps rotate your shoulder blades so your arms can reach overhead. Your abs assist by keeping
+    your torso still when you press standing.
+  intro: >-
+    The overhead press, also called the shoulder press or military press, is a lift where you press a
+    barbell or dumbbells from your shoulders to straight overhead. It is one of the most common exercises
+    for building strength in the muscles around the shoulders.
+  muscles:
+    front_delts: >-
+      Your front delts are the main movers, lifting your arms to press the weight overhead. In
+      ACE-sponsored research, the dumbbell shoulder press produced the highest front-delt activity of ten
+      shoulder exercises tested.
+    triceps: >-
+      Your triceps straighten your elbows to finish the press. One study found more triceps activity in a
+      standing barbell press than in a standing dumbbell press.
+    traps: >-
+      Your upper traps help lift and rotate your shoulder blades so your arms can move overhead with a
+      stable base. Their activity stays about the same whether you press in front of or behind your head.
+    abs: >-
+      Your abs brace your trunk so you can press without leaning back. Standing presses work them far
+      more than seated presses.
+  steps:
+    - Stand with your feet about hip-width apart and hold the bar at the front of your shoulders, hands just outside shoulder-width.
+    - Squeeze your glutes, brace your stomach and keep your ribs down.
+    - Move your head back slightly and press the bar straight up past your chin.
+    - Once the bar passes your forehead, bring your head through so the bar finishes over your ears.
+    - Lock your elbows out at the top.
+    - Lower the bar under control back to the front of your shoulders.
+  mistakes:
+    - mistake: Leaning back to push the bar up.
+      fix: Squeeze your glutes and keep your ribs down. If you still lean, lower the weight.
+    - mistake: Pressing the bar forward, away from your face.
+      fix: Move your head back out of the way, press straight up, then bring your head through.
+    - mistake: Stopping short of lockout.
+      fix: Finish every rep with straight elbows and the bar over your head, not in front of it.
+    - mistake: Elbows flaring out wide at the start.
+      fix: Start with your elbows slightly in front of the bar and your forearms vertical.
+  filming: >-
+    Film from the front at chest height from about 3 m away, with room above your hands at the top. The
+    front view shows both arms and shoulders at once, so you can check that the bar rises evenly and both
+    elbows lock out together.
+  caption: >-
+    Overhead press breakdown: front delts drive the bar, triceps lock it out, abs stop you leaning back.
+    Watch the pause at the top. Are both elbows fully locked?
+  hashtags: [overheadpress, shoulderpress, militarypress, shoulders, delts, shoulderworkout, strengthtraining, personaltrainer]
+  faq:
+    - q: Is the standing or seated overhead press better?
+      a: >-
+        It depends on your goal. Standing presses work your abs and obliques far more than seated presses,
+        so they train your trunk as well as your shoulders. Seated presses ask much less of your trunk.
+    - q: Should I use a barbell or dumbbells for the overhead press?
+      a: >-
+        Both work the front delts hard. In one study, dumbbells produced higher deltoid activity, while the
+        standing barbell press allowed heavier loads and more triceps activity.
+    - q: Does the overhead press work your traps?
+      a: >-
+        Yes. Your upper traps help rotate your shoulder blades upward so your arms can reach overhead, and
+        they work about the same whether you press in front of or behind your head.
+    - q: Is pressing behind the neck better than in front?
+      a: >-
+        Each version shifts the work slightly. In a study of bodybuilders, pressing behind the neck raised
+        side and rear delt activity, while pressing in front worked the upper chest more. Choose the version
+        you can do comfortably.
+  sources:
+    - title: "Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training"
+      publisher: Frontiers in Physiology (Coratella et al., 2022)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9354811/
+    - title: "Effects of body position and loading modality on muscle activity and strength in shoulder presses"
+      publisher: Journal of Strength and Conditioning Research (Saeterbakken and Fimland, 2013)
+      url: https://pubmed.ncbi.nlm.nih.gov/23096062/
+    - title: "Muscle activity of the core during bilateral, unilateral, seated and standing resistance exercise"
+      publisher: European Journal of Applied Physiology (Saeterbakken and Fimland, 2012)
+      url: https://pubmed.ncbi.nlm.nih.gov/21877146/
+    - title: "Dynamite Delts: ACE Research Identifies Top Shoulder Exercises"
+      publisher: American Council on Exercise (ACE)
+      url: https://www.acefitness.org/education-and-resources/professional/prosource/research-special-issue-2015/5320/dynamite-delts-ace-research-identifies-top-shoulder-exercises/
+  notes: >-
+    Studies also record substantial medial (side) deltoid activity in the overhead press; the catalogue
+    has no medial deltoid muscle. Roles otherwise agree with the research.
+
+clean_and_jerk:
+  answer: >-
+    The clean and jerk mainly works your quads and glutes, which drive the bar up from the floor and again
+    from your shoulders. Your front delts and traps are the secondary muscles: the traps shrug at the end
+    of the pull and the front delts help hold the bar overhead. Your triceps assist by straightening your
+    elbows at lockout.
+  intro: >-
+    The clean and jerk is one of the two Olympic weightlifting lifts. You pull the bar from the floor and
+    catch it on the front of your shoulders (the clean), then drive it overhead and catch it with straight
+    arms (the jerk). Weightlifters compete in it, and strength coaches use its parts, such as the power
+    clean and push jerk, to train power.
+  muscles:
+    quads: >-
+      Your quads straighten your knees to drive the bar off the floor, stand you up from the catch and
+      power the drive of the jerk.
+    glutes: >-
+      Your glutes extend your hips hard at the top of the pull and in the jerk drive, when your hips,
+      knees and ankles all straighten together.
+    front_delts: >-
+      Your front delts help steady the bar once your arms lock out overhead, and the bar rests across the
+      front of your shoulders in the catch.
+    traps: >-
+      Your traps shrug your shoulders up as you finish the pull. One study found they matter less as the
+      bar gets heavier, above about 70% of your best lift.
+    triceps: >-
+      Your triceps straighten your elbows to lock the bar out overhead in the jerk.
+  steps:
+    - Stand with your feet about hip-width apart, the bar over your feet, and grip it about shoulder-width.
+    - Set your hips higher than your knees, chest up and back flat.
+    - Push the floor away so your hips and shoulders rise together until the bar passes your knees.
+    - Drive your hips forward and shrug as you reach full extension, then pull yourself under the bar.
+    - Catch the bar on the front of your shoulders in a front squat, then stand up.
+    - Dip a short way, drive hard through your legs and drop under the bar into a split.
+    - Lock your arms overhead, bring your feet back in line and stand still before lowering the bar.
+  mistakes:
+    - mistake: Pulling with your arms too early.
+      fix: Wait until your hips and knees have fully extended, then pull yourself under the bar.
+    - mistake: Yanking the bar off the floor.
+      fix: Be patient in the first pull and speed up once the bar passes your knees.
+    - mistake: Rounding your back or lifting with your lower back off the floor.
+      fix: Set a flat back before you lift and push with your legs.
+    - mistake: Pressing the jerk up with your arms.
+      fix: Let your legs drive the bar up; your arms lock it out as you drop under it.
+  filming: >-
+    Film side-on at hip height from 3 to 4 m away, far enough back that the bar stays in the video
+    overhead. The side view shows the bar path, your hip extension and the depth of your catch and split.
+  caption: >-
+    Clean and jerk breakdown: quads and glutes drive the bar, traps finish the pull, front delts and
+    triceps lock it out. Check the pause overhead for a full lockout. 📌 Save this for your next lifting session.
+  hashtags: [cleanandjerk, weightlifting, olympicweightlifting, olympiclifting, powerclean, splitjerk, strengthandconditioning, personaltrainer]
+  faq:
+    - q: Is the clean and jerk a full-body exercise?
+      a: >-
+        Yes. ACE lists the glutes, quads, hamstrings, traps, deltoids, lats, lower back, calves, forearms
+        and triceps as prime movers, with the deep core muscles keeping you stable. Most of the force comes
+        from your legs and hips.
+    - q: Do you use your arms to lift the bar in the jerk?
+      a: >-
+        Not much. The jerk drives the bar up by straightening your hips, knees and ankles, and your arms
+        mainly lock it out as you drop under it.
+    - q: What is triple extension?
+      a: >-
+        Triple extension is the moment your ankles, knees and hips all straighten together to drive the
+        bar upward. It happens at the top of the pull in the clean and in the drive of the jerk.
+    - q: Should beginners learn the clean and jerk?
+      a: >-
+        Yes, with coaching and light weights. Keep the reps low so you can focus on quality, and learn
+        each part of the lift before you put it all together.
+  sources:
+    - title: "ACE Technique Series: Barbell Clean and Jerk"
+      publisher: American Council on Exercise (ACE)
+      url: https://www.acefitness.org/education-and-resources/professional/prosource/december-2015/5722/ace-technique-series-barbell-clean-and-jerk
+    - title: "Weightlifting Overhead Pressing Derivatives: A Review of the Literature"
+      publisher: Sports Medicine (Soriano et al., 2019)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6548056/
+    - title: "Effects of Expertise on Muscle Activity during the Hang Power Clean and Hang Power Snatch Compared to Snatch and Clean Pulls - An Explorative Analysis"
+      publisher: Journal of Sports Science and Medicine (Geisler et al., 2023)
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10690512/
+  notes: >-
+    ACE also lists the hamstrings, lats, erector spinae (lower back), calves and forearm flexors as prime
+    movers in the clean and jerk; the catalogue lists none of these for this lift. Geisler et al. (2023)
+    found the traps are not a primary contributor in hang power cleans above about 70% of 1RM, which fits
+    their secondary role. No study found measured the front delts or triceps during the jerk. Catalogue
+    roles are kept in `answer`.

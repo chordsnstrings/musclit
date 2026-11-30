@@ -17,9 +17,15 @@ FROM deps AS build
 COPY apps/web apps/web
 COPY packages packages
 COPY media/guide media/guide
+COPY media/LICENSES.csv media/LICENSES.csv
 # Public build-time settings (the publishable key is public by design; secrets are runtime only).
+# The marketing pages are prerendered, so their canonical URLs, robots.txt and contact address are fixed at build (D62).
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=""
-ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_APP_URL=""
+ARG NEXT_PUBLIC_SUPPORT_EMAIL=""
+ARG SITE_INDEXABLE="false"
+ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
+    NEXT_PUBLIC_SUPPORT_EMAIL=$NEXT_PUBLIC_SUPPORT_EMAIL SITE_INDEXABLE=$SITE_INDEXABLE NEXT_TELEMETRY_DISABLED=1
 RUN eval "$CA_INIT"; node apps/web/scripts/sync-media.mjs && pnpm --filter web build
 # migrations runner with only its own dependencies
 RUN eval "$CA_INIT"; pnpm --filter @musclit/db deploy --prod --legacy /migrator && cp -r packages/db/drizzle packages/db/scripts /migrator/

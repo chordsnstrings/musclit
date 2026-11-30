@@ -52,6 +52,8 @@ export function SignUpForm() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     f.setBusy(true); f.setError(null);
+    const from = new URLSearchParams(location.search).get("from"); // which marketing button led here (D62)
+    if (from) document.cookie = `ml_cta=${encodeURIComponent(from.slice(0, 60))}; Max-Age=3600; Path=/; SameSite=Lax`;
     const { error } = await authClient.signUp.email({ email, password, name: email.split("@")[0] });
     f.setBusy(false);
     if (error) return f.setError(friendly(error.code));

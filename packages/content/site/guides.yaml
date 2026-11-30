@@ -1,0 +1,569 @@
+# Guide pages for the marketing site (5 pages).
+# Every platform fact comes from a page listed under that guide's `sources`, opened on 2026-11-30.
+# Filming advice follows packages/content/filming-guide.yaml and the catalogue `filming` specs.
+# Musclit is named at most once per guide, using only the approved facts.
+#
+# Could not verify officially on 2026-11-30, so the guides say so instead of giving a number:
+# - safe zones for ordinary (non-ad) Reels: only Meta's Reels ad specs publish figures (14% / 35% / 6%);
+# - the profile-grid crop size for Reel covers;
+# - an ideal Reel length or posting frequency (Instagram gives neither).
+# Instagram's help pages render client-side; the Reel size article was read through its
+# facebook.com/help/instagram mirror (same article id).
+
+how-to-film-exercise-videos-on-your-phone:
+  title: How to film exercise videos on your phone
+  description: "Film a gym clip with your phone's camera app: stand, angle, height, framing, light and reps. About a minute of setup for a clip worth editing."
+  answer: >-
+    Put your phone upright on a stand, 2 to 3 metres away, at the height and angle that
+    suit the exercise, with the light falling on you. Check that your whole body and the
+    weight stay in the frame, then film 2 to 5 clean reps with a still second at the start
+    and the end. Watch it back before you leave the spot.
+  sections:
+    - heading: Get your phone ready
+      body: |
+        Do this once and you won't need to think about it again.
+
+        - **Set 1080p at 30 fps.** On an iPhone, go to Settings, Camera, Record Video, or use the quick toggles in the top-right corner of Video mode. Apple says iPhone records at 30 fps by default. On Android, look in the video settings of your camera app.
+        - **Use the normal 1× lens.** The 0.5× wide lens bends your body at the edges of the frame.
+        - **Wipe the lens.** A smudge softens the whole picture.
+        - **Turn on Do Not Disturb** so a call can't stop the recording.
+
+        You don't need 4K or 60 fps. Those files are much bigger and slower to upload. Instagram asks for at least 30 fps and 720 pixels, so 1080p at 30 fps covers it.
+    - heading: Put the phone on a stand, upright
+      body: |
+        Film in portrait, with the screen upright. Reels are 9:16, tall and narrow, so a sideways clip wastes most of the screen.
+
+        Use a tripod, or lean the phone on a box, bench or rack. Don't hold it, and don't ask a friend to hold it. A hand-held phone shakes and drifts, and the framing changes from rep to rep.
+
+        Don't put the phone on the floor either. It looks up at you, and anything close to the lens blocks the view.
+    - heading: Choose the angle, height and distance
+      body: |
+        The right angle depends on the exercise. As a rule:
+
+        - **Side-on** for squats, deadlifts, kettlebell swings, lunges, push-ups and bench press.
+        - **From behind** for pull-ups and lat pulldowns.
+        - **From the front** for biceps curls and overhead presses.
+
+        For height, use **hip height** for standing lifts filmed side-on, and **chest height** for curls, presses and pull-ups. For lat pulldowns, set it at your shoulder height when you're seated. For bench press, put it at the height of the bench. For push-ups, go **low, at about knee height**, propped on a step or a stack of plates.
+
+        Put the phone **2 to 3 metres away**. Go further back, up to 3 to 4 metres, when the weight goes overhead. For one-arm lifts, keep the working arm nearest the camera, or your body hides it.
+    - heading: Check the frame before you start
+      body: |
+        Get into your start position and look at the screen. Do one slow practice rep.
+
+        - Your whole body must stay in view, head to feet, the whole time.
+        - Any weight must stay in view at its highest point. Watch the bar or kettlebell at the top of an overhead lift.
+        - Leave about a hand's width of space above and below you.
+
+        If anything leaves the screen, move the phone back. Don't switch to the wide lens to fit more in.
+    - heading: Sort out the light and the background
+      body: |
+        Face the light. Stand so the window or the gym lights fall on you, not behind you. A bright window behind you turns you into a dark shape. Meta's own Reels advice says the same: avoid light directly behind you, and avoid harsh direct sunlight and light straight overhead.
+
+        Then clear the space:
+
+        - Move plates, benches and bags out of the line between the phone and you.
+        - Wear fitted clothes, or train shirtless, so your body shape shows. Baggy hoodies hide it.
+        - Keep it to just you, with no training partners or people walking through.
+    - heading: Film your reps
+      body: |
+        Open your phone's camera app and press record. Get into position and hold still for a second. Then:
+
+        - Do **2 to 5 clean reps** with full range at a steady tempo.
+        - Hold still for a second at the end, then stop.
+        - Film one exercise only. No warm-up sets, no set-up and no second exercise.
+
+        Aim for 15 to 30 seconds, and keep it under 60. The still moments give a clear start and finish, and steady reps give clean pause points for freeze frames later.
+    - heading: Watch it back before you leave
+      body: |
+        Play the clip before you pack up. Ask yourself:
+
+        - Is my whole body in every rep?
+        - Did the weight stay in the frame?
+        - Is it steady and bright?
+
+        If not, film it again now. It takes 30 seconds. A dark or shaky clip stays dark or shaky in the finished Reel, so the extra take is worth it. If you're making the Reel with Musclit, there's also a free quality check before you pay.
+  checklist:
+    - Phone upright on a stand, not hand-held or on the floor
+    - 1080p at 30 fps, 1× lens, lens wiped
+    - Right angle and height for the exercise, 2 to 3 m away
+    - Whole body and the weight in view the whole time
+    - Light on you, nothing in the way, just you in the frame
+    - One exercise, 2 to 5 clean reps, under 60 seconds
+    - Watched back before you leave the spot
+  faq:
+    - q: "Can I hold the phone, or ask a friend to film?"
+      a: >-
+        It's better not to. A hand-held phone shakes and drifts, so the clip is harder to
+        watch and the framing changes between reps. A cheap tripod, or the phone leaned on a
+        box or bench, works better.
+    - q: "Should I film in 4K or 60 fps for better quality?"
+      a: >-
+        No. 1080p at 30 fps is enough for a 1080 × 1920 Reel, and Apple notes that higher
+        resolutions and frame rates make larger files. Bigger files take longer to upload and
+        don't make the Reel look better.
+    - q: "My gym is dark. What can I do?"
+      a: >-
+        Find the brightest spot and face the light, whether that's a window or the main gym
+        lights. Keep bright windows and lamps behind the phone, not behind you. Editing won't
+        rescue a dark clip, so it's worth moving.
+    - q: "How long should the clip be?"
+      a: >-
+        15 to 30 seconds is plenty: a still second, 2 to 5 clean reps, then another still
+        second. Keep it under 60 seconds and trim out warm-ups and set-up.
+  sources:
+    - title: Change the camera's video recording settings on iPhone
+      publisher: Apple
+      url: https://support.apple.com/guide/iphone/iphc1827d32f/ios
+    - title: Reel size & aspect ratios on Instagram
+      publisher: Instagram Help Center
+      url: https://help.instagram.com/1038071743007909
+    - title: Reels best practices, tips and tricks
+      publisher: Meta for Creators
+      url: https://creators.facebook.com/reels-best-practices-tips-tricks
+
+best-camera-angles-for-exercise-videos:
+  title: Best camera angles for exercise videos, by lift
+  description: "Where to put your phone for 12 common lifts: side-on, behind or in front, how high and how far away, and why each angle shows the working muscles."
+  answer: >-
+    Film most lifts side-on with the phone at hip height, 2.5 to 3 metres away, because
+    that's where the knees, hips, back and bar path all show at once. Film pull-ups and lat
+    pulldowns from behind, so your lats face the camera, and curls and overhead presses from
+    the front. Push-ups and bench press go side-on too, with the phone low or at bench height.
+  sections:
+    - heading: Why the angle matters
+      body: |
+        A phone turns a 3D movement into a flat picture. Movement across the screen shows at its real size. Movement towards or away from the camera shrinks or disappears.
+
+        That's why motion-analysis labs put the camera square to the movement. Noraxon, which makes motion-analysis systems, describes the ideal 2D set-up as a camera perpendicular to the movement, at hip height, with the person centred in the frame. Turn the camera off that line and the joint angles you see drift from the real ones. The further off you go, the bigger the error.
+
+        The angle also decides what's hidden. Pose-tracking software, such as Google's MediaPipe, estimates body points in every frame and scores how visible each one is. A limb hidden behind your body, a plate or a bench gives it less to work with, so anything drawn on that limb is less reliable.
+
+        So pick the angle where the working muscles face the camera and the movement runs across the screen.
+    - heading: "Side-on at hip height: squats, deadlifts, swings and lunges"
+      body: |
+        These lifts bend at the hips and knees, so the side view shows the hinge, the depth and the bar path at once. One strength coach's guide to filming squats puts the phone at hip height, about 10 feet (3 metres) away, and calls the side view "the single most important angle".
+
+        - **Deadlift.** Side-on, phone at hip height, 2.5 to 3 m away. Keep the bar side-on to the camera. The near plate may hide your shins at the bottom; that's fine. This angle shows the glutes and hamstrings.
+        - **Squat.** Side-on, hip height, 2.5 to 3 m away. Your knees, hips and back should all be visible. This angle shows the quads and glutes.
+        - **Kettlebell swing.** Side-on, hip height, 2.5 to 3 m away. Leave room in front of you for the bell's arc. This angle shows the glutes and hamstrings.
+        - **Lunge.** Side-on, hip height, 3 m away. Both knees should show, with room for the step. This angle shows the quads and glutes.
+    - heading: "Side-on and further back: snatches and clean and jerks"
+      body: |
+        Overhead lifts need the same side view, plus room above your head.
+
+        - **Kettlebell snatch.** Side-on, hip height, 3 m away. Keep the working arm nearest the camera, and leave room above your head for the lockout. This angle shows the glutes and front delts.
+        - **Clean and jerk.** Side-on, hip height, 3 to 4 m away. Step back so the bar stays in the video overhead. This angle shows the quads and glutes.
+
+        Do a practice rep and watch the top. If the bell or bar leaves the frame, move the phone back.
+    - heading: "Side-on and low: push-ups and bench press"
+      body: |
+        When you're horizontal, a phone at hip height looks down on you and flattens the movement. Bring it down to your level.
+
+        - **Push-up.** Side-on, low, at about knee height, 2 m away. Prop the phone on a step or a stack of plates, not the floor. You should look like a straight line from head to heels. This angle shows the chest.
+        - **Bench press.** Side-on, at the height of the bench, 2 m away. The bar path and your elbow should be visible. This angle shows the chest.
+
+        Don't film either one head-on or from the feet end. Your body is foreshortened, so the chest and the range of the press barely show.
+    - heading: "From behind: pull-ups and lat pulldowns"
+      body: |
+        The lats are on your back, so the camera goes behind you.
+
+        - **Pull-up.** Back to the camera, chest height, 3 m away. Put the phone directly behind you, centred on your spine. Keep the whole bar and your feet in view.
+        - **Lat pulldown.** Back to the camera, at your shoulder height when you're seated, 2 m away. Put the phone directly behind the seat, centred on your spine. Keep the bar and both elbows in view.
+
+        Filmed from the front, your arms and chest hide the lats, so there's nothing to show.
+    - heading: "From the front: overhead press and biceps curl"
+      body: |
+        From the front, both arms and both sides of the working muscle are in view at once.
+
+        - **Overhead press.** Face the camera, chest height, 3 m away. Leave room above your hands at the top. This angle shows the front delts.
+        - **Biceps curl.** Face the camera, chest height, 2.5 m away. Keep your elbows by your sides and both arms in view. This angle shows the biceps.
+    - heading: Angle mistakes to avoid
+      body: |
+        - **Filming floor exercises head-on.** Push-ups and bench press shot from the front or the feet end hide the movement.
+        - **Filming pulls from the front.** Your arms and chest block the lats.
+        - **Working arm away from the camera.** On one-arm lifts, your body hides the arm doing the work.
+        - **Phone on the floor.** It looks up at you, and plates and benches block the view.
+        - **Too close, or the 0.5× lens.** Body parts leave the frame, and the wide lens bends your body at the edges. Move back instead.
+        - **A three-quarter angle.** It can help with some form checks, but the movement now runs partly towards the camera, so joint angles and depth read less accurately.
+  checklist:
+    - Side-on for squats, deadlifts, swings, lunges, snatches, cleans, push-ups and bench press
+    - From behind for pull-ups and lat pulldowns
+    - From the front for overhead press and biceps curls
+    - Hip height for standing side-on lifts, low or bench height when you're horizontal
+    - 2 to 3 m away, and 3 to 4 m when the weight goes overhead
+    - Working arm nearest the camera on one-arm lifts
+  faq:
+    - q: "My gym is too tight to get 3 metres back. What should I do?"
+      a: >-
+        Don't switch to the 0.5× wide lens, because it bends your body at the edges. Find a
+        spot with more room, such as along a wall or in a studio space, and check the line
+        from the phone to you is clear. If your whole body and the weight stay in the frame,
+        you're far enough back.
+    - q: "Which side should I film from?"
+      a: >-
+        For two-sided lifts like squats and deadlifts, either side works, so pick the one with
+        the clearer view and better light. For one-arm lifts, film from the side of the working
+        arm so it's nearest the camera.
+    - q: "Can I film from a 45-degree angle instead?"
+      a: >-
+        A three-quarter view shows a bit of the front and the side at once, which can help
+        with some form checks. For a demo Reel, the straight angle is better: the movement runs
+        across the screen and the working muscles face the camera.
+    - q: "Why not film everything from the front?"
+      a: >-
+        From the front you can't see depth, the hip hinge or the bar path, which is most of
+        what matters in squats, deadlifts and swings. The lats are on your back, so the front
+        hides them too.
+  sources:
+    - title: Understanding the limitations of 2D video analysis vs 3D IMU-based motion capture
+      publisher: Noraxon
+      url: https://www.noraxon.com/article/understanding-the-limitations-of-2d-video-analysis-vs-3d-imu-based-motion-capture/
+    - title: 3 Sides to a Great Low Bar Squat
+      publisher: Seriously Strong Training
+      url: https://seriouslystrongtraining.com/3-sides-to-a-great-low-bar-squat/
+    - title: Pose landmark detection guide
+      publisher: Google AI Edge (MediaPipe)
+      url: https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker
+
+instagram-reels-for-personal-trainers:
+  title: Instagram Reels for personal trainers
+  description: "Hooks, length, posting rhythm, captions, hashtags and covers for trainers' Reels, based on Instagram's and Meta's own creator guidance."
+  answer: >-
+    Open with something worth watching in the first 3 seconds, keep the Reel short and
+    complete, and post on a schedule you can keep. Write a caption that says what the
+    exercise is and why it matters, add up to 5 specific hashtags, and choose a clear cover
+    before you share. Instagram says it shows fewer reels that are watermarked, low resolution,
+    muted or already posted, so post your own footage.
+  sections:
+    - heading: Hook people in the first 3 seconds
+      body: |
+        Instagram's creator team says to start with "a compelling hook in the first 3 seconds that compels people to stick around". A new reel is first shown to a small group of people who don't follow you, and the ones that do well go out to bigger groups. Those first seconds decide whether that happens.
+
+        For a training Reel, a hook can be:
+
+        - **The best moment first.** Open on the bottom of the rep with the working muscle highlighted, then show the set.
+        - **A clear promise on screen.** For example, "One cue for deeper squats".
+        - **A common mistake.** Show it, then show the fix.
+        - **A question your clients ask you.** For example, "Why can't I feel my lats on pull-ups?"
+
+        Then check your Reel's insights to see how many people kept watching past the first 3 seconds, and adjust your openings based on what you see.
+    - heading: Keep it short and complete
+      body: |
+        Instagram doesn't publish an ideal length for Reels. You can record and edit Reels up to 20 minutes in the app, but Instagram says Reels over 3 minutes won't be recommended to new audiences.
+
+        An exercise demo rarely needs long. Meta's creator advice is to give a reel a clear beginning, middle and end, or a payoff such as a reveal. A simple shape that works for most training Reels:
+
+        - **Start:** the hook, on screen in the first second or two.
+        - **Middle:** 2 to 5 reps, with a pause at the hardest point and the muscle named.
+        - **End:** the one cue you want people to remember, or a question for the comments.
+    - heading: Post on a rhythm you can keep
+      body: |
+        Instagram's advice is that "one of the most effective ways to grow is to post consistently". It doesn't give a number, so choose one you can keep up for months, not weeks.
+
+        Some ways to make that easier:
+
+        - **Batch your filming.** Film three or four exercises in one session, each as its own clip.
+        - **Build series.** One muscle group a week, or a "fix of the week" every Monday, so you always know what's next.
+        - **Test with trial reels.** If your account has them, trial reels are shown only to people who don't follow you, and you then decide whether to share them with your followers.
+        - **Share to your Stories.** Meta suggests sharing your Reel to your Stories, so your followers see it too.
+    - heading: Write captions that explain the exercise
+      body: |
+        Keep the on-screen text short and put the detail in the caption. Instagram says it makes reels that are mostly text less visible, so let the movement do the talking on screen.
+
+        A caption that works for trainers:
+
+        - **First line:** what this is and who it's for. For example, "Lat pulldown: feel it in your back, not your arms."
+        - **Two or three cues** in plain words, one per line.
+        - **A prompt,** such as "Save this for back day" or "Which cue helped?"
+
+        If you talk in the video, add captions so the Reel still makes sense with the sound off.
+    - heading: Use up to 5 specific hashtags
+      body: |
+        Instagram's Help Center says you can use up to 5 hashtags on a post. Meta's creator advice is to use one or two trending or relevant hashtags, and it notes that tags like #explorepage or #reels won't help you get featured.
+
+        Pick tags that describe the post, the way a client would search:
+
+        - **The exercise:** #latpulldown, #deadlift
+        - **The muscle or goal:** #backworkout, #glutes
+        - **Where you train or who you help:** your city plus "personal trainer", or your niche
+
+        Skip generic tags that say nothing about the video.
+    - heading: Choose a clear cover
+      body: |
+        The cover is what people see on your profile grid. Before you share, you can pick a frame from the Reel with a slider or upload your own image. Instagram's Help Center says you can't edit the cover after you upload, so choose it first.
+
+        A good cover for a training Reel:
+
+        - A still from the hardest point of the rep, with the working muscle visible.
+        - A short title in large text: the exercise and what it helps with.
+        - The title kept in the middle. Instagram's recommended cover shape (1:1.55) is shorter than the 9:16 Reel, so the top and bottom can be cut off.
+
+        Use the same layout every time and your grid becomes an easy-to-browse library of exercises.
+    - heading: What Instagram shows less of
+      body: |
+        Instagram's ranking explainer lists the kinds of reels it makes less visible. Avoid:
+
+        - **Watermarked reels,** such as videos exported from another app with its logo on.
+        - **Low-resolution reels.**
+        - **Muted reels,** and reels with borders.
+        - **Reels that are mostly text.**
+        - **Reels already posted on Instagram.** Post your own footage, not reposts.
+
+        Meta's creator advice adds blurry video and content that looks recycled from other apps. Sound helps too: Instagram's creator team notes that adding audio can help reels reach new viewers. Your own footage of you coaching is something nobody else can post.
+  checklist:
+    - A hook in the first 3 seconds
+    - One exercise, a few clean reps, one clear cue
+    - A caption that names the exercise and who it's for
+    - Up to 5 specific hashtags
+    - Cover chosen before you share, title in the middle
+    - Your own footage, with sound and no other app's watermark
+  faq:
+    - q: "How many hashtags should I use on a Reel?"
+      a: >-
+        Instagram's Help Center says you can use up to 5 on a post, and Meta's creator advice
+        suggests one or two relevant ones. Choose specific tags that describe the exercise and
+        who it's for.
+    - q: "How often should personal trainers post Reels?"
+      a: >-
+        Instagram doesn't give a number. It says posting consistently is one of the most
+        effective ways to grow, so pick a schedule you can keep for months and batch your
+        filming to make it easier.
+    - q: "Can I repost my TikTok videos as Reels?"
+      a: >-
+        Instagram says it shows fewer reels that are watermarked, and Meta warns against
+        content that looks recycled from other apps. If you post the same video on both, upload
+        your original file without another app's watermark.
+    - q: "How long should a training Reel be?"
+      a: >-
+        Instagram doesn't publish an ideal length, but it says Reels over 3 minutes won't be
+        recommended to new audiences. A short demo with a few clean reps and one clear cue is
+        usually enough.
+  sources:
+    - title: Improving how reels are ranked and recommended
+      publisher: Instagram for Creators
+      url: https://creators.instagram.com/blog/helping-creators-of-all-sizes-break-through
+    - title: Instagram Ranking Explained
+      publisher: Instagram
+      url: https://about.instagram.com/blog/announcements/instagram-ranking-explained
+    - title: Reels best practices, tips and tricks
+      publisher: Meta for Creators
+      url: https://creators.facebook.com/reels-best-practices-tips-tricks
+    - title: Use hashtags on Instagram
+      publisher: Instagram Help Center
+      url: https://help.instagram.com/351460621611097
+    - title: Instagram Reels
+      publisher: Instagram
+      url: https://about.instagram.com/features/reels
+    - title: Reel size & aspect ratios on Instagram
+      publisher: Instagram Help Center
+      url: https://help.instagram.com/1038071743007909
+
+how-to-make-muscle-overlay-videos:
+  title: How to make muscle overlay videos
+  description: "Two ways to add red muscle highlights to a gym clip: by hand in a phone or desktop editor with masks, keyframes and freeze frames, or automatically."
+  answer: >-
+    By hand, you add a soft red shape over the muscle in a video editor, move it with
+    keyframes so it follows the muscle through every rep, add freeze frames at the bottom of
+    each rep, and then add text. It works in phone and desktop editors, but the keyframing
+    takes time. An automatic tool tracks the body for you and does the same in a few minutes,
+    with less fine control.
+  sections:
+    - heading: What a muscle overlay video is
+      body: |
+        It's a normal exercise clip with the working muscle highlighted, usually in soft, see-through red, while you move. Most add a short pause at the hardest point of each rep, a label with the muscle's name and a one-line cue.
+
+        Whichever way you make one, it starts with a good clip: phone upright on a stand, the right angle for the lift, your whole body in view and good light. No method can draw on a muscle the camera can't see.
+    - heading: What you need for the manual way
+      body: |
+        - **An editor with masks and keyframes.** CapCut offers both. On a Mac or iPad, Final Cut Pro does too.
+        - **A red layer.** A plain red image or colour layer that you can place above your clip.
+        - **Time.** The keyframing is the slow part, and it's easier on a bigger screen.
+    - heading: "Step 1: add the freeze frames first"
+      body: |
+        Each freeze adds time and pushes everything after it later, so add them before you draw anything.
+
+        - Trim the clip to your best reps.
+        - Scrub through frame by frame and find the bottom of each rep: the deepest point of the squat, the bar on the chest, the elbows at your ribs.
+        - Add a freeze frame there. In Final Cut Pro, put the playhead on the frame and choose Edit, Add Freeze Frame (Option-F). It lasts 4 seconds by default, and you can change the default in the Editing pane of the settings. In a phone editor, look for a freeze tool on the selected clip.
+        - Shorten each freeze to the length you want. One to two seconds keeps the Reel moving.
+        - Fix the sound. A freeze frame adds time with no sound from the clip, so extend your music or loop the original audio over the gap.
+    - heading: "Step 2: draw the muscle shape"
+      body: |
+        - Add the red layer above the clip, on its own track.
+        - Apply a mask to the red layer: an oval or a free shape roughly the size of the muscle.
+        - Turn up the feather so the edge is soft. In Final Cut Pro for iPad, positive Feather values soften the mask outward from its edge and negative values soften it inward.
+        - Lower the opacity of the red layer until you can see the muscle through it.
+        - Don't outline the shape, and don't recolour, darken or blur the footage underneath. The overlay sits on top, nothing more.
+    - heading: "Step 3: make it follow the muscle with keyframes"
+      body: |
+        The muscle moves on every rep, so the shape has to move with it.
+
+        - On the first frame, set a keyframe for the mask's position and size. CapCut marks keyframes with a diamond icon.
+        - Move to the top of the first rep and drag the shape back over the muscle. That sets the next keyframe, and the editor fills in the movement between the two.
+        - Do the same at the bottom of the rep, then the top of the next, and so on to the end.
+        - Play it back. Wherever the shape drifts off the muscle between two keyframes, add another one there. Check the frozen frames too.
+
+        Four reps with a keyframe at each top and bottom is already eight keyframes per muscle, before you fix the drift in between. Two muscles means doing it all twice.
+
+        On a desktop, a tracker can do some of this. In Final Cut Pro, you drop an effect onto the viewer, fit the box tightly around the area and click Analyze. It tracks forwards from the playhead, then backwards. Apple says tracking works best when the object is in focus and has high-contrast detail. A muscle under a shirt often doesn't, so check every rep and expect to correct it by hand.
+    - heading: "Step 4: add text and export"
+      body: |
+        - Add a label with the muscle's name near the shape, such as "Lats" or "Glutes", and a one-line cue during the pause, such as "Drive the elbows down to your ribs".
+        - Keep text clear of the red shape. If a label covers the muscle, the overlay loses its point.
+        - Keep text away from the top, bottom and sides of the frame, where Instagram places its buttons and your caption.
+        - Export at 1080 × 1920, 9:16, 30 fps.
+        - Write your caption and hashtags.
+    - heading: "Manual or automatic: an honest comparison"
+      body: |
+        **The manual way** gives you full control. You choose every shape, colour, font and timing, and if you already have an editor it costs nothing extra. The trade-off is time: every rep and every muscle needs its own keyframes, and you start again with every new clip.
+
+        **The automatic way** uses pose tracking to find your body in every frame and draws the overlay for you. Musclit, for example, tracks muscle overlays to the body, adds freeze-frame pauses at rep bottoms and cards with cues, and gives you a 1080 × 1920 MP4 in one of 8 styles, with a suggested caption and hashtags and no watermark. It takes about 2 minutes and costs $2 per Reel, with a free quality check before you pay.
+
+        The automatic way has limits too. It needs a clear clip from the right angle, with your whole body in view and good light, and you get less control over each detail than when you place every keyframe yourself. You should still watch the result before you post.
+
+        A sensible split: do it by hand when you want a one-off showpiece, and use an automatic tool when you want to post regularly.
+  checklist:
+    - Clip filmed upright, at the right angle, whole body in view
+    - Trimmed to your best 2 to 5 reps
+    - Freeze frames added before the overlay
+    - Soft, see-through red shape with no outline
+    - Keyframes at every rep top and bottom, plus wherever it drifts
+    - Labels and cues clear of the red shape and the screen edges
+    - Exported at 1080 × 1920, 30 fps
+  faq:
+    - q: "Can I make a muscle overlay video on my phone?"
+      a: >-
+        Yes, if your editor has masks and keyframes, such as CapCut. It's slower on a small
+        screen, because you drag the shape into place at every rep. A tablet or computer makes
+        the keyframing easier.
+    - q: "Can a desktop tracker follow the muscle for me?"
+      a: >-
+        Partly. Trackers like the one in Final Cut Pro follow an area with high-contrast
+        detail, and a muscle under clothing often doesn't have much. Expect to check every rep
+        and fix it by hand.
+    - q: "Why add the freeze frames before the overlay?"
+      a: >-
+        Each freeze adds time and pushes everything after it later. If you keyframe first,
+        your shapes can end up out of step with the reps, and you'll have to fix them all.
+    - q: "Does the automatic way work on any clip?"
+      a: >-
+        No. It relies on seeing your body clearly, so it needs the right angle, your whole body
+        in view, a steady phone and good light. Filming well is still the biggest factor.
+  sources:
+    - title: Create freeze frames in Final Cut Pro for Mac
+      publisher: Apple
+      url: https://support.apple.com/guide/final-cut-pro/verc6b56b42/mac
+    - title: Track an effect to a moving object in Final Cut Pro for Mac
+      publisher: Apple
+      url: https://support.apple.com/guide/final-cut-pro/ver02684fa6a/mac
+    - title: Create areas of transparency with masks in Final Cut Pro for iPad
+      publisher: Apple
+      url: https://support.apple.com/guide/final-cut-pro-ipad/devcb0db16e9/ipados
+    - title: Mask video online
+      publisher: CapCut
+      url: https://www.capcut.com/tools/mask-video-online
+    - title: How to add keyframes in CapCut PC
+      publisher: CapCut
+      url: https://www.capcut.com/resource/how-to-add-keyframes-in-capcut
+
+instagram-reel-size-and-safe-zones:
+  title: Instagram Reel size and safe zones
+  description: "Instagram Reel size, aspect ratio, safe zones, cover size and length limits, from Instagram's and Meta's own docs, with pixel values for 1080 × 1920."
+  answer: >-
+    Make Reels at 1080 × 1920 pixels, a 9:16 portrait frame, at 30 fps. Instagram doesn't
+    publish safe zones for ordinary Reels, but Meta's Reels ad specs say to keep the top 14%,
+    the bottom 35% and 6% on each side free of text and logos, which is about 270 px, 670 px
+    and 65 px on a 1080 × 1920 frame. You can record Reels up to 20 minutes long, but Instagram
+    says Reels over 3 minutes won't be recommended to new audiences.
+  sections:
+    - heading: "The size to use: 1080 × 1920, 9:16"
+      body: |
+        Make your Reel **1080 pixels wide and 1920 pixels tall**. That's a 9:16 portrait frame at full HD, the same shape as a phone screen held upright, and it's what you get when you film at 1080p with the phone upright.
+
+        What Instagram and Meta publish:
+
+        - Instagram's Help Center says you can upload a reel with an aspect ratio between 1.91:1 and 9:16, at a minimum of 30 fps and a minimum resolution of 720 pixels.
+        - Meta's developer docs recommend 9:16 "to avoid cropping or blank space".
+        - Meta's ad specs for Reels recommend 1440 × 2560, also 9:16. That figure is for ads; Instagram doesn't publish one recommended resolution for ordinary Reels.
+
+        A wider video still uploads, but it won't fill an upright screen. 1080 × 1920 is the practical choice: sharp, the right shape and a sensible file size.
+    - heading: "Safe zones: where to keep text and logos"
+      body: |
+        Instagram draws its own interface on top of every Reel, including your profile icon and caption near the bottom and buttons down the side. Anything important underneath gets covered.
+
+        Instagram doesn't publish an exact safe zone for ordinary Reels. The closest official figure is in Meta's ad specs for Reels, which say to leave at least **14% of the top, 35% of the bottom and 6% on each side** free of text, logos and other key elements. On a 1080 × 1920 frame that works out to roughly:
+
+        - **Top:** 270 px
+        - **Bottom:** 670 px
+        - **Each side:** 65 px
+
+        That leaves a safe box of about 950 × 980 px, sitting a little above the middle of the frame. Keep titles, labels, cues and your logo inside it. Your footage can still fill the whole frame; only text and key details need to stay in the box.
+    - heading: Cover image size
+      body: |
+        The cover is the still people see on your profile grid.
+
+        - Instagram's Help Center gives a recommended cover size of **420 × 654 px**, a 1:1.55 ratio.
+        - Meta's developer docs, which apply to apps that post for you, recommend 9:16 cover images and say a cover in another shape is cropped to its middle 9:16 area.
+        - In the Instagram app, you can pick a frame from the Reel with a slider or upload an image from your phone.
+        - Instagram's Help Center says you can't edit the cover after you upload, so choose it before you share.
+
+        In practice, make the cover 1080 × 1920 and keep the title and the key detail in the middle. It then reads well at full size, and the centre survives the shorter 1:1.55 shape. Instagram's help pages don't give a separate size for the profile grid crop.
+    - heading: Length limits
+      body: |
+        - **In the app:** Instagram says you can record and edit Reels up to 20 minutes long.
+        - **For reach:** Instagram says Reels over 3 minutes won't be recommended to new audiences.
+        - **Through scheduling apps:** Meta's developer docs allow 3 seconds to 15 minutes, and files up to 300 MB, for reels published through Instagram's API.
+        - **Ads:** Meta's ad specs list Reels ads from 0 seconds to 15 minutes, with files up to 4 GB.
+
+        An exercise demo rarely needs more than a minute, and shorter Reels are quicker to make and to upload.
+    - heading: Export settings that upload cleanly
+      body: |
+        - **Size:** 1080 × 1920, 9:16.
+        - **Frame rate:** 30 fps. Instagram's Help Center gives 30 fps as the minimum, and Meta's developer docs accept 23 to 60 fps.
+        - **File type:** MP4 or MOV, with H.264 or HEVC video and AAC audio, as Meta's developer docs list for reels.
+        - **Sound:** keep the audio on. Instagram says it makes muted reels less visible.
+
+        Then turn on high-quality uploads in Instagram. Go to your profile, tap the menu, choose Media quality under "Your app and media" and turn on "Upload at highest quality". Instagram notes that uploads may take longer.
+  checklist:
+    - 1080 × 1920 px, 9:16, portrait
+    - 30 fps, MP4 with H.264 video and AAC audio
+    - Text and logos out of the top 14%, bottom 35% and 6% each side
+    - Cover chosen before you share, title in the middle
+    - Under 3 minutes if you want to reach new audiences
+    - Highest-quality uploads turned on in Instagram
+  faq:
+    - q: "Is 1080 × 1920 the same as 9:16?"
+      a: >-
+        Yes. 1080 to 1920 is the same ratio as 9 to 16, so a 1080 × 1920 video is 9:16 at full
+        HD. 720 × 1280 and 1440 × 2560 are 9:16 too, just smaller or larger.
+    - q: "Does Instagram publish safe zones for ordinary Reels?"
+      a: >-
+        Not as an exact figure. Meta publishes one for Reels ads: keep the top 14%, the bottom
+        35% and 6% on each side free of text and logos. It's a sensible guide for ordinary
+        Reels too, since Instagram's buttons and caption sit over those as well.
+    - q: "Can I change my Reel cover after posting?"
+      a: >-
+        Instagram's Help Center says you can't edit a cover photo after uploading it. Choose the
+        frame or upload your image before you share.
+    - q: "What happens if I upload a landscape video?"
+      a: >-
+        Instagram accepts aspect ratios between 1.91:1 and 9:16, so it will upload. But a wide
+        video won't fill an upright phone screen, and Meta recommends 9:16 to avoid cropping or
+        blank space, so film upright instead.
+  sources:
+    - title: Reel size & aspect ratios on Instagram
+      publisher: Instagram Help Center
+      url: https://help.instagram.com/1038071743007909
+    - title: Awareness video ad specs on Instagram Reels
+      publisher: Meta (Facebook Ads Guide)
+      url: https://www.facebook.com/business/ads-guide/update/video/instagram-reels
+    - title: IG User Media reference (Reel and cover specifications)
+      publisher: Meta for Developers
+      url: https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media
+    - title: Instagram Reels
+      publisher: Instagram
+      url: https://about.instagram.com/features/reels
+    - title: Instagram Ranking Explained
+      publisher: Instagram
+      url: https://about.instagram.com/blog/announcements/instagram-ranking-explained

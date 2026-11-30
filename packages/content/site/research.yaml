@@ -1,0 +1,47 @@
+# Inputs for the "what it costs you now" calculator on the pricing page.
+# Every figure comes from a page opened on the `checked` date. Fiverr and Upwork
+# refused automated access on that date, so their own pages are not used here.
+
+editor_price_per_reel:
+  low: 15
+  high: 150
+  currency: USD
+  checked: 2026-11-30
+  note: >-
+    Typical price to have a freelancer edit one short Reel. Published 2026 guides put
+    basic edits from budget freelancers at about $10 to $40, experienced US or UK
+    freelancers at about $50 to $150, and edits with graphics and effects at about $75
+    to $200. A public one-Reel job on Freelancer.com drew 36 bids averaging $17. No
+    source prices muscle overlays specifically, which need motion graphics, so real
+    quotes for this work are more likely to sit in the upper half. Three of the four
+    sources are editing services that sell their own plans; treat the range as rough.
+  sources:
+    - title: "One Instagram Reel Edit (public job and bids)"
+      publisher: "Freelancer.com"
+      url: "https://www.freelancer.com/projects/adobe-premiere-pro/one-instagram-reel-edit.html"
+    - title: "Instagram Reels Editing Service: Costs, Quality & Top Options"
+      publisher: "Increditors (sells its own editing service)"
+      url: "https://increditors.com/instagram-reels-editing-service-costs-quality-top-options/"
+    - title: "Pay Someone to Edit Instagram Reels"
+      publisher: "Editvideo.io (sells its own editing service)"
+      url: "https://editvideo.io/can-i-pay-someone-to-make-reels-on-instagram/"
+    - title: "Instagram Reels Editing Service: A Guide"
+      publisher: "Pixel8 Production (sells its own editing service)"
+      url: "https://www.pixel8production.com/blog/instagram-reels-editing-service"
+
+manual_minutes:
+  low: null
+  high: null
+  checked: 2026-11-30
+  note: >-
+    No published source times a hand-made muscle-overlay Reel (tracked muscle shapes,
+    freeze-frames at rep bottoms, cards). The nearest figure is one creator's 20 to 30
+    minutes for a basic 30 to 60 second Reel once they have a fixed process, with most
+    of that time spent on cuts and the hook rather than effects. It leaves out overlay
+    work, so it would understate the time. The product spec's own estimate of 30 to 60
+    minutes is unverified; don't show it as a statistic. If the calculator needs a
+    time input, let the user enter their own minutes.
+  sources:
+    - title: "Instagram Reels editing steps"
+      publisher: "Lilach Bullock"
+      url: "https://www.lilachbullock.com/instagram-reels-editing-steps/"
