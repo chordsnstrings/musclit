@@ -48,7 +48,7 @@ rules:
     checked_by: [headroom]
     walkthrough_step: check_frame   # a failed check sends the trainer back to this step
     media:
-      do: [media/guide/px-kb-press-side.jpg, media/guide/frame-do-dont.png]
+      do: [media/guide/photo-do-front.jpg, media/guide/frame-do-dont.png]
       dont: [media/guide/photo-dont-headroom.jpg]
   - id: angle
     onboarding: true
@@ -140,8 +140,10 @@ walkthrough:
       title: Get your phone ready
       say: >
         Set the camera to 1080p at 30 fps (iPhone: Settings, Camera, Record Video. Android: the video settings in
-        your camera app). Wipe the lens. Turn on Do Not Disturb so a call can't stop the recording.
-      why: 4K files are huge and slow to upload, and a smudged lens makes the overlay less accurate.
+        your camera app). Use the normal 1× lens, not the 0.5× wide one. Wipe the lens. Turn on Do Not Disturb so a
+        call can't stop the recording.
+      why: 4K files are huge and slow to upload, the 0.5× lens bends your body at the edges, and a smudged lens makes
+        the overlay less accurate.
       once: true
     - id: spot
       title: Pick your spot

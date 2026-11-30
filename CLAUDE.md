@@ -1,9 +1,10 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
-Build plan, decision log (D1–D53) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+Build plan, decision log (D1–D56) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
 
 ## Standing rules
+- **Look: Swedish minimal on a grid, micro-animations always on** (D54; tokens in `apps/web/src/app/globals.css`, parts in `src/components/ui.tsx`). UX audit and next steps: `docs/ux-audit.md`.
 - **UX: built for trainers, not tech people.** Consumer only. A mobile-first installable PWA with an install overlay for iOS and Android. Plain words ("Reels left", not credits), one main action per screen, good defaults (`docs/PLAN.md` §7).
 - **Media licences (updated):** CC0 / Public Domain Mark preferred. Also allowed: free licences that permit commercial use (Pexels, Unsplash, Pixabay, Mixkit, Coverr licences) and CC BY. Not allowed: NC, ND or SA licences. Every source is credited on the in-app credits/usage page (linked from the Terms), generated from `media/LICENSES.csv` (file, title, creator, source URL, licence). Every file must be in that manifest. Prefer images where no person is identifiable, or where the licence or creator allows people to be shown. We don't film our own test clips.
 - Fonts: SIL OFL only. No secrets in the repo, ever.

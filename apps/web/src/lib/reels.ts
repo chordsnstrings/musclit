@@ -29,3 +29,7 @@ export const STAGE_TEXT: Record<string, string> = {
   saving: "Saving your Reel",
   retrying: "Trying again",
 };
+
+/** Order of the stages the progress screen ticks off. */
+export const CHECK_STAGES = ["downloading", "tracking", "checking", "planning", "previews"];
+export const MAKE_STAGES = ["preparing", "drawing", "saving"];

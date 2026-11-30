@@ -7,7 +7,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 type Kind = "android" | "ios" | "inapp" | "desktop" | null;
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 const KEY = "musclit:install-dismissed";
-const SHOW_ON = ["/", "/app"];
+/** Fired by the Done screen: the moment to suggest installing is right after the first Reel (docs/ux-audit.md). */
+export const INSTALL_MOMENT = "musclit:install-moment";
 
 type Env = { kind: Kind; ios: boolean; android: boolean; recentlyDismissed: boolean };
 let cached: Env | null = null;
@@ -33,33 +34,39 @@ export function InstallOverlay() {
   const [prompt, setPrompt] = useState<BIP | null>(null);
   const [closed, setClosed] = useState(false);
   const [copied, setCopied] = useState(false);
-  const open = !!env && !closed && (kind === "inapp" || (!env.recentlyDismissed && kind !== "desktop"));
+  const [moment, setMoment] = useState(false);
+  // In-app browsers (Instagram/TikTok bio links): warn at once, anywhere. Installing: only after the first Reel.
+  const open = !!env && !closed && (kind === "inapp" || (moment && !env.recentlyDismissed && kind !== "desktop"));
 
   useEffect(() => {
     const onPrompt = (e: Event) => { e.preventDefault(); setPrompt(e as BIP); };
+    const onMoment = () => setMoment(true);
     window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener(INSTALL_MOMENT, onMoment);
+    return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener(INSTALL_MOMENT, onMoment); };
   }, []);
 
-  if (!kind || !SHOW_ON.includes(path)) return null;
+  if (!kind) return null;
   const dismiss = () => { setClosed(true); try { localStorage.setItem(KEY, String(Date.now())); } catch { /* ignore */ } };
 
   if (kind === "desktop") {
-    return prompt ? (
-      <button onClick={() => prompt.prompt()} className="fixed top-4 right-4 z-40 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">Install app</button>
+    return prompt && path.startsWith("/app") ? (
+      <button onClick={() => prompt.prompt()} className="press fixed top-[max(1rem,env(safe-area-inset-top))] right-16 z-40 h-10 rounded-full bg-ink px-4 text-sm font-medium text-paper animate-fade">Install app</button>
     ) : null;
   }
   if (!open) return null;
 
   const sheet = (body: React.ReactNode) => (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/30" role="dialog" aria-modal="true" aria-label="Get the Musclit app">
-      <div className="safe-bottom mx-auto w-full max-w-md rounded-t-3xl bg-white px-6 pt-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-end bg-ink/25 backdrop-blur-[2px] animate-fade" role="dialog" aria-modal="true" aria-label="Get the Musclit app">
+      <div className="safe-bottom mx-auto w-full max-w-md rounded-t-[24px] border-t border-line bg-paper px-5 pt-3 animate-sheet [animation-delay:80ms]">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-2" aria-hidden />
         <div className="flex items-center gap-3">
-          <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-xl" />
-          <div><p className="font-bold">Get the Musclit app</p><p className="text-sm text-muted">Opens from your home screen. No app store needed.</p></div>
+          <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-[12px]" />
+          <div><p className="font-semibold tracking-[-0.01em]">{kind === "inapp" ? "Open Musclit in your browser" : "Keep Musclit one tap away"}</p>
+            <p className="text-sm text-muted">{kind === "inapp" ? "Your login and uploads work best there." : "Add it to your home screen. No app store needed."}</p></div>
         </div>
         <div className="mt-5">{body}</div>
-        {kind !== "inapp" && <button onClick={dismiss} className="mt-2 h-12 w-full font-semibold text-muted">Not now</button>}
+        {kind !== "inapp" && <button onClick={dismiss} className="press mt-1 h-12 w-full font-medium text-muted hover:text-ink">Not now</button>}
       </div>
     </div>
   );
@@ -72,17 +79,17 @@ export function InstallOverlay() {
         Open it in {env?.ios ? "Safari" : "Chrome"} first.</p>
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-[0.95rem]"><li>Tap <b>•••</b> (top or bottom corner)</li><li>Choose <b>Open in {env?.ios ? "browser" : "Chrome"}</b></li></ol>
       <div className="mt-4 space-y-3 pb-2">
-        {env?.android && <a href={intent} className="flex h-14 items-center justify-center rounded-full bg-ink font-semibold text-white">Open in Chrome</a>}
+        {env?.android && <a href={intent} className="press flex h-14 items-center justify-center rounded-[14px] bg-ink font-medium text-paper">Open in Chrome</a>}
         <button onClick={async () => { await navigator.clipboard?.writeText(url); setCopied(true); }}
-          className="h-14 w-full rounded-full border-2 border-ink font-semibold">{copied ? "Link copied" : "Copy link"}</button>
-        <button onClick={() => setClosed(true)} className="h-12 w-full font-semibold text-muted">Continue here anyway</button>
+          className="press h-14 w-full rounded-[14px] border border-ink/80 font-medium">{copied ? "Link copied" : "Copy link"}</button>
+        <button onClick={() => setClosed(true)} className="press h-12 w-full font-medium text-muted">Continue here anyway</button>
       </div>
     </>);
   }
   if (kind === "android" && prompt) {
     return sheet(
       <button onClick={async () => { await prompt.prompt(); const c = await prompt.userChoice; if (c.outcome === "accepted") setClosed(true); }}
-        className="h-14 w-full rounded-full bg-ink font-semibold text-white">Install</button>,
+        className="press h-14 w-full rounded-[14px] bg-ink font-medium text-paper">Install</button>,
     );
   }
   if (kind === "android") {
@@ -90,9 +97,10 @@ export function InstallOverlay() {
   }
   return sheet(
     <ol className="space-y-3 text-[1rem]">
-      <li className="flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand font-bold text-white">1</span>
-        <span>Tap <b>Share</b> <svg aria-label="Share icon" viewBox="0 0 24 24" className="inline h-5 w-5 align-[-3px]" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" /></svg> {"in the browser bar"}</span></li>
-      <li className="flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand font-bold text-white">2</span>
+      <li className="flex items-center gap-3"><span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-ink font-mono text-sm">1</span>
+        <span>Tap <b>Share</b> <svg aria-label="Share icon" viewBox="0 0 24 24" className="inline h-5 w-5 align-[-3px]" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" /></svg> in the browser bar
+          <span className="block text-sm text-muted">Don't see it? Tap <b>•••</b> first (newer iPhones).</span></span></li>
+      <li className="flex items-center gap-3"><span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-ink font-mono text-sm">2</span>
         <span>Choose <b>Add to Home Screen</b></span></li>
     </ol>,
   );

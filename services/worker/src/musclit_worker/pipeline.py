@@ -70,7 +70,7 @@ def catalogue_plan(outdir, catalogue, picked, geo):
                 confidence=0.6, muscles=[{"id": m["id"], "role": m["role"], "cue": m["cue"]} for m in ex["muscles"]],
                 pause_frames=choose_pauses([], peaks), source="catalogue",
                 caption=f"{ex['name']}: see the {' and '.join(prim)} doing the work. Save this for your next session.",
-                hashtags=[f"#{tag}", "#PersonalTrainer", "#FormCheck", "#GymTips", "#StrengthTraining", f"#{ex['group'].replace(' ', '')}Day"])
+                hashtags=[f"#{tag}", "#FormCheck", "#PersonalTrainer", f"#{ex['group'].replace(' ', '')}Day", "#StrengthTraining"])  # max 5
 
 
 def review_job(outdir, analysis, plan, picked=None):

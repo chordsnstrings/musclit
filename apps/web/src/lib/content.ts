@@ -5,8 +5,9 @@ import { parse } from "yaml";
 
 // Single sources: packages/content/filming-guide.yaml (rules, walkthrough) and packages/catalogue/catalogue.yaml
 // (exercises with their exact filming spec). Mirrors scripts/content/walkthrough.py.
-const ROOT = path.join(process.cwd(), "../..");
-const read = (rel: string) => parse(readFileSync(path.join(ROOT, rel), "utf8"));
+const ROOT = path.join(/* turbopackIgnore: true */ process.cwd(), "../..");
+// The YAML files are listed in next.config.ts outputFileTracingIncludes, so the bundler needn't trace these reads.
+const read = (rel: string) => parse(readFileSync(path.join(/* turbopackIgnore: true */ ROOT, rel), "utf8"));
 
 type View = "side" | "back" | "front";
 type Height = "low" | "bench" | "hip" | "chest" | "shoulder_seated";
@@ -93,7 +94,7 @@ export function rules() {
 export type StyleInfo = { id: string; name: string; blurb: string };
 /** Reel styles: one folder per style in packages/styles (adding a folder adds a style, no code changes). */
 export function styles(): StyleInfo[] {
-  const dir = path.join(ROOT, "packages/styles");
+  const dir = path.join(/* turbopackIgnore: true */ ROOT, "packages/styles");
   return readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(path.join(dir, d.name, "style.yaml")))
     .map((d) => {

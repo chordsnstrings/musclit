@@ -5,8 +5,8 @@ catalogue `filming` specs. Don't edit by hand.
 
 _Good Reels start with a good clip. Film with your phone's camera app using these six steps (about a minute of setup), then come back and upload._
 
-**1. Get your phone ready.** Set the camera to 1080p at 30 fps (iPhone: Settings, Camera, Record Video. Android: the video settings in your camera app). Wipe the lens. Turn on Do Not Disturb so a call can't stop the recording.
-  _Why:_ 4K files are huge and slow to upload, and a smudged lens makes the overlay less accurate.
+**1. Get your phone ready.** Set the camera to 1080p at 30 fps (iPhone: Settings, Camera, Record Video. Android: the video settings in your camera app). Use the normal 1× lens, not the 0.5× wide one. Wipe the lens. Turn on Do Not Disturb so a call can't stop the recording.
+  _Why:_ 4K files are huge and slow to upload, the 0.5× lens bends your body at the edges, and a smudged lens makes the overlay less accurate.
 
 **2. Pick your spot.** Find a clear space with the light falling on you: face the window or the gym lights, not away from them. Move plates, benches and bags out of the line between the phone and you.
   _Why:_ The app follows your body's outline. Anything in front of you, or a bright light behind you, hides it.

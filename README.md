@@ -55,6 +55,10 @@ Open http://localhost:3000. Without `RESEND_API_KEY`, sign-up codes are printed 
 `/api/dev/mailbox?email=…`. Without `MUSCLIT_ANTHROPIC_API_KEY` (never `ANTHROPIC_API_KEY`), the worker plans from the
 catalogue instead of calling Claude.
 
+If styles look stale after editing `globals.css`, stop `pnpm dev`, delete `apps/web/.next/dev` and start it again.
+
+Design screenshots of every screen: `SHOTS=1 pnpm --filter web e2e` (saved in `apps/web/test-results/shots`).
+
 ## Checks
 
 ```bash

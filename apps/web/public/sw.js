@@ -1,6 +1,6 @@
 // Musclit service worker (hand-written, D43). Keep it small: app shell + guide images + offline page + push.
 // API calls and uploads always go to the network.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `shell-${VERSION}`;
 const GUIDE = `guide-${VERSION}`;
 const STATIC = `static-${VERSION}`;

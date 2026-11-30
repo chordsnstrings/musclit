@@ -1,24 +1,81 @@
 @import "tailwindcss";
 
-/* Musclit tokens. Mobile-first, plain, high contrast (WCAG 2.2 AA). Red is the muscle-overlay colour. */
+/*
+ * Musclit design system: Swedish minimal on a grid (docs/PLAN.md D54).
+ * Warm paper, ink, hairline rules, no shadows. Red is reserved for muscles and the one key moment on a screen.
+ * Layout: 4-column mobile grid, 16px gutters, 20px margins, 8px baseline. Type: Geist + Geist Mono (SIL OFL).
+ * Motion: short, small and always on (user decision): things rise 8-10px and fade, controls press and spring.
+ */
 @theme {
-  --color-ink: #191919;
-  --color-muted: #6b6b67;
-  --color-line: #e7e7e3;
-  --color-surface: #f5f5f2;
+  --color-paper: #f7f6f2;
+  --color-card: #ffffff;
+  --color-ink: #141414;
+  --color-ink-2: #2e2e2c;
+  --color-muted: #625f59; /* 5.9:1 on paper: readable in bright gym light */
+  --color-line: #e5e3dd;
+  --color-line-2: #d4d1c9;
+  --color-surface: #efede7;
   --color-brand: #ff2d2d;
   --color-brand-ink: #c41414;
-  --color-ok: #1f9d55;
-  --color-warn: #b45309;
-  --color-warn-bg: #fff7ed;
-  --color-bad-bg: #fff1f1;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --radius-xl2: 1.25rem;
+  --color-ok: #1f8a4c;
+  --color-warn: #9a5800;
+  --color-warn-bg: #faf2e4;
+  --color-bad-bg: #fbedeb;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-rise: rise 0.5s var(--ease-out-soft) both;
+  --animate-fade: fade 0.45s var(--ease-out-soft) both;
+  --animate-pop: pop 0.38s var(--ease-spring) both;
+  --animate-sheet: sheet 0.5s var(--ease-out-soft) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-breathe: breathe 1.8s ease-in-out infinite;
+
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+  @keyframes sheet { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 }
 
 :root { color-scheme: light; }
-html, body { background: #fff; color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--color-paper); color: var(--color-ink); }
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--color-ink); color: var(--color-paper); }
 /* Respect the phone's text size; never below 16px in inputs (stops iOS zooming). */
 input, select, textarea { font-size: max(16px, 1rem); }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
 .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Children rise in one after another (lists, grids, sections). */
+.stagger > * { animation: var(--animate-rise); }
+.stagger > :nth-child(1) { animation-delay: 30ms; }
+.stagger > :nth-child(2) { animation-delay: 70ms; }
+.stagger > :nth-child(3) { animation-delay: 110ms; }
+.stagger > :nth-child(4) { animation-delay: 150ms; }
+.stagger > :nth-child(5) { animation-delay: 190ms; }
+.stagger > :nth-child(6) { animation-delay: 230ms; }
+.stagger > :nth-child(7) { animation-delay: 270ms; }
+.stagger > :nth-child(8) { animation-delay: 310ms; }
+.stagger > :nth-child(9) { animation-delay: 350ms; }
+.stagger > :nth-child(10) { animation-delay: 390ms; }
+.stagger > :nth-child(11) { animation-delay: 430ms; }
+.stagger > :nth-child(n + 12) { animation-delay: 470ms; }
+
+/* Pressable things give a little under the thumb. */
+.press { transition: transform 140ms var(--ease-out-soft), background-color 200ms, color 200ms, border-color 200ms, opacity 200ms; }
+.press:active:not(:disabled) { transform: scale(0.975); }
+
+/* Images fade in when they arrive instead of popping. */
+.img-in { animation: var(--animate-fade); }

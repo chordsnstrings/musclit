@@ -4,7 +4,7 @@ Needs UNSPLASH_ACCESS_KEY in the environment (never commit it).
   services/worker/.venv/bin/python -I scripts/media/unsplash.py search OUT_DIR "squat side view" ...   -> us_<query>.jpg sheets
   services/worker/.venv/bin/python -I scripts/media/unsplash.py fetch OUT_DIR PHOTO_ID [PHOTO_ID ...]
 Fetch triggers the photo's download_location (required by the Unsplash API guidelines) and records the photographer,
-so the credits page can thank them.
+so the credits page can thank them. Optional env: UNSPLASH_PER (results per search, max 30), UNSPLASH_W (fetch width).
 """
 import json
 import os
@@ -31,7 +31,7 @@ def raw(url):
                                   context=CTX, timeout=60).read()
 
 
-def search(out_dir, queries, per=18):
+def search(out_dir, queries, per=int(os.environ.get("UNSPLASH_PER", 18))):
     import cv2
     import numpy as np
     os.makedirs(os.path.join(out_dir, "thumbs"), exist_ok=True)
@@ -79,7 +79,7 @@ def fetch(out_dir, ids):
                   dict(urllib.parse.parse_qsl(urllib.parse.urlparse(c["download_location"]).query)))  # counts the download
         url = loc.get("url", c["regular"])
         sep = "&" if "?" in url else "?"
-        img = raw(url + sep + "w=1200&fm=jpg&q=85")
+        img = raw(url + sep + f"w={os.environ.get('UNSPLASH_W', 1200)}&fm=jpg&q=85")
         p = os.path.join(out_dir, "orig", f"{pid}.jpg")
         open(p, "wb").write(img)
         c["file"] = p

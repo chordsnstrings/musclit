@@ -60,7 +60,7 @@ SYSTEM = """You analyse short gym videos for a tool that adds muscle overlays to
 You get a contact sheet (7 columns x 4 rows, each tile labelled with its frame number) and body-point motion curves.
 Pick the exercise from the catalogue (or "unknown"), the camera angle, the muscles that work (primary, secondary,
 assist) with a short plain-English coaching cue each, and 1-3 frame numbers where the video should pause (the
-catalogue says which extreme of the rep to pause on). Write a short caption and 5-8 hashtags. Set is_fitness_clip
+catalogue says which extreme of the rep to pause on). Write a short caption that starts with the exercise name and 3-5 specific hashtags (Instagram allows 5). Set is_fitness_clip
 to false for anything that isn't someone exercising. Set multiple_exercises to true if the clip shows more than one
 different exercise (warm-ups and set-up moves don't count); then describe the main one. confidence is 0-1 for the
 exercise choice."""
@@ -93,5 +93,6 @@ def ai_plan(job_dir, catalogue, model=DEFAULT_MODEL, picked=None):
         raise RuntimeError(f"plan call stopped: {resp.stop_reason}")
     body = next(b.text for b in resp.content if b.type == "text")
     plan = Plan.model_validate({**json.loads(body), "source": f"ai:{model}"})
+    plan = plan.model_copy(update={"hashtags": plan.hashtags[:5]})  # Instagram allows 5 per post
     usage = resp.usage.model_dump() if hasattr(resp.usage, "model_dump") else dict(resp.usage)
     return plan, usage

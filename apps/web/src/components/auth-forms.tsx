@@ -33,7 +33,7 @@ function PasswordField({ label, autoComplete, value, onChange }: { label: string
     <div className="relative">
       <Field label={label} type={show ? "text" : "password"} autoComplete={autoComplete} required minLength={8}
         value={value} onChange={(e) => onChange(e.target.value)} hint={autoComplete === "new-password" ? "At least 8 characters" : undefined} />
-      <button type="button" onClick={() => setShow(!show)} className="absolute top-8 right-3 h-10 px-2 text-sm font-semibold text-muted">
+      <button type="button" onClick={() => setShow(!show)} className="press absolute top-[2.15rem] right-2 h-10 px-3 text-sm font-medium text-muted hover:text-ink">
         {show ? "Hide" : "Show"}
       </button>
     </div>
@@ -54,12 +54,12 @@ export function SignUpForm() {
     router.push(`/verify?email=${encodeURIComponent(email)}`);
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="stagger space-y-5">
       <Field label="Email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <PasswordField label="Password" autoComplete="new-password" value={password} onChange={setPassword} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}
       <Button type="submit" disabled={f.busy}>{f.busy ? "Creating your account…" : "Create account"}</Button>
-      <p className="text-center text-[0.95rem] text-muted">Already have an account? <Link className="font-semibold text-ink underline" href="/login">Log in</Link></p>
+      <p className="pt-2 text-center text-sm text-muted">Already have an account? <Link className="font-medium text-ink underline underline-offset-4" href="/login">Log in</Link></p>
     </form>
   );
 }
@@ -84,14 +84,14 @@ export function LogInForm() {
     router.refresh();
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="stagger space-y-5">
       <Field label="Email" type="email" autoComplete="username" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <PasswordField label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}
       <Button type="submit" disabled={f.busy}>{f.busy ? "Logging in…" : "Log in"}</Button>
-      <div className="flex justify-between text-[0.95rem]">
-        <Link className="font-semibold underline" href="/forgot">Forgot password?</Link>
-        <Link className="font-semibold underline" href="/signup">Create account</Link>
+      <div className="flex justify-between pt-2 text-sm">
+        <Link className="font-medium text-muted underline-offset-4 hover:text-ink hover:underline" href="/forgot">Forgot password?</Link>
+        <Link className="font-medium underline underline-offset-4" href="/signup">Create account</Link>
       </div>
     </form>
   );
@@ -100,8 +100,8 @@ export function LogInForm() {
 function CodeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold">6-digit code</span>
-      <input className="h-16 w-full rounded-2xl border border-line bg-surface text-center text-3xl font-bold tracking-[0.5em] outline-none focus:border-ink focus:bg-white"
+      <span className="mb-2 block font-mono text-[0.7rem] font-medium tracking-[0.14em] text-muted uppercase">6-digit code</span>
+      <input className="h-16 w-full rounded-[12px] border border-line bg-card text-center font-mono text-[1.9rem] font-medium tracking-[0.55em] outline-none transition-[border-color,box-shadow] duration-200 focus:border-ink focus:shadow-[0_0_0_4px_rgba(20,20,20,0.06)]"
         inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus
         value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="6-digit code" />
     </label>
@@ -131,8 +131,8 @@ export function VerifyForm() {
     f.setInfo("We've sent a new code. It can take a minute to arrive.");
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <p className="text-[1.05rem]">We sent a code to <b>{email}</b>. Type it here.</p>
+    <form onSubmit={submit} className="stagger space-y-5">
+      <p className="text-[1.02rem] leading-relaxed text-muted">We sent a code to <b>{email}</b>. Type it here.</p>
       <CodeField value={otp} onChange={setOtp} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}
       {f.info && <Notice>{f.info}</Notice>}
@@ -154,8 +154,8 @@ export function ForgotForm() {
     router.push(`/reset?email=${encodeURIComponent(email)}`);
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <p className="text-[1.05rem]">Enter your email and we'll send you a code to reset your password.</p>
+    <form onSubmit={submit} className="stagger space-y-5">
+      <p className="text-[1.02rem] leading-relaxed text-muted">Enter your email and we'll send you a code to reset your password.</p>
       <Field label="Email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <Button type="submit" disabled={f.busy}>{f.busy ? "Sending…" : "Send code"}</Button>
     </form>
@@ -177,8 +177,8 @@ export function ResetForm() {
     router.push("/login?reset=1");
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <p className="text-[1.05rem]">If <b>{email}</b> has an account, we've sent it a code.</p>
+    <form onSubmit={submit} className="stagger space-y-5">
+      <p className="text-[1.02rem] leading-relaxed text-muted">If <b>{email}</b> has an account, we've sent it a code.</p>
       <CodeField value={otp} onChange={setOtp} />
       <PasswordField label="New password" autoComplete="new-password" value={password} onChange={setPassword} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}

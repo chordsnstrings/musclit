@@ -1,10 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { JobStatus } from "@musclit/db/schema";
-import { STAGE_TEXT, STATUS_TEXT, WORKING } from "@/lib/reels";
-import { Button, Notice } from "./ui";
+import { CHECK_STAGES, MAKE_STAGES, STAGE_TEXT, STATUS_TEXT, WORKING } from "@/lib/reels";
+import { Button, Label, LinkButton, Notice, Progress, StatusDot, Tick } from "./ui";
 
 type Check = { level: "fail" | "warn" | "info"; code: string; message: string; rule: string | null };
 type Review = { verdict: "pass" | "warn" | "fail"; checks: Check[] };
@@ -37,14 +36,31 @@ export function ReelStatus({ id, initial, ruleInfo, redo, canRetry }: {
   const text = STATUS_TEXT[s.status];
   if (WORKING.has(s.status)) {
     const making = s.status === "queued" || s.status === "rendering";
+    const stages = making ? MAKE_STAGES : CHECK_STAGES;
+    const at = Math.max(0, stages.indexOf(s.stage ?? stages[0]));
     return (
-      <div aria-live="polite" className="space-y-4">
-        <p className="text-xl font-bold">{text.label}</p>
-        <div className="h-3 w-full overflow-hidden rounded-full bg-surface">
-          <div className="h-full bg-ink transition-all duration-700" style={{ width: `${Math.max(5, s.progress)}%` }} />
+      <div aria-live="polite">
+        <div className="flex items-baseline justify-between">
+          <p className="text-[1.35rem] font-semibold tracking-[-0.02em]">{text.label}</p>
+          <span className="font-mono text-sm text-muted tabular">{Math.max(1, s.progress)}%</span>
         </div>
-        <p className="text-muted">
-          {(s.stage && STAGE_TEXT[s.stage]) ?? (s.status === "queued" ? "In the queue" : "Getting started")}.{" "}
+        <div className="mt-4"><Progress value={s.progress} label={text.label} /></div>
+        <ol className="mt-8 border-t border-line">
+          {stages.map((st, i) => {
+            const state = s.status === "queued" ? "next" : i < at ? "done" : i === at ? "now" : "next";
+            return (
+              <li key={st} className={`grid grid-cols-4 items-center gap-4 border-b border-line py-3.5 transition-colors duration-500 ${state === "next" ? "text-muted" : ""}`}>
+                <span className="col-span-1 font-mono text-[0.7rem] tracking-[0.14em] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <span className="col-span-3 flex items-center justify-between gap-3">
+                  <span className={state === "now" ? "font-medium" : ""}>{STAGE_TEXT[st]}</span>
+                  {state === "done" ? <Tick className="text-ok" /> : state === "now" ? <StatusDot tone="work" /> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-6 text-sm leading-relaxed text-muted">
+          {s.status === "queued" ? "In the queue. " : ""}
           {making ? "This takes about 2 minutes. You can leave: we'll email you when it's ready."
             : "This usually takes under a minute. You can leave this screen; we'll keep going."}
         </p>
@@ -61,7 +77,7 @@ export function ReelStatus({ id, initial, ruleInfo, redo, canRetry }: {
   }
   return (
     <div className="space-y-5">
-      <p className={`text-xl font-bold ${text.tone === "bad" ? "text-brand-ink" : ""}`}>{text.label}</p>
+      <p className={`flex items-center gap-2.5 text-[1.35rem] font-semibold tracking-[-0.02em] ${text.tone === "bad" ? "text-brand-ink" : ""}`}><StatusDot tone={text.tone} />{text.label}</p>
       {s.status === "failed" && (
         <Notice tone="bad">
           {s.errorCode === "render_failed" ? "We couldn't finish making this Reel. You haven't been charged." : "We couldn't check this video. You haven't been charged. Try uploading it again."}
@@ -70,11 +86,11 @@ export function ReelStatus({ id, initial, ruleInfo, redo, canRetry }: {
       {review?.checks.filter((c) => c.level === "fail").map((c) => {
         const info = c.rule ? ruleInfo[c.rule] : undefined;
         return (
-          <div key={c.code} className="overflow-hidden rounded-3xl bg-bad-bg">
-            {info?.photo && <img src={info.photo} alt="" className="h-40 w-full object-cover" />}
+          <div key={c.code} className="overflow-hidden rounded-[16px] border border-brand/25 bg-bad-bg animate-rise">
+            {info?.photo && <img src={info.photo} alt="" className="h-40 w-full object-cover img-in" />}
             <div className="p-4">
-              <p className="text-sm font-bold text-brand-ink">Needs a new video{info ? ` · ${info.title}` : ""}</p>
-              <p className="mt-1 text-[1.02rem]">{c.message}</p>
+              <Label className="text-brand-ink">Needs a new video{info ? ` · ${info.title}` : ""}</Label>
+              <p className="mt-1.5 text-[1.02rem] leading-snug">{c.message}</p>
             </div>
           </div>
         );
@@ -82,12 +98,12 @@ export function ReelStatus({ id, initial, ruleInfo, redo, canRetry }: {
       {s.status === "rejected" && (
         <div className="space-y-3">
           <Notice>You haven't been charged. Film it again with the steps below and upload the new video.</Notice>
-          <Link href={redo} className="flex h-14 items-center justify-center rounded-full bg-ink font-semibold text-white">See how to film it</Link>
+          <LinkButton href={redo} arrow>See how to film it</LinkButton>
         </div>
       )}
       {s.status === "failed" && (canRetry
-        ? <Button onClick={retry} disabled={busy}>{busy ? "Starting…" : "Try again"}</Button>
-        : <Link href="/app/new" className="flex h-14 items-center justify-center rounded-full bg-ink font-semibold text-white">Upload again</Link>)}
+        ? <Button onClick={retry} busy={busy} disabled={busy}>{busy ? "Starting" : "Try again"}</Button>
+        : <LinkButton href="/app/new" arrow>Upload again</LinkButton>)}
     </div>
   );
 }

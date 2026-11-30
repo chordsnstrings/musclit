@@ -474,4 +474,17 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
   - **D51 (Decided):** logos are stored as `logos/{user}/{timestamp}.png` (a new name per upload, so cached previews never show an old logo); SVGs are rasterised with sharp at upload. On any frame where the logo would cover the red area, the brackets or a card, it steps aside for that frame.
   - **D52 (Decided):** all 8 styles exist as config files (`packages/styles/*`), each with a `blurb` for the picker. Extra OFL fonts via @fontsource: DM Serif Display, Courier Prime, Space Grotesk, Nunito, Montserrat, Barlow Condensed, JetBrains Mono.
   - **D53 (Decided):** the Stripe key is never in the repo. The account is a live UAE (AE) account. In cloud dev sessions the key is an environment network secret that the proxy injects for api.stripe.com; in production it goes in DigitalOcean env vars. M5 development needs a **test-mode** key (the gate in §8 runs in test mode), so swap the stored secret to `sk_test_…` before building billing.
+- **Round 6 (design and UX audit, 30 Nov 2026):**
+  - **D54 (Decided):** design system: Swedish minimal on a 4-column mobile grid (16 px gutters, 20 px margins, 8 px baseline), warm paper `#f7f6f2` with ink, hairlines and no shadows, and red only for muscles and the key moment. Geist and Geist Mono (SIL OFL), with mono numbered section labels. Micro-animations (rise, fade, press, spring toggles, ticking stage list, shimmer progress) are **always on, by the owner's decision**; they stay short (≤0.5 s) and small (≤10 px), and progress animation counts as essential. Tokens live in `apps/web/src/app/globals.css`, components in `src/components/ui.tsx`.
+  - **D55 (Decided):** the install sheet appears only after the first finished Reel (the Done screen fires `musclit:install-moment`). The in-app-browser warning still appears immediately on any page. iOS steps cover iOS 26 (Share behind •••).
+  - **D56 (Decided):** UX audit fixes (`docs/ux-audit.md`):
+    - **Post to Instagram:** the file is fetched in advance, the caption is copied, then the share sheet opens from the tap.
+    - **Uploads:** "Getting your video ready" after the picker closes, any `video/*` accepted, and size plus time left shown.
+    - **Check and choose:** a mini preview in the sticky bar.
+    - **Captions:** 3–5 hashtags, capped at 5.
+    - **Filming guide:** "use the 1× lens".
+    - **Accessibility:** muted text at 5.9:1 and 44 px minimum targets.
+
+    Next, in order: lazy registration (browse before sign-up), resumable uploads, push after Make my Reel, Reels safe-zone re-check, and a note on monthly pricing.
+
 

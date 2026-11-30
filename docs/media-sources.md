@@ -14,6 +14,8 @@ Every file goes in `media/LICENSES.csv`. The in-app credits / usage page (linked
 | **Wikimedia Commons**, **Openverse** | CC0 / PD items | Not usable from here | Rate-limited (HTTP 429) on this shared cloud IP. Openverse's anonymous API allows only a few calls |
 | StockSnap, PublicDomainPictures, Pixabay, Videvo | (varies) | Not usable from here | Return 403 to this server |
 
-**Gaps:** a two-handed kettlebell swing photo (the swing card uses the side-on snatch frame). Bench press and clean and jerk are now covered (Unsplash: side-on bench, feet-end "don't"; side-on clean start, backlit jerk with the bar cut off as the "don't").
+**Gaps:** a side-on one-arm kettlebell lockout with the working arm nearest the camera (none on Unsplash or PxHere, Nov 2026; the snatch card still uses fixture frame 1030, fitted to 3:4) and a side-on *barbell* bench press at bench height (the bench card shows a side-on dumbbell press). Clean and jerk are covered (Unsplash: side-on clean start, backlit jerk with the bar cut off as the "don't").
+
+**Guide photos** (Nov 2026 refresh): `scripts/media/guide_photos.py ORIG_DIR ...` crops the chosen originals to 900×1200 (3:4, what the cards show) and rebuilds the edited "don't" variants from `photo-do-front.jpg`. Fetch Unsplash originals with `UNSPLASH_W=2000` so the crops stay sharp.
 
 **Keys:** never in the repo (it's public). Store `UNSPLASH_ACCESS_KEY` as a GitHub Actions secret for CI, and as an environment variable in the Claude cloud environment for sessions.

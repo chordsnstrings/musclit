@@ -1,19 +1,45 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LinkButton } from "@/components/ui";
+import { Label, LinkButton, Wordmark } from "@/components/ui";
 import { getSession } from "@/lib/session";
+
+const STEPS = [["Film", "Your phone's camera, the angle we show you."], ["Check", "Free. We tell you if it'll work."], ["Post", "A Reel with the muscles lit up."]];
 
 export default async function Welcome() {
   if (await getSession()) redirect("/app");
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(2rem,env(safe-area-inset-top))]">
-      <div className="flex-1">
-        <p className="text-lg font-extrabold tracking-tight">Musclit<span className="text-brand">.</span></p>
-        <h1 className="mt-10 text-[2.4rem] leading-[1.05] font-extrabold">Film a set.<br />Get a Reel with the muscles lit up.</h1>
-        <p className="mt-4 text-lg text-muted">Upload a gym clip and Musclit adds tracked muscle overlays, smart pauses and clean labels. Ready to post in about two minutes.</p>
-        <img src="/guide/photo-do-front.jpg" alt="" className="mt-8 aspect-[4/5] w-full rounded-3xl object-cover" />
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))]">
+      <header className="flex h-12 items-center justify-between animate-fade">
+        <Wordmark />
+        <Link href="/login" className="press text-sm font-medium text-muted hover:text-ink">Log in</Link>
+      </header>
+      <div className="flex-1 pt-8">
+        <div className="animate-rise">
+          <Label>Muscle-map Reels for trainers</Label>
+          <h1 className="mt-3 text-[2.6rem] leading-[1] font-semibold tracking-[-0.045em] text-balance">Film a set. Get a Reel with the muscles lit&nbsp;up.</h1>
+        </div>
+        <div className="mt-8 grid grid-cols-4 gap-4">
+          <figure className="relative col-span-3 overflow-hidden rounded-[22px] border border-line bg-card animate-rise [animation-delay:120ms]">
+            <img src="/sample-reel.jpg" alt="A finished Reel: an overhead press paused, with the front delts lit up in red" className="aspect-[9/16] w-full object-cover img-in" />
+          </figure>
+          <div className="col-span-1 flex flex-col justify-end gap-3 pb-1 animate-rise [animation-delay:200ms]">
+            <Label>1080 × 1920</Label>
+            <Label>8 styles</Label>
+            <Label>~2 min</Label>
+          </div>
+        </div>
+        <ol className="stagger mt-10 grid grid-cols-3 gap-4">
+          {STEPS.map(([t, d], i) => (
+            <li key={t} className="border-t border-ink pt-3">
+              <Label>{String(i + 1).padStart(2, "0")}</Label>
+              <p className="mt-2 font-semibold tracking-[-0.01em]">{t}</p>
+              <p className="mt-1 text-sm leading-snug text-muted">{d}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div className="safe-bottom space-y-3 pt-6">
-        <LinkButton href="/signup">Create account</LinkButton>
+      <div className="safe-bottom space-y-2.5 pt-8 animate-rise [animation-delay:260ms]">
+        <LinkButton href="/signup" arrow>Create account</LinkButton>
         <LinkButton href="/login" variant="secondary">Log in</LinkButton>
       </div>
     </main>

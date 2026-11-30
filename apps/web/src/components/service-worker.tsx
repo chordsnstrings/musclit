@@ -19,7 +19,7 @@ export function ServiceWorker() {
   if (!waiting) return null;
   return (
     <button onClick={() => waiting.postMessage("SKIP_WAITING")}
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl bg-ink px-5 py-4 text-left font-semibold text-white shadow-lg">
+      className="press fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-[14px] bg-ink px-5 py-4 text-left font-medium text-paper animate-sheet">
       New version ready. Tap to refresh.
     </button>
   );

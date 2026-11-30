@@ -37,23 +37,24 @@ export function LogoSettings({ logo, corner }: { logo: string | null; corner: st
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
       {logo && (
         <>
-          <div className="flex h-32 items-center justify-center rounded-3xl bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:20px_20px]">
-            <img src={logo} alt="Your logo" className="max-h-24 max-w-[70%] object-contain" />
+          <div className="relative mx-auto aspect-[9/16] w-40 overflow-hidden rounded-[16px] border border-line bg-[repeating-conic-gradient(#efede7_0_25%,#fff_0_50%)] bg-[length:16px_16px]">
+            <img key={at} src={logo} alt="Your logo" className={`absolute h-9 w-9 object-contain transition-all duration-500 ease-[var(--ease-spring)] ${at.startsWith("top") ? "top-3" : "bottom-6"} ${at.endsWith("left") ? "left-3" : "right-3"}`} />
+            <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-mono text-[0.6rem] tracking-[0.14em] text-muted uppercase">Your Reel</span>
           </div>
           <div>
-            <p className="font-semibold">Corner</p>
+            <p className="font-mono text-[0.7rem] font-medium tracking-[0.14em] text-muted uppercase">Corner</p>
             <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Logo corner">
               {CORNERS.map(([id, label]) => (
                 <button key={id} type="button" role="radio" aria-checked={at === id} onClick={() => pick(id)}
-                  className={`h-12 rounded-2xl font-semibold ${at === id ? "bg-ink text-white" : "bg-surface"}`}>{label}</button>
+                  className={`press h-12 rounded-[12px] border font-medium ${at === id ? "border-ink bg-ink text-paper" : "border-line bg-card hover:border-line-2"}`}>{label}</button>
               ))}
             </div>
             <p className="mt-2 text-sm text-muted">If the logo would cover the muscles or a card, it steps aside for that moment.</p>
           </div>
         </>
       )}
-      <Button variant={logo ? "secondary" : "primary"} disabled={busy} onClick={() => input.current?.click()}>
-        {busy ? "Uploading…" : logo ? "Change logo" : "Upload logo (PNG or SVG)"}
+      <Button variant={logo ? "secondary" : "primary"} busy={busy} disabled={busy} onClick={() => input.current?.click()}>
+        {busy ? "Uploading" : logo ? "Change logo" : "Upload logo (PNG or SVG)"}
       </Button>
       {logo && <Button variant="ghost" onClick={remove}>Remove logo</Button>}
       {error && <Notice tone="bad">{error}</Notice>}
