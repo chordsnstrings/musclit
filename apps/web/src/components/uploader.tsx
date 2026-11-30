@@ -32,7 +32,9 @@ function putPart(url: string, blob: Blob, onProgress: (loaded: number) => void):
 }
 
 /** Choose a video (photo library or files; uploads only, the app never records), check it, upload it in parts. */
-export function Uploader({ exerciseId }: { exerciseId: string | null }) {
+export function Uploader({ exerciseId, label = "Upload video", variant = "primary", markGuideSeen = false }: {
+  exerciseId: string | null; label?: string; variant?: "primary" | "secondary"; markGuideSeen?: boolean;
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +101,10 @@ export function Uploader({ exerciseId }: { exerciseId: string | null }) {
           <p className="mt-2 text-sm text-muted">Uploading… {Math.round(progress * 100)}%. Keep Musclit open.</p>
         </div>
       ) : (
-        <Button onClick={() => input.current?.click()}>Looks good, choose video</Button>
+        <Button variant={variant} onClick={() => {
+          if (markGuideSeen) void fetch("/api/guide", { method: "POST" }).catch(() => {}); // don't ask again before uploads
+          input.current?.click();
+        }}>{label}</Button>
       )}
       {error && <Notice tone="bad">{error}</Notice>}
     </div>

@@ -1,0 +1,42 @@
+id: scoreboard
+name: Scoreboard
+blurb: Sports scoreboard with rep counter
+fonts: [barlowcond-600, barlowcond-800, jbmono-800]
+overlay: {color: [255, 40, 40], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [255, 255, 255], thickness: 6, length: 0.22, margin: 0.05}
+hold_s: 1.8
+end_s: 2.6
+pad_color: [10, 11, 14]
+slots:
+  header: {x: 60, y: 150}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { width: 960px; box-sizing: border-box; font-family: 'Barlow Condensed', sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+  .board { display: flex; align-items: stretch; background: linear-gradient(#20242c, #0c0e12); border: 2px solid #343a46; border-top: 6px solid #ff2828; border-radius: 10px; box-shadow: 0 10px 26px rgba(0,0,0,.45); overflow: hidden; }
+  .seg { padding: 18px 28px 20px; }
+  .grow { flex: 1; min-width: 0; }
+  .lab { font-weight: 600; font-size: 24px; letter-spacing: .16em; text-transform: uppercase; color: #9aa3b2; }
+  .team { font-weight: 800; font-size: 60px; line-height: 1; text-transform: uppercase; margin-top: 6px; letter-spacing: .01em; }
+  .count { flex: none; background: #050608; border-left: 2px solid #343a46; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 30px; }
+  .count .lab { color: #ff5a5a; }
+  .num { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 72px; line-height: 1; color: #e5e7eb; letter-spacing: -.02em; margin-top: 4px; }
+  .num s { text-decoration: none; color: #6b7280; text-shadow: none; padding: 0 4px; }
+  .num b { color: #ff3030; text-shadow: 0 0 14px rgba(255,48,48,.6); font-weight: 800; }
+  .tab { flex: none; background: #ff2828; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; font-weight: 800; font-size: 32px; letter-spacing: .1em; text-transform: uppercase; }
+  .tab i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; margin-bottom: 8px; }
+  .big { font-weight: 800; font-size: 72px; line-height: .95; text-transform: uppercase; }
+  .sub { text-wrap: balance; margin-top: 10px; font-weight: 600; font-size: 34px; line-height: 1.2; color: #dde1e8; }
+  .sub em { font-style: normal; color: #ff5a5a; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+  .list { counter-reset: n; margin-top: 12px; }
+  .li { counter-increment: n; display: flex; align-items: center; gap: 18px; padding: 9px 0; border-top: 2px solid #2a2f39; font-weight: 800; font-size: 40px; text-transform: uppercase; }
+  .li::before { content: counter(n, decimal-leading-zero); font-family: 'JetBrains Mono', monospace; font-size: 30px; color: #ff3030; width: 52px; }
+  .li .r { margin-left: auto; font-weight: 600; font-size: 24px; letter-spacing: .14em; color: #9aa3b2; }
+cards:
+  header: |
+    <div id="card"><div class="board"><div class="seg grow"><div class="lab">{{group}} · Exercise 01</div><div class="team">{{exercise}}</div></div><div class="count"><div class="lab">Rep</div><div class="num"><b>{{rep}}</b><s>/</s>{{reps}}</div></div></div></div>
+  muscle: |
+    <div id="card"><div class="board"><div class="tab"><i></i>Paused</div><div class="seg grow"><div class="big">{{short}}</div><div class="sub"><em>{{role}}</em> · {{cue}}</div></div></div></div>
+  end: |
+    <div id="card"><div class="board"><div class="seg grow"><div class="lab">Final · Muscles worked</div><div class="team">{{exercise}}</div><div class="list">{{items}}</div></div><div class="count"><div class="lab">Reps</div><div class="num"><b>{{reps}}</b></div></div></div></div>
+  end_item: |
+    <div class="li">{{short_upper}}<span class="r">{{role}}</span></div>

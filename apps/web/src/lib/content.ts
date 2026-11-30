@@ -1,5 +1,5 @@
 import "server-only";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 
@@ -88,4 +88,22 @@ export function walkthrough(ex: Exercise) {
 
 export function rules() {
   return load().guide.rules;
+}
+
+export type StyleInfo = { id: string; name: string; blurb: string };
+/** Reel styles: one folder per style in packages/styles (adding a folder adds a style, no code changes). */
+export function styles(): StyleInfo[] {
+  const dir = path.join(ROOT, "packages/styles");
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(path.join(dir, d.name, "style.yaml")))
+    .map((d) => {
+      const s = read(`packages/styles/${d.name}/style.yaml`) as { id?: string; name: string; blurb?: string };
+      return { id: d.name, name: s.name, blurb: s.blurb ?? "" };
+    })
+    .sort((a, b) => (a.id === DEFAULT_STYLE ? -1 : b.id === DEFAULT_STYLE ? 1 : a.name.localeCompare(b.name)));
+}
+export const DEFAULT_STYLE = "clean_lab"; // matches services/worker choices.DEFAULT_STYLE
+
+export function muscle(id: string) {
+  return load().cat.muscles[id] ?? { name: id, short: id };
 }

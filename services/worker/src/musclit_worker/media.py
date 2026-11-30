@@ -40,7 +40,8 @@ def normalize(src, dst, t0=0.0, t1=None, crop=None, wait=True):
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}"]
     if t1:
         cmd += ["-to", f"{t1:.3f}"]
-    cmd += ["-i", src, "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "superfast", "-crf", "19",
+    # -g 30: a keyframe every second, so the preview step can grab exact frames quickly
+    cmd += ["-i", src, "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "superfast", "-crf", "19", "-g", "30",
             "-c:a", "aac", "-b:a", "160k", "-ar", str(SR), "-ac", "2", dst]
     if not wait:
         return subprocess.Popen(cmd)

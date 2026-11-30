@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
-import { LinkButton, Screen } from "@/components/ui";
+import { GuideSeen } from "@/components/guide-seen";
+import { Screen } from "@/components/ui";
+import { Uploader } from "@/components/uploader";
 import { exercise, walkthrough } from "@/lib/content";
 
 export default async function HowToFilm({ params }: { params: Promise<{ exercise: string }> }) {
@@ -8,8 +10,9 @@ export default async function HowToFilm({ params }: { params: Promise<{ exercise
   if (!ex) notFound();
   const w = walkthrough(ex);
   return (
-    <Screen back={`/app/new/${id}`} eyebrow="Step 2 of 2" title={w.title}
-      action={<LinkButton href={`/app/new/${id}/upload`}>Done filming? Choose video</LinkButton>}>
+    <Screen back={`/app/new/${id}`} eyebrow={ex.name} title={w.title}
+      action={<Uploader exerciseId={id} label="Done filming? Upload video" />}>
+      <GuideSeen />
       <p className="text-muted">{w.intro}</p>
       <ol className="mt-6 space-y-7">
         {w.steps.map((s) => (

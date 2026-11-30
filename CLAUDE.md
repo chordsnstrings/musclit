@@ -1,7 +1,7 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
-Build plan, decision log (D1–D47) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+Build plan, decision log (D1–D53) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
 
 ## Standing rules
 - **UX: built for trainers, not tech people.** Consumer only. A mobile-first installable PWA with an install overlay for iOS and Android. Plain words ("Reels left", not credits), one main action per screen, good defaults (`docs/PLAN.md` §7).
@@ -89,7 +89,7 @@ About 55 static pages generated once with the Claude Batch API (web search, then
 Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause detection) → weeks 3–4: web app (upload, review, render, auth, dashboard, progress, email) → week 5: Stripe (single, batch, monthly, webhooks, ledger, portal) → **gate: paid beta opens only once webhooks and the ledger pass end-to-end tests in Stripe test mode** → weeks 6–7: 20 coaches test it, fix accuracy gaps, public launch.
 
 ## Open questions (from the spec)
-- Which entity sells this, and through which Stripe account (VAT, Stripe Tax)?
+- Which entity sells this, and through which Stripe account (VAT, Stripe Tax)? Partly answered: a live UAE Stripe account (D53).
 - Brand name and domain.
 
 ## Spec gaps found on review (decide before building)
@@ -109,5 +109,6 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 - Guide media: diagrams and per-exercise cards come from `scripts/media/build_guide.py`; photos from `scripts/media/{guide_photos,pxhere,unsplash}.py`. Sources and licences: `docs/media-sources.md`. Unsplash needs `UNSPLASH_ACCESS_KEY` (env only, never commit). Every exercise has a `filming` spec in the catalogue (exact angle).
 - The Claude key for the worker is `MUSCLIT_ANTHROPIC_API_KEY` (never `ANTHROPIC_API_KEY`). Test results: `docs/spike-results.md`.
 - Web app: `apps/web` (Next.js 16, Better Auth with email codes, Drizzle in `packages/db`). Local setup and commands: `README.md`. Dev services: `infra/compose/dev.yml` (Postgres, Valkey, moto as S3). Without `RESEND_API_KEY`, codes go to `/api/dev/mailbox`.
-- Queue: the web app adds to BullMQ `analyse`; the worker consumes with `.venv/bin/musclit-queue` (same env vars as `apps/web/.env.local`). Without `MUSCLIT_ANTHROPIC_API_KEY` the plan comes from the catalogue (D45).
+- Queues: the web app adds to BullMQ `analyse`, `preview` and `render`; the worker consumes all three with `.venv/bin/musclit-queue` (same env vars as `apps/web/.env.local`; `WORKER_QUEUES` picks a subset). Without `MUSCLIT_ANTHROPIC_API_KEY` the plan comes from the catalogue (D45). Check and choose and render: D48–D51. `BILLING_ENABLED` off = free Reels (D50).
+- Stripe: never in the repo; in cloud sessions the proxy injects it for api.stripe.com (D53). Don't make live-mode calls that change anything.
 - Tests: `pnpm --filter web test` (vitest), `pnpm --filter web e2e` (Playwright, iPhone emulation; needs dev services, `pnpm dev` and `musclit-queue` running), `services/worker/.venv/bin/python -m pytest services/worker/tests`.

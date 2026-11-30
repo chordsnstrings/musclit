@@ -38,3 +38,32 @@ def test_unknown_pick_is_rejected_before_payment(tmp_path):
 def test_every_verdict_maps_to_a_web_status():
     assert set(queue_worker.STATUS) == {"pass", "warn", "fail"}
     assert set(queue_worker.STATUS.values()) <= {"review", "qc_warning", "rejected"}
+
+
+def test_preview_key_matches_web_app():
+    """Same cases as apps/web/src/lib/choices.test.ts: both sides must name a preview identically."""
+    from musclit_worker import choices as ch
+    c = {"name": "Lat Pulldown", "muscles": ["lats", "biceps"], "pauses": [30, 90], "logo": True}
+    assert ch.preview_key("u1", "j1", "clean_lab", c, 30, "logos/u1/1.png") == "work/u1/j1/previews/clean_lab-5d0c1f0678bd.jpg"
+    assert ch.preview_key("u1", "j1", "scoreboard", {**c, "logo": False}, 30, "logos/u1/1.png") == \
+        "work/u1/j1/previews/scoreboard-08c6a7072c49.jpg"
+
+
+def test_choices_apply_keeps_plan_order_and_pauses():
+    from musclit_worker import choices as ch
+    from musclit_worker.plan import Plan
+    plan = Plan(is_fitness_clip=True, exercise_id="lat_pulldown", display_name="Lat Pulldown", camera_angle="back",
+                confidence=0.9, muscles=[{"id": i, "role": r, "cue": ""} for i, r in
+                                         (("lats", "primary"), ("biceps", "secondary"), ("traps", "assist"))],
+                pause_frames=[10], caption="", hashtags=[])
+    p = ch.apply(plan, {"name": "Pulldown", "muscles": ["traps", "lats"], "pauses": [30, 90]})
+    assert p.display_name == "Pulldown" and [m.id for m in p.muscles] == ["lats", "traps"] and p.pause_frames == [30, 90]
+
+
+def test_logo_sits_in_the_safe_area_for_every_corner():
+    import numpy as np
+    from musclit_worker.render import CORNERS, OH, OW, SAFE_BOTTOM, SAFE_TOP, Card, logo_rect
+    logo = Card(np.zeros((150, 150, 4), np.uint8))
+    for corner in CORNERS:
+        x0, y0, x1, y1 = logo_rect(logo, corner)
+        assert 0 < x0 < x1 < OW and SAFE_TOP <= y0 < y1 <= OH - SAFE_BOTTOM

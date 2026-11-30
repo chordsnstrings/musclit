@@ -80,125 +80,168 @@ def overlaps(a, b):
     return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 
 
-def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
-    t_start = time.time()
-    job = Path(job_dir)
-    analysis = json.loads((job / "analysis.json").read_text())
-    npz = np.load(job / "landmarks.npz")
-    Ls = npz["smooth"]
+LOGO_MAX, LOGO_MARGIN = 150, 48
+CORNERS = ("top_left", "top_right", "bottom_left", "bottom_right")
+
+
+def exercise_of(cat, plan):
+    return cat["exercises"].get(plan.exercise_id, {"name": plan.display_name, "group": "Training",
+                                                   "rep_signal": "wrist_y", "pause_at": "min", "views": []})
+
+
+def pause_options(Ls, ok, ex, ai_pauses=()):
+    """Rep extremes the trainer can pause on (valid overlay, not in the last half second) and the default pauses."""
     N = len(Ls)
-    ok = npz["overlay_ok"] if "overlay_ok" in npz.files else np.ones(N, bool)
-    amul = overlay_alpha(ok)
-    cat = load_yaml("packages/catalogue/catalogue.yaml")
-    tpl = load_yaml("packages/catalogue/templates.yaml")
-    style = load_yaml(f"packages/styles/{style_id}/style.yaml")
-    ex = cat["exercises"].get(plan.exercise_id, {"name": plan.display_name, "group": "Training",
-                                                  "rep_signal": "wrist_y", "pause_at": "min", "views": []})
-    geo = analysis.get("geometry") or {}
-    view = geo.get("view") or view_key(plan.camera_angle)  # body points decide the template view
-    near, facing = geo.get("near", "L"), geo.get("facing", 1)
-    W, H = analysis["norm"]["w"], analysis["norm"]["h"]
-    s = min(OW / W, OH / H)
-    ow, oh = int(round(W * s)) // 2 * 2, int(round(H * s)) // 2 * 2
-    ox, oy = (OW - ow) // 2, (OH - oh) // 2
-    same_size = (ow, oh, ox, oy) == (W, H, 0, 0)
-    P_all = Ls[..., :2] * [ow, oh] + [ox, oy]
-    torso = np.linalg.norm((P_all[:, 23] + P_all[:, 24]) / 2 - (P_all[:, 11] + P_all[:, 12]) / 2, axis=1)
-
     peaks = find_reps(signals(Ls)[ex["rep_signal"]], ex["pause_at"])
-    pauses = choose_pauses(plan.pause_frames, [p for p in peaks if ok[p] and p < N - FPS // 2])
-    reps_total = max(1, len(peaks))
-    order = {"primary": 0, "secondary": 1, "assist": 2}
-    picks = sorted(plan.muscles, key=lambda m: order[m.role])
-    drawable = [m for m in picks if view in tpl.get(m.id, {})]
-    skipped = [m.id for m in picks if m not in drawable]
-    focus_seq = [m for m in drawable if m.role != "assist"] or drawable
-    play = [m for m in drawable if m.role == "primary"] or focus_seq[:1]
+    valid = [int(p) for p in peaks if ok[p] and p < N - FPS // 2]
+    return [int(p) for p in peaks], valid, choose_pauses(list(ai_pauses), valid)
 
-    # cards
-    c_vals = {"group": ex.get("group", "Training"), "exercise": plan.display_name,
-              "exercise_upper": plan.display_name.upper(), "reps": reps_total}
-    snippets = {f"header_{r}": cardlib.fill(style["cards"]["header"], {**c_vals, "rep": r}) for r in range(1, reps_total + 1)}
-    for m in focus_seq:
-        mm = cat["muscles"][m.id]
-        snippets[f"muscle_{m.id}"] = cardlib.fill(style["cards"]["muscle"], {
-            **c_vals, "muscle": mm["name"], "short": mm["short"], "short_upper": mm["short"].upper(),
-            "role": ROLE[m.role], "cue": m.cue})
-    items = "".join(cardlib.fill(style["cards"]["end_item"], {"muscle": cat["muscles"][m.id]["name"],
-                                                              "short_upper": cat["muscles"][m.id]["short"].upper(),
-                                                              "role": ROLE[m.role]}) for m in picks)
-    snippets["end"] = cardlib.fill(style["cards"]["end"], {**c_vals, "items": items})
-    t0 = time.time()
-    imgs = {k: Card(v) for k, v in cardlib.render(style, snippets, job / "cards" / style_id).items()}
-    t_cards = time.time() - t0
 
-    ov, br = style["overlay"], style["brackets"]
-    red = _bgr(ov["color"])
-    pad_color = np.array(style["pad_color"][::-1], np.uint8)
-    hx, hy = style["slots"]["header"]["x"], style["slots"]["header"]["y"]
-    log = {"header_hidden_frames": 0, "card_slots": {}, "overlap_violations": 0}
-    ema = {"box": None}
+def load_logo(path):
+    img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if img is None:
+        return None
+    if img.ndim == 2:
+        img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGRA)
+    elif img.shape[2] == 3:
+        img = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)
+    s = LOGO_MAX / max(img.shape[:2])
+    return Card(cv2.resize(img, (max(1, int(img.shape[1] * s)), max(1, int(img.shape[0] * s))), interpolation=cv2.INTER_AREA))
 
-    # Free space around the whole body (hands, held weights, feet), measured once per clip so cards don't jump.
-    vis = Ls[..., 3] > 0.5
-    ys = np.where(vis, P_all[..., 1], np.nan)
-    body_top = float(np.nanpercentile(np.nanmin(ys, 1), 5)) - 0.06 * OH
-    body_bot = float(np.nanpercentile(np.nanmax(ys, 1), 95)) + 0.02 * OH
-    xs = np.where(vis, P_all[..., 0], np.nan)
-    body_box = (float(np.nanpercentile(np.nanmin(xs, 1), 5)), body_top,
-                float(np.nanpercentile(np.nanmax(xs, 1), 95)), body_bot)
-    h_h = imgs["header_1"].h
-    if body_top - SAFE_TOP >= h_h:
-        hy = SAFE_TOP
-    elif (OH - SAFE_BOTTOM) - body_bot >= h_h:
-        hy = int(body_bot) + 10
-    log["header_y"] = int(hy)
 
-    def area(a, b):
-        return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+def logo_rect(logo, corner):
+    x = LOGO_MARGIN if corner.endswith("left") else OW - LOGO_MARGIN - logo.w
+    y = SAFE_TOP if corner.startswith("top") else OH - SAFE_BOTTOM - logo.h
+    return (x, y, x + logo.w, y + logo.h)
 
-    pad_canvas = np.empty((OH, OW, 3), np.uint8)
-    pad_canvas[:] = pad_color
 
-    def base(frame):
-        if same_size:
+class Composer:
+    """Everything needed to draw any output frame of one Reel in one style. Used for the full render and for the
+    single-frame style previews on the Check and choose screen."""
+
+    def __init__(self, job_dir, plan: Plan, style_id, logo_path=None, logo_corner="top_right"):
+        self.job = job = Path(job_dir)
+        self.plan, self.style_id = plan, style_id
+        self.analysis = analysis = json.loads((job / "analysis.json").read_text())
+        npz = np.load(job / "landmarks.npz")
+        self.Ls = Ls = npz["smooth"]
+        self.N = N = len(Ls)
+        self.ok = ok = npz["overlay_ok"] if "overlay_ok" in npz.files else np.ones(N, bool)
+        self.amul = overlay_alpha(ok)
+        self.cat = cat = load_yaml("packages/catalogue/catalogue.yaml")
+        self.tpl = tpl = load_yaml("packages/catalogue/templates.yaml")
+        self.style = load_yaml(f"packages/styles/{style_id}/style.yaml")
+        self.ex = ex = exercise_of(cat, plan)
+        geo = analysis.get("geometry") or {}
+        self.view = view = geo.get("view") or view_key(plan.camera_angle)  # body points decide the template view
+        self.near, self.facing = geo.get("near", "L"), geo.get("facing", 1)
+        self.W, self.H = W, H = analysis["norm"]["w"], analysis["norm"]["h"]
+        s = min(OW / W, OH / H)
+        self.ow, self.oh = ow, oh = int(round(W * s)) // 2 * 2, int(round(H * s)) // 2 * 2
+        self.ox, self.oy = ox, oy = (OW - ow) // 2, (OH - oh) // 2
+        self.same_size = (ow, oh, ox, oy) == (W, H, 0, 0)
+        self.P_all = P_all = Ls[..., :2] * [ow, oh] + [ox, oy]
+        self.torso = np.linalg.norm((P_all[:, 23] + P_all[:, 24]) / 2 - (P_all[:, 11] + P_all[:, 12]) / 2, axis=1)
+        peaks, valid, self.pauses = pause_options(Ls, ok, ex, plan.pause_frames)
+        self.peaks = np.array(peaks, int)
+        self.reps_total = max(1, len(peaks))
+        order = {"primary": 0, "secondary": 1, "assist": 2}
+        self.picks = picks = sorted(plan.muscles, key=lambda m: order[m.role])
+        self.drawable = drawable = [m for m in picks if view in tpl.get(m.id, {})]
+        self.skipped = [m.id for m in picks if m not in drawable]
+        self.focus_seq = focus_seq = [m for m in drawable if m.role != "assist"] or drawable
+        self.play = [m for m in drawable if m.role == "primary"] or focus_seq[:1]
+        self.logo = load_logo(logo_path) if logo_path else None
+        self.logo_corner = logo_corner if logo_corner in CORNERS else "top_right"
+        self.imgs = None
+        self.log = {"header_hidden_frames": 0, "logo_hidden_frames": 0, "card_slots": {}, "overlap_violations": 0}
+        self.ema = {"box": None}
+        self.pad_canvas = np.empty((OH, OW, 3), np.uint8)
+        self.pad_canvas[:] = np.array(self.style["pad_color"][::-1], np.uint8)
+
+    def card_snippets(self):
+        style, cat, plan = self.style, self.cat, self.plan
+        c_vals = {"group": self.ex.get("group", "Training"), "exercise": plan.display_name,
+                  "exercise_upper": plan.display_name.upper(), "reps": self.reps_total}
+        snippets = {f"header_{r}": cardlib.fill(style["cards"]["header"], {**c_vals, "rep": r})
+                    for r in range(1, self.reps_total + 1)}
+        for m in self.focus_seq:
+            mm = cat["muscles"][m.id]
+            snippets[f"muscle_{m.id}"] = cardlib.fill(style["cards"]["muscle"], {
+                **c_vals, "muscle": mm["name"], "short": mm["short"], "short_upper": mm["short"].upper(),
+                "role": ROLE[m.role], "cue": m.cue, "muscle_id": m.id})
+        items = "".join(cardlib.fill(style["cards"]["end_item"], {"muscle": cat["muscles"][m.id]["name"],
+                                                                  "short_upper": cat["muscles"][m.id]["short"].upper(),
+                                                                  "role": ROLE[m.role], "muscle_id": m.id})
+                        for m in self.picks)
+        snippets["end"] = cardlib.fill(style["cards"]["end"], {**c_vals, "items": items})
+        return snippets
+
+    def set_cards(self, bgra):
+        """bgra: {name: image} from cards.render / render_many. Also fixes the header position once per clip."""
+        self.imgs = imgs = {k: Card(v) for k, v in bgra.items()}
+        Ls, P_all = self.Ls, self.P_all
+        self.hx, self.hy = self.style["slots"]["header"]["x"], self.style["slots"]["header"]["y"]
+        # Free space around the whole body (hands, held weights, feet), measured once per clip so cards don't jump.
+        vis = Ls[..., 3] > 0.5
+        ys = np.where(vis, P_all[..., 1], np.nan)
+        body_top = float(np.nanpercentile(np.nanmin(ys, 1), 5)) - 0.06 * OH
+        body_bot = float(np.nanpercentile(np.nanmax(ys, 1), 95)) + 0.02 * OH
+        xs = np.where(vis, P_all[..., 0], np.nan)
+        self.body_box = (float(np.nanpercentile(np.nanmin(xs, 1), 5)), body_top,
+                         float(np.nanpercentile(np.nanmax(xs, 1), 95)), body_bot)
+        h_h = imgs["header_1"].h
+        if body_top - SAFE_TOP >= h_h:
+            self.hy = SAFE_TOP
+        elif (OH - SAFE_BOTTOM) - body_bot >= h_h:
+            self.hy = int(body_bot) + 10
+        self.log["header_y"] = int(self.hy)
+
+    def render_cards(self):
+        self.set_cards(cardlib.render(self.style, self.card_snippets(), self.job / "cards" / self.style_id))
+
+    def base(self, frame):
+        if self.same_size:
             return frame.copy()
-        canvas = pad_canvas.copy()
-        canvas[oy:oy + oh, ox:ox + ow] = frame if (W, H) == (ow, oh) else \
-            cv2.resize(frame, (ow, oh), interpolation=cv2.INTER_LINEAR)
+        canvas = self.pad_canvas.copy()
+        canvas[self.oy:self.oy + self.oh, self.ox:self.ox + self.ow] = frame if (self.W, self.H) == (self.ow, self.oh) else \
+            cv2.resize(frame, (self.ow, self.oh), interpolation=cv2.INTER_LINEAR)
         return canvas
 
-    def muscle_polys(f, ids):
-        P = P_all[f]
-        return [polygons(P, tpl[mid][view], near, facing) for mid in ids]
+    def muscle_polys(self, f, ids):
+        P = self.P_all[f]
+        return [polygons(P, self.tpl[mid][self.view], self.near, self.facing) for mid in ids]
 
-    def box_of(polys, f):
+    def box_of(self, polys, f):
         allp = np.concatenate(polys)
-        mg = br["margin"] * torso[f]
+        mg = self.style["brackets"]["margin"] * self.torso[f]
         return np.array([allp[:, 0].min() - mg, allp[:, 1].min() - mg, allp[:, 0].max() + mg, allp[:, 1].max() + mg])
 
-    def compose(frame, f, mode, focus=None):
-        c = base(frame)
-        rep = int(np.clip(np.searchsorted(peaks, f, side="right"), 1, reps_total))
+    def compose(self, frame, f, mode, focus=None):
+        imgs, log, ov, br, P_all, Ls = self.imgs, self.log, self.style["overlay"], self.style["brackets"], self.P_all, self.Ls
+        c = self.base(frame)
+        rep = int(np.clip(np.searchsorted(self.peaks, f, side="right"), 1, self.reps_total))
         box = None
-        if mode in ("play", "hold") and amul[f] > 0.01:  # overlays off where the body faces the camera (D33)
-            ids = [m.id for m in play] if mode == "play" else [focus.id]
-            per = muscle_polys(f, ids)
+        if mode in ("play", "hold") and self.amul[f] > 0.01:  # overlays off where the body faces the camera (D33)
+            ids = [m.id for m in self.play] if mode == "play" else [focus.id]
+            per = self.muscle_polys(f, ids)
             polys = [p for ps in per for p in ps]
-            alpha = ov["alpha_play" if mode == "play" else "alpha_focus"] * amul[f]
-            draw_overlay(c, polys, alpha, red, ov["feather"] * torso[f])
+            alpha = ov["alpha_play" if mode == "play" else "alpha_focus"] * self.amul[f]
+            draw_overlay(c, polys, alpha, _bgr(ov["color"]), ov["feather"] * self.torso[f])
             bpolys = per[0] if per else []  # brackets frame one muscle
-            if bpolys and amul[f] > 0.5:
-                box = box_of(bpolys, f)
+            if bpolys and self.amul[f] > 0.5:
+                box = self.box_of(bpolys, f)
                 if mode == "play":
-                    ema["box"] = box if ema["box"] is None else 0.65 * ema["box"] + 0.35 * box
-                    box = ema["box"]
+                    self.ema["box"] = box if self.ema["box"] is None else 0.65 * self.ema["box"] + 0.35 * box
+                    box = self.ema["box"]
                 draw_brackets(c, box, br["color"], br["thickness"], br["length"])
         elif mode == "play":
-            ema["box"] = None
+            self.ema["box"] = None
+        taken = [box] if box is not None else []
         header = imgs.get(f"header_{rep}")
         hrect = None
         if header is not None and mode != "end":
+            hx, hy = self.hx, self.hy
             hxx = (OW - header.w) // 2 if hx == 0 and header.w < OW else hx
             hrect = (hxx, hy, hxx + header.w, hy + header.h)
             hh = [0, 15, 16, 17, 18, 19, 20]  # head and hands only
@@ -210,6 +253,7 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
                 hrect = None
             else:
                 header.paste(c, hxx, hy)
+                taken.append(hrect)
         if mode == "hold":
             card = imgs[f"muscle_{focus.id}"]
             x = (OW - card.w) // 2
@@ -223,7 +267,8 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
                 if y < SAFE_TOP or r[3] > OH - SAFE_BOTTOM + 2 or (box is not None and overlaps(r, box)) \
                         or (hrect and overlaps(r, hrect)):
                     continue
-                score = area(r, body_box)  # prefer free space; never the red area or brackets
+                score = max(0, min(r[2], self.body_box[2]) - max(r[0], self.body_box[0])) * \
+                    max(0, min(r[3], self.body_box[3]) - max(r[1], self.body_box[1]))  # prefer free space
                 if best_score is None or score < best_score:
                     best, best_score = (name, r), score
             if best is None:
@@ -231,10 +276,49 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
                 best = ("bottom", (x, ys_c["bottom"], x + card.w, ys_c["bottom"] + card.h))
             log["card_slots"][focus.id] = best[0]
             card.paste(c, best[1][0], best[1][1])
+            taken.append(best[1])
         if mode == "end":
             card = imgs["end"]
-            card.paste(c, (OW - card.w) // 2, max(SAFE_TOP, (OH - card.h) // 2))
+            r = ((OW - card.w) // 2, max(SAFE_TOP, (OH - card.h) // 2))
+            card.paste(c, *r)
+            taken.append((r[0], r[1], r[0] + card.w, r[1] + card.h))
+        if self.logo is not None:  # the logo never covers the red area, brackets or a card: it steps aside that frame
+            lr = logo_rect(self.logo, self.logo_corner)
+            if any(overlaps(lr, t) for t in taken):
+                log["logo_hidden_frames"] += 1
+            else:
+                self.logo.paste(c, lr[0], lr[1])
         return c
+
+    def hold_frame(self, frame, f):
+        """The paused look at frame f with the first focus muscle (the style preview)."""
+        return self.compose(frame, f, "hold", self.focus_seq[0]) if self.focus_seq else self.compose(frame, f, "play")
+
+
+def preview(job_dir, plan: Plan, style_ids, frame_bgr, f, out_dir, logo_path=None, logo_corner="top_right"):
+    """One paused frame per style, all cards rasterised in a single Chromium run. Returns {style_id: jpg path}."""
+    comps = [Composer(job_dir, plan, sid, logo_path, logo_corner) for sid in style_ids]
+    out = Path(out_dir)
+    for comp, imgs in zip(comps, cardlib.render_many([(c.style, c.card_snippets(), out / "cards" / c.style_id) for c in comps])):
+        comp.set_cards(imgs)
+    paths = {}
+    for comp in comps:
+        p = out / f"{comp.style_id}.jpg"
+        cv2.imwrite(str(p), cv2.resize(comp.hold_frame(frame_bgr, f), (540, 960), interpolation=cv2.INTER_AREA),
+                    [cv2.IMWRITE_JPEG_QUALITY, 82])
+        paths[comp.style_id] = str(p)
+    return paths
+
+
+def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast", logo_path=None, logo_corner="top_right",
+           sound=True, on_progress=lambda frac: None):
+    t_start = time.time()
+    comp = Composer(job_dir, plan, style_id, logo_path, logo_corner)
+    job, N, W, H, style = comp.job, comp.N, comp.W, comp.H, comp.style
+    t0 = time.time()
+    comp.render_cards()
+    t_cards = time.time() - t0
+    focus_seq, pauses, compose = comp.focus_seq, comp.pauses, comp.compose
 
     hold_n, end_n = int(style["hold_s"] * FPS), int(style["end_s"] * FPS)
     tmp_video = job / f"_{style_id}_video.mp4"
@@ -246,7 +330,7 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
     fsize = W * H * 3
     src_map = []  # source frame for each output frame (drives the audio)
     pause_set = {p: k for k, p in enumerate(pauses)}
-    preview, last, last_f = None, None, 0
+    preview_img, last, last_f = None, None, 0
     for f in range(N):
         buf = dec.stdout.read(fsize)
         if len(buf) < fsize:
@@ -258,11 +342,13 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
         if f in pause_set and focus_seq:
             focus = focus_seq[pause_set[f] % len(focus_seq)]
             held = compose(frame, f, "hold", focus)
-            if preview is None:
-                preview = held
+            if preview_img is None:
+                preview_img = held
             for k in range(hold_n):
                 enc.stdin.write(held.data)
                 src_map.append(max(0, f - hold_n + k))
+        if f % 30 == 0:
+            on_progress(f / N)
     dec.stdout.close()
     dec.wait()
     endf = compose(last, last_f, "end")
@@ -272,9 +358,10 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
     enc.stdin.close()
     enc.wait()
     t_video = time.time() - t0 - t_cards
+    on_progress(1.0)
 
     # audio: replay the moment before each pause (with short crossfades), then loudness-normalise to -14 LUFS
-    audio = read_audio(str(job / "normalized.mp4"))
+    audio = read_audio(str(job / "normalized.mp4")) if sound else None
     spf, xf = SR // FPS, 384
     if audio is not None and len(audio):
         chunks, prev = [], None
@@ -294,18 +381,20 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast"):
         raw = job / f"_{style_id}_audio.f32"
         np.concatenate(chunks).astype(np.float32).tofile(raw)
         a_in = ["-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", str(raw)]
+        a_filter = ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]
     else:
-        a_in = ["-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=stereo"]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp_video), *a_in, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+        a_in, a_filter = ["-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=stereo"], []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp_video), *a_in, *a_filter,
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", str(SR), "-shortest", "-movflags", "+faststart",
                     str(out_path)], check=True)
     for p in (tmp_video, job / f"_{style_id}_audio.f32"):
         p.unlink(missing_ok=True)
-    if preview is not None:
-        cv2.imwrite(str(Path(out_path).with_suffix(".preview.jpg")), preview, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    if preview_img is not None:
+        cv2.imwrite(str(Path(out_path).with_suffix(".preview.jpg")), preview_img, [cv2.IMWRITE_JPEG_QUALITY, 88])
     return {"style": style_id, "out": str(out_path), "frames_out": len(src_map), "seconds_out": round(len(src_map) / FPS, 1),
-            "reps_found": int(len(peaks)), "rep_frames": [int(p) for p in peaks], "pauses": pauses,
-            "focus": [m.id for m in focus_seq], "no_template_for_view": skipped, "view": view,
-            "geometry": {"near": near, "facing": facing}, "overlay_off_share": round(float(1 - ok.mean()), 3),
-            "angle_recommended": view in ex.get("views", [view]), "has_audio": audio is not None, "preset": preset, **log,
+            "reps_found": int(len(comp.peaks)), "rep_frames": [int(p) for p in comp.peaks], "pauses": pauses,
+            "focus": [m.id for m in focus_seq], "no_template_for_view": comp.skipped, "view": comp.view,
+            "geometry": {"near": comp.near, "facing": comp.facing}, "overlay_off_share": round(float(1 - comp.ok.mean()), 3),
+            "angle_recommended": comp.view in comp.ex.get("views", [comp.view]), "has_audio": audio is not None,
+            "logo": comp.logo is not None, "preset": preset, **comp.log,
             "timing_s": {"cards": round(t_cards, 1), "video": round(t_video, 1), "total": round(time.time() - t_start, 1)}}

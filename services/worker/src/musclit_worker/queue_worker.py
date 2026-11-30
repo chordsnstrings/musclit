@@ -1,37 +1,49 @@
-"""BullMQ consumer for the "analyse" queue (free, before payment).
+"""BullMQ consumer for the worker queues (contract: apps/web/src/lib/queue.ts).
 
-Job data (from apps/web/src/lib/queue.ts): {jobId, userId, inputKey, exerciseId}. For each job: download the upload
-from S3, run analysis, build the plan (AI if MUSCLIT_ANTHROPIC_API_KEY is set, else from the catalogue), review it,
-keep the working files in S3 for the render step and write the result to the jobs row.
+- analyse {jobId, userId, inputKey, exerciseId}: free check before payment. Downloads the upload, analyses it, plans
+  (AI if MUSCLIT_ANTHROPIC_API_KEY is set, else from the catalogue), reviews it, saves the rep frames the trainer can
+  pause on and one preview per style, keeps the working files in S3 and writes the result to the jobs row.
+- preview {jobId, userId, style, choices, key}: one paused frame in one style for the Check and choose screen.
+- render {jobId, userId}: the Reel, with the choices saved on the jobs row. Uploads renders/{user}/{job}.mp4 and
+  emails the trainer.
 
-    REDIS_URL, DATABASE_URL, S3_* env vars (same names as apps/web/.env.example)
+    REDIS_URL, DATABASE_URL, S3_*, RESEND_API_KEY, EMAIL_FROM, NEXT_PUBLIC_APP_URL (same names as apps/web/.env.example)
     .venv/bin/musclit-queue
 """
 import asyncio
 import json
 import logging
 import os
+import shutil
 import signal
 import tempfile
+import time
 import traceback
+import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 import boto3
+import cv2
+import numpy as np
 import psycopg
 from botocore.config import Config
 from bullmq import Worker
 from psycopg.types.json import Jsonb
 
+from . import choices as ch
 from . import pipeline
-from .plan import DEFAULT_MODEL, FALLBACK_MODEL, ai_plan
-from .render import load_yaml
+from .plan import DEFAULT_MODEL, FALLBACK_MODEL, Plan, ai_plan
+from .render import REPO, exercise_of, load_yaml, pause_options, preview, render
 
 log = logging.getLogger("musclit.queue")
 WORK_FILES = ("analysis.json", "landmarks.npz", "curves.json", "sheet.jpg", "normalized.mp4")
-# review verdict -> job status the web app shows
-STATUS = {"pass": "review", "warn": "qc_warning", "fail": "rejected"}
+STATUS = {"pass": "review", "warn": "qc_warning", "fail": "rejected"}  # review verdict -> job status in the web app
+CACHE = Path(os.environ.get("MUSCLIT_CACHE", tempfile.gettempdir())) / "musclit-work"
+MAX_REP_FRAMES = 20
 
 
+# --- infrastructure -------------------------------------------------------------------------------------------------
 def s3():
     return boto3.client("s3", endpoint_url=os.environ.get("S3_ENDPOINT") or None,
                         region_name=os.environ.get("S3_REGION", "us-east-1"),
@@ -49,12 +61,90 @@ def db():
 
 
 def update(job_id, **cols):
-    cols = {k: Jsonb(v) if isinstance(v, (dict, list)) else v for k, v in cols.items()}
-    sets = ", ".join(f"{k} = %s" for k in cols) + ", updated_at = now()"
+    vals = {k: Jsonb(v) if isinstance(v, (dict, list)) else v for k, v in cols.items()}
+    sets = ", ".join(f"{k} = now() + interval '7 days'" if v == "+7d" else f"{k} = %s" for k, v in vals.items())
     with db() as c:
-        c.execute(f"UPDATE jobs SET {sets} WHERE id = %s", [*cols.values(), job_id])
+        c.execute(f"UPDATE jobs SET {sets}, updated_at = now() WHERE id = %s", [v for v in vals.values() if v != "+7d"] + [job_id])
 
 
+def fetch_row(job_id, cols):
+    with db() as c:
+        row = c.execute(f"SELECT {', '.join(cols)} FROM jobs WHERE id = %s", [job_id]).fetchone()
+    return dict(zip(cols, row)) if row else None
+
+
+def user_info(user_id):
+    with db() as c:
+        row = c.execute('SELECT email, logo_key, logo_corner FROM "user" WHERE id = %s', [user_id]).fetchone()
+    return {"email": row[0], "logo_key": row[1], "logo_corner": row[2] or "top_right"} if row else {}
+
+
+def styles():
+    return sorted(p.parent.name for p in (REPO / "packages/styles").glob("*/style.yaml"))
+
+
+def work_dir(job_id):
+    """Per-job working files on this machine, reused by later preview and render jobs (else fetched from S3)."""
+    if CACHE.exists():  # tidy up jobs nobody has touched for 2 hours
+        for d in CACHE.iterdir():
+            if d.is_dir() and time.time() - d.stat().st_mtime > 7200:
+                shutil.rmtree(d, ignore_errors=True)
+    d = CACHE / job_id
+    d.mkdir(parents=True, exist_ok=True)
+    os.utime(d)
+    return d
+
+
+def ensure(client, user_id, job_id, work, names):
+    for n in names:
+        if not (work / n).exists():
+            (work / n).parent.mkdir(parents=True, exist_ok=True)
+            client.download_file(bucket(), f"work/{user_id}/{job_id}/{n}", str(work / n))
+
+
+def logo_file(client, key):
+    if not key:
+        return None
+    p = CACHE / "logos" / key.replace("/", "_")
+    if not p.exists():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        client.download_file(bucket(), key, str(p))
+    return str(p)
+
+
+def grab_frames(video, frames, work):
+    """Full frames (style previews) and small thumbnails (the Earlier / Later buttons) at the given frame numbers."""
+    (work / "frames").mkdir(exist_ok=True)
+    (work / "reps").mkdir(exist_ok=True)
+    cap = cv2.VideoCapture(str(video))
+    for f in frames:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, f)
+        ok, img = cap.read()
+        if not ok:
+            continue
+        cv2.imwrite(str(work / "frames" / f"{f}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 88])
+        s = 270 / img.shape[1]
+        cv2.imwrite(str(work / "reps" / f"{f}.jpg"), cv2.resize(img, (270, int(img.shape[0] * s)), interpolation=cv2.INTER_AREA),
+                    [cv2.IMWRITE_JPEG_QUALITY, 80])
+    cap.release()
+
+
+def send_email(to, subject, text):
+    key = os.environ.get("RESEND_API_KEY")
+    if not key:  # development: same dev mailbox folder as the web app (apps/web/src/lib/email.ts)
+        box = Path(os.environ.get("TMPDIR", "/tmp")) / "musclit-devmail"
+        box.mkdir(parents=True, exist_ok=True)
+        (box / f"{to.lower()}.reel.json").write_text(json.dumps({"email": to, "subject": subject, "text": text, "at": time.time()}))
+        log.info("[dev mail] %s: %s", to, subject)
+        return
+    body = json.dumps({"from": os.environ.get("EMAIL_FROM", "Musclit <hello@musclit.com>"), "to": [to],
+                       "subject": subject, "text": text}).encode()
+    req = urllib.request.Request("https://api.resend.com/emails", data=body, method="POST",
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=20).read()
+
+
+# --- analyse --------------------------------------------------------------------------------------------------------
 def make_plan(outdir, analysis, picked):
     cat = load_yaml("packages/catalogue/catalogue.yaml")
     if os.environ.get("MUSCLIT_ANTHROPIC_API_KEY"):
@@ -69,41 +159,141 @@ def make_plan(outdir, analysis, picked):
     return pipeline.catalogue_plan(outdir, cat, picked, analysis["geometry"]), None
 
 
-def process_sync(data):
+def choice_options(client, user_id, job_id, work, plan, analysis):
+    """Rep frames to pause on, plus one preview per style with the default choices."""
+    cat = load_yaml("packages/catalogue/catalogue.yaml")
+    npz = np.load(work / "landmarks.npz")
+    Ls = npz["smooth"]
+    ok = npz["overlay_ok"] if "overlay_ok" in npz.files else np.ones(len(Ls), bool)
+    all_, valid, pauses = pause_options(Ls, ok, exercise_of(cat, plan), plan.pause_frames)
+    valid = valid[:MAX_REP_FRAMES]
+    pauses = [p for p in pauses if p in valid] or valid[:1]
+    u = user_info(user_id)
+    c = ch.defaults(plan, pauses, bool(u.get("logo_key")))
+    f = ch.preview_frame(c, valid, len(Ls))
+    grab_frames(work / "normalized.mp4", sorted(set(valid) | {f}), work)
+    frame = cv2.imread(str(work / "frames" / f"{f}.jpg"))
+    paths = preview(work, ch.apply(plan, c), styles(), frame, f, work / "previews",
+                    logo_file(client, u.get("logo_key")) if c["logo"] else None, u.get("logo_corner", "top_right"))
+    for style, p in paths.items():
+        client.upload_file(p, bucket(), ch.preview_key(user_id, job_id, style, c, f, u.get("logo_key")))
+    for sub in ("frames", "reps"):
+        for p in (work / sub).glob("*.jpg"):
+            client.upload_file(str(p), bucket(), f"work/{user_id}/{job_id}/{sub}/{p.name}")
+    return {"all": all_, "valid": valid, "pauses": pauses, "frames": analysis["frames"]}
+
+
+def analyse_job(data):
     job_id, user_id, key, picked = data["jobId"], data["userId"], data["inputKey"], data.get("exerciseId")
     client = s3()
-    with tempfile.TemporaryDirectory(prefix=f"musclit-{job_id}-") as td:
-        update(job_id, status="analysing", stage="downloading", progress=5, error_code=None, error_detail=None)
-        src = str(Path(td) / ("input" + Path(key).suffix))
-        client.download_file(bucket(), key, src)
-        out = Path(td) / "out"
-        analysis = pipeline.analyse(src, out, on_stage=lambda st, pct: update(job_id, stage=st, progress=pct))
-        update(job_id, stage="planning", progress=85)
-        plan, usage = make_plan(str(out), analysis, picked)
-        res = pipeline.review_job(out, analysis, plan, picked=picked)
-        (out / "plan.json").write_text(plan.model_dump_json(indent=1))
-        (out / "review.json").write_text(json.dumps(res, indent=1))
-        for f in WORK_FILES + ("plan.json", "review.json"):
-            client.upload_file(str(out / f), bucket(), f"work/{user_id}/{job_id}/{f}")
-        summary = {k: analysis[k] for k in ("input", "norm", "frames", "geometry", "timing_s", "cpu_s", "pose_model")}
-        if usage:
-            summary["plan_usage"] = usage
-        update(job_id, status=STATUS[res["verdict"]], stage=None, progress=100, analysis=summary,
-               qc=analysis["qc"], plan=json.loads(plan.model_dump_json()), plan_source=plan.source, review=res)
-        log.info("job %s -> %s (%s)", job_id, STATUS[res["verdict"]], plan.source)
-        return res["verdict"]
+    work = work_dir(job_id)
+    update(job_id, status="analysing", stage="downloading", progress=5, error_code=None, error_detail=None)
+    src = work / ("input" + Path(key).suffix)
+    client.download_file(bucket(), key, str(src))
+    analysis = pipeline.analyse(str(src), work, on_stage=lambda st, pct: update(job_id, stage=st, progress=pct))
+    src.unlink(missing_ok=True)
+    update(job_id, stage="planning", progress=85)
+    plan, usage = make_plan(str(work), analysis, picked)
+    res = pipeline.review_job(work, analysis, plan, picked=picked)
+    (work / "plan.json").write_text(plan.model_dump_json(indent=1))
+    (work / "review.json").write_text(json.dumps(res, indent=1))
+    for f in WORK_FILES + ("plan.json", "review.json"):
+        client.upload_file(str(work / f), bucket(), f"work/{user_id}/{job_id}/{f}")
+    summary = {k: analysis[k] for k in ("input", "norm", "frames", "geometry", "timing_s", "cpu_s", "pose_model")}
+    if usage:
+        summary["plan_usage"] = usage
+    if res["verdict"] != "fail" and plan.muscles:
+        update(job_id, stage="previews", progress=92)
+        summary["reps"] = choice_options(client, user_id, job_id, work, plan, analysis)
+    update(job_id, status=STATUS[res["verdict"]], stage=None, progress=100, analysis=summary,
+           qc=analysis["qc"], plan=json.loads(plan.model_dump_json()), plan_source=plan.source, review=res)
+    log.info("analyse %s -> %s (%s)", job_id, STATUS[res["verdict"]], plan.source)
+    return res["verdict"]
 
 
-async def process(job, token):
-    try:
-        return await asyncio.to_thread(process_sync, job.data)
-    except Exception as e:
-        detail = "".join(traceback.format_exception_only(e)).strip()[:500]
-        log.exception("job %s failed", job.data.get("jobId"))
-        last = job.attemptsMade + 1 >= (job.opts.get("attempts") or 1)
-        update(job.data["jobId"], status="failed" if last else "analysing", stage=None if last else "retrying",
-               error_code="analysis_failed", error_detail=detail)
-        raise
+# --- preview --------------------------------------------------------------------------------------------------------
+def preview_job(data):
+    job_id, user_id, style, c, key = data["jobId"], data["userId"], data["style"], data["choices"], data["key"]
+    if not key.startswith(f"work/{user_id}/{job_id}/previews/") or style not in styles():
+        raise ValueError("bad preview request")
+    client = s3()
+    work = work_dir(job_id)
+    row = fetch_row(job_id, ["plan", "analysis"])
+    reps = (row["analysis"] or {}).get("reps") or {}
+    f = ch.preview_frame(c, reps.get("valid", []), reps.get("frames", 2))
+    ensure(client, user_id, job_id, work, ["analysis.json", "landmarks.npz", f"frames/{f}.jpg"])
+    u = user_info(user_id)
+    with tempfile.TemporaryDirectory() as td:
+        paths = preview(work, ch.apply(Plan.model_validate(row["plan"]), c), [style], cv2.imread(str(work / "frames" / f"{f}.jpg")),
+                        f, td, logo_file(client, u.get("logo_key")) if c["logo"] else None, u.get("logo_corner", "top_right"))
+        client.upload_file(paths[style], bucket(), key)
+    return key
+
+
+# --- render ---------------------------------------------------------------------------------------------------------
+def render_job(data):
+    job_id, user_id = data["jobId"], data["userId"]
+    client = s3()
+    row = fetch_row(job_id, ["plan", "choices", "status"])
+    if row is None or row["status"] == "done":
+        return "skipped"
+    c = row["choices"]
+    update(job_id, status="rendering", stage="preparing", progress=3, error_code=None, error_detail=None)
+    work = work_dir(job_id)
+    ensure(client, user_id, job_id, work, ["analysis.json", "landmarks.npz", "normalized.mp4"])
+    u = user_info(user_id)
+    last = {"t": 0.0}
+
+    def progress(frac):
+        if time.time() - last["t"] > 1.5:
+            last["t"] = time.time()
+            update(job_id, stage="drawing", progress=int(5 + 85 * frac))
+
+    plan = ch.apply(Plan.model_validate(row["plan"]), c)
+    out = work / f"reel_{c['style']}.mp4"
+    res = render(work, plan, c["style"], out, logo_path=logo_file(client, u.get("logo_key")) if c["logo"] else None,
+                 logo_corner=u.get("logo_corner", "top_right"), sound=c["sound"], on_progress=progress)
+    update(job_id, stage="saving", progress=93)
+    key = f"renders/{user_id}/{job_id}.mp4"
+    client.upload_file(str(out), bucket(), key, ExtraArgs={"ContentType": "video/mp4"})
+    poster = out.with_suffix(".preview.jpg")
+    if poster.exists():
+        client.upload_file(str(poster), bucket(), f"renders/{user_id}/{job_id}.jpg", ExtraArgs={"ContentType": "image/jpeg"})
+    summary = {k: res[k] for k in ("style", "seconds_out", "reps_found", "pauses", "focus", "has_audio", "logo",
+                                    "overlap_violations", "header_hidden_frames", "logo_hidden_frames", "timing_s")}
+    update(job_id, status="done", stage=None, progress=100, output_key=key, output=summary, rendered_at=datetime.now(timezone.utc),
+           expires_at="+7d")
+    log.info("render %s done in %ss", job_id, res["timing_s"]["total"])
+    if u.get("email"):
+        app = os.environ.get("NEXT_PUBLIC_APP_URL", "http://localhost:3000").rstrip("/")
+        try:
+            send_email(u["email"], "Your Reel is ready", f"Your {c['name']} Reel is ready to post.\n\nOpen it here: "
+                       f"{app}/app/reels/{job_id}\n\nIt's available for 7 days.")
+        except Exception:
+            log.exception("ready email failed for %s", job_id)
+    return "done"
+
+
+# --- runner ---------------------------------------------------------------------------------------------------------
+JOBS = {"analyse": (analyse_job, "analysis_failed"), "preview": (preview_job, None), "render": (render_job, "render_failed")}
+
+
+def processor(queue):
+    fn, code = JOBS[queue]
+
+    async def process(job, token):
+        try:
+            return await asyncio.to_thread(fn, job.data)
+        except Exception as e:
+            log.exception("%s %s failed", queue, job.data.get("jobId"))
+            if code:
+                detail = "".join(traceback.format_exception_only(e)).strip()[:500]
+                last = job.attemptsMade + 1 >= (job.opts.get("attempts") or 1)
+                # A failed render is never charged: billing (M5) releases the reserved Reel when it sees status failed.
+                update(job.data["jobId"], status="failed" if last else ("analysing" if queue == "analyse" else "rendering"),
+                       stage=None if last else "retrying", error_code=code, error_detail=detail)
+            raise
+    return process
 
 
 async def run():
@@ -112,13 +302,13 @@ async def run():
     loop = asyncio.get_running_loop()
     for s in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(s, stop.set)
-    # CPU-bound: one job at a time per worker; scale with more workers (deploy stage 2/3).
-    worker = Worker("analyse", process, {"connection": os.environ.get("REDIS_URL", "redis://127.0.0.1:6379"),
-                                         "concurrency": int(os.environ.get("WORKER_CONCURRENCY", "1")),
-                                         "lockDuration": 300_000})
-    log.info("listening on queue 'analyse'")
+    conn = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379")
+    queues = os.environ.get("WORKER_QUEUES", "analyse,preview,render").split(",")
+    # CPU-bound: one job at a time per queue on each worker; scale with more workers (deploy stage 2/3).
+    workers = [Worker(q, processor(q), {"connection": conn, "concurrency": 1, "lockDuration": 300_000}) for q in queues]
+    log.info("listening on %s", ", ".join(queues))
     await stop.wait()
-    await worker.close()  # lets the current job finish (rolling deploys)
+    await asyncio.gather(*(w.close() for w in workers))  # lets current jobs finish (rolling deploys)
 
 
 def main():

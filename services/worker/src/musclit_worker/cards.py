@@ -16,6 +16,24 @@ FONT_FILES = {
     "inter-700": ("Inter", 700, "inter/files/inter-latin-700-normal.woff2"),
     "inter-800": ("Inter", 800, "inter/files/inter-latin-800-normal.woff2"),
     "bebas-400": ("Bebas Neue", 400, "bebas-neue/files/bebas-neue-latin-400-normal.woff2"),
+    "inter-200": ("Inter", 200, "inter/files/inter-latin-200-normal.woff2"),
+    "inter-300": ("Inter", 300, "inter/files/inter-latin-300-normal.woff2"),
+    "inter-500": ("Inter", 500, "inter/files/inter-latin-500-normal.woff2"),
+    "dmserif-400": ("DM Serif Display", 400, "dm-serif-display/files/dm-serif-display-latin-400-normal.woff2"),
+    "dmserif-italic-400": ("DM Serif Display Italic", 400, "dm-serif-display/files/dm-serif-display-latin-400-italic.woff2"),
+    "courier-400": ("Courier Prime", 400, "courier-prime/files/courier-prime-latin-400-normal.woff2"),
+    "courier-700": ("Courier Prime", 700, "courier-prime/files/courier-prime-latin-700-normal.woff2"),
+    "spacegrotesk-500": ("Space Grotesk", 500, "space-grotesk/files/space-grotesk-latin-500-normal.woff2"),
+    "spacegrotesk-700": ("Space Grotesk", 700, "space-grotesk/files/space-grotesk-latin-700-normal.woff2"),
+    "nunito-600": ("Nunito", 600, "nunito/files/nunito-latin-600-normal.woff2"),
+    "nunito-800": ("Nunito", 800, "nunito/files/nunito-latin-800-normal.woff2"),
+    "nunito-900": ("Nunito", 900, "nunito/files/nunito-latin-900-normal.woff2"),
+    "montserrat-700": ("Montserrat", 700, "montserrat/files/montserrat-latin-700-normal.woff2"),
+    "montserrat-900": ("Montserrat", 900, "montserrat/files/montserrat-latin-900-normal.woff2"),
+    "barlowcond-600": ("Barlow Condensed", 600, "barlow-condensed/files/barlow-condensed-latin-600-normal.woff2"),
+    "barlowcond-800": ("Barlow Condensed", 800, "barlow-condensed/files/barlow-condensed-latin-800-normal.woff2"),
+    "jbmono-700": ("JetBrains Mono", 700, "jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2"),
+    "jbmono-800": ("JetBrains Mono", 800, "jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2"),
 }
 
 
@@ -37,15 +55,26 @@ def fill(template, values):
 
 def render(style, cards, out_dir):
     """cards: {name: snippet_html}. Returns {name: BGRA image}."""
-    os.makedirs(out_dir, exist_ok=True)
-    head = f"<html><head><meta charset='utf-8'><style>{_font_css(style['fonts'])}\nhtml,body{{margin:0;background:transparent}}\n{style['css']}</style></head><body>"
-    jobs = [{"html": head + snippet + "</body></html>", "out": str(Path(out_dir) / f"{name}.png")}
-            for name, snippet in cards.items()]
-    jf = Path(out_dir) / "jobs.json"
+    return render_many([(style, cards, out_dir)])[0]
+
+
+def render_many(batches):
+    """[(style, {name: snippet_html}, out_dir)] in one headless-Chromium run. Returns [{name: BGRA image}]."""
+    jobs = []
+    for style, cards, out_dir in batches:
+        os.makedirs(out_dir, exist_ok=True)
+        head = (f"<html><head><meta charset='utf-8'><style>{_font_css(style['fonts'])}\n"
+                f"html,body{{margin:0;background:transparent}}\n{style['css']}</style></head><body>")
+        jobs += [{"html": head + snippet + "</body></html>", "out": str(Path(out_dir) / f"{name}.png")}
+                 for name, snippet in cards.items()]
+    jf = Path(batches[0][2]) / "jobs.json"
     jf.write_text(json.dumps(jobs))
     subprocess.run(["node", str(WORKER / "cards" / "render.cjs"), str(jf)], check=True)
-    out = {}
-    for name in cards:
-        img = cv2.imread(str(Path(out_dir) / f"{name}.png"), cv2.IMREAD_UNCHANGED)
-        out[name] = img if img.shape[2] == 4 else cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)  # opaque cards have no alpha
+    out = []
+    for _, cards, out_dir in batches:
+        imgs = {}
+        for name in cards:
+            img = cv2.imread(str(Path(out_dir) / f"{name}.png"), cv2.IMREAD_UNCHANGED)
+            imgs[name] = img if img.shape[2] == 4 else cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)  # opaque cards: no alpha
+        out.append(imgs)
     return out

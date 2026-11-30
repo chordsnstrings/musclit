@@ -1,5 +1,6 @@
 id: clean_lab
 name: Clean Lab
+blurb: Clean white cards
 fonts: [inter-400, inter-600, inter-700]
 overlay: {color: [255, 45, 45], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
 brackets: {color: [255, 255, 255], thickness: 5, length: 0.22, margin: 0.05}

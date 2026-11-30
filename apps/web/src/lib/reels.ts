@@ -16,3 +16,16 @@ export const STATUS_TEXT: Record<JobStatus, { label: string; tone: "work" | "ok"
   expired: { label: "Expired", tone: "muted" },
 };
 export const WORKING = new Set<JobStatus>(["created", "uploaded", "analysing", "queued", "rendering"]);
+
+/** Worker stage ids (services/worker queue_worker.py) in plain words. */
+export const STAGE_TEXT: Record<string, string> = {
+  downloading: "Getting your video",
+  tracking: "Finding your body points",
+  checking: "Checking the angle and the light",
+  planning: "Working out the muscles",
+  previews: "Drawing the style previews",
+  preparing: "Getting your Reel ready",
+  drawing: "Drawing the muscles and cards",
+  saving: "Saving your Reel",
+  retrying: "Trying again",
+};

@@ -11,6 +11,16 @@ export const JOB_STATUSES = [
 ] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
+/** Check and choose. Shared contract with the worker (services/worker queue_worker.py). */
+export type Choices = {
+  name: string; // the exercise name on the cards
+  muscles: string[]; // muscle ids switched on, in plan order
+  pauses: number[]; // frames (rep extremes from analysis.reps.valid), 1-3
+  style: string; // packages/styles/<id>
+  logo: boolean;
+  sound: boolean;
+};
+
 export const jobs = pgTable(
   "jobs",
   {
@@ -29,6 +39,10 @@ export const jobs = pgTable(
     plan: jsonb("plan"),
     planSource: text("plan_source"), // ai:<model> | catalogue
     review: jsonb("review"), // pre-payment verdict shown to the trainer
+    choices: jsonb("choices").$type<Choices>(), // what the trainer picked on Check and choose (sent with Make my Reel)
+    outputKey: text("output_key"), // renders/{user}/{job}.mp4
+    output: jsonb("output"), // render summary: seconds, style, timings
+    renderedAt: timestamp("rendered_at", { withTimezone: true }),
     errorCode: text("error_code"),
     errorDetail: text("error_detail"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

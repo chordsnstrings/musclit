@@ -1,0 +1,45 @@
+id: form_coach
+name: Form Coach
+blurb: Coaching cues up front
+fonts: [nunito-600, nunito-800, nunito-900]
+overlay: {color: [255, 45, 45], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [255, 255, 255], thickness: 5, length: 0.22, margin: 0.05}
+hold_s: 2.0
+end_s: 2.6
+pad_color: [242, 245, 240]
+slots:
+  header: {x: 60, y: 150}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { width: 960px; box-sizing: border-box; font-family: Nunito, sans-serif; color: #17251c; }
+  .box { background: #fff; border-radius: 30px; padding: 28px 38px 30px; box-shadow: 0 8px 26px rgba(0,0,0,.22); }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .eyebrow { font-weight: 800; font-size: 24px; color: #1e8a4c; letter-spacing: .02em; }
+  .title { font-weight: 900; font-size: 54px; line-height: 1.05; margin-top: 4px; color: #142019; }
+  .rep { font-weight: 800; font-size: 26px; color: #1e8a4c; background: #e3f5ea; border-radius: 99px; padding: 6px 18px; }
+  .bar { height: 10px; background: #e8ece9; border-radius: 99px; margin-top: 16px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #22a55a; border-radius: 99px; }
+  .mc { padding: 0; overflow: hidden; }
+  .band { display: flex; justify-content: space-between; align-items: center; background: #1f9d55; padding: 14px 26px 14px 22px; }
+  .chip { display: inline-flex; align-items: center; gap: 12px; color: #fff; font-weight: 900; font-size: 30px; }
+  .chip svg { width: 38px; height: 38px; }
+  .paused { font-weight: 800; font-size: 24px; color: #fff; border: 2px solid rgba(255,255,255,.75); border-radius: 99px; padding: 4px 16px; }
+  .body { padding: 20px 38px 26px; }
+  .cue { text-wrap: balance; font-weight: 900; font-size: 46px; line-height: 1.14; color: #142019; }
+  .who { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 2px solid #edf0ee; font-weight: 800; font-size: 27px; color: #3a4a40; }
+  .who .dot { width: 18px; height: 18px; border-radius: 50%; background: #ff2d2d; }
+  .who .r { font-weight: 600; color: #7a877f; }
+  .li { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-top: 2px solid #edf0ee; font-weight: 800; font-size: 34px; }
+  .li .ck { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #22a55a; position: relative; }
+  .li .ck::after { content: ''; position: absolute; left: 14px; top: 7px; width: 9px; height: 18px; border: solid #fff; border-width: 0 5px 5px 0; transform: rotate(45deg); }
+  .li .r { margin-left: auto; font-weight: 600; font-size: 24px; color: #7a877f; }
+  .list { margin-top: 14px; }
+cards:
+  header: |
+    <div id="card"><div class="box"><div class="row"><div class="eyebrow">{{group}} · Form focus</div><div class="rep">Rep {{rep}} of {{reps}}</div></div><div class="title">{{exercise}}</div><div class="bar"><i style="width: calc({{rep}} / {{reps}} * 100%)"></i></div></div></div>
+  muscle: |
+    <div id="card"><div class="box mc"><div class="band"><span class="chip"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#22a55a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Coach's cue</span><span class="paused">Paused</span></div><div class="body"><div class="cue">{{cue}}</div><div class="who"><span class="dot"></span>{{muscle}}<span class="r">· {{role}}</span></div></div></div></div>
+  end: |
+    <div id="card"><div class="box"><div class="eyebrow">Muscles worked</div><div class="title">{{exercise}}</div><div class="list">{{items}}</div></div></div>
+  end_item: |
+    <div class="li"><span class="ck"></span>{{muscle}}<span class="r">{{role}}</span></div>

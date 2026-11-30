@@ -1,5 +1,6 @@
 id: bold_sport
 name: Bold Sport
+blurb: Bold black bands, big type
 fonts: [inter-600, inter-800, bebas-400]
 overlay: {color: [255, 40, 40], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
 brackets: {color: [255, 255, 255], thickness: 6, length: 0.22, margin: 0.05}
