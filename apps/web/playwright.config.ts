@@ -8,6 +8,6 @@ export default defineConfig({
   use: { baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000", trace: "off" },
   projects: [
     { name: "iphone", testMatch: /reel\.spec\.ts/, use: { ...devices["iPhone 15"], browserName: "chromium" } },
-    { name: "desktop", testMatch: /admin\.spec\.ts/, use: { viewport: { width: 1440, height: 900 }, browserName: "chromium" } },
+    { name: "desktop", testMatch: /(admin|billing)\.spec\.ts/, use: { viewport: { width: 1440, height: 900 }, browserName: "chromium" } },
   ],
 });

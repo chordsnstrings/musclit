@@ -20,6 +20,7 @@ import tempfile
 import time
 import traceback
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -89,6 +90,20 @@ def plan_usage_cols(plan, usage):
         cols.update(fallback_model=FALLBACK_MODEL, fallback_input_tokens=second.get("input_tokens", 0),
                     fallback_output_tokens=second.get("output_tokens", 0))
     return cols
+
+
+def release_reel(job_id):
+    """A failed render gives its Reel back, once (same rule as apps/web/src/lib/billing/ledger.ts releaseReel)."""
+    with db() as c, c.transaction():
+        rows = c.execute("SELECT user_id, lot_id, kind, delta FROM credit_events WHERE job_id = %s FOR UPDATE", [job_id]).fetchall()
+        net = sum(d for (_, _, k, d) in rows if k in ("spend", "render_refund"))
+        spend = next((r for r in rows if r[2] == "spend"), None)
+        if net >= 0 or not spend or not spend[1]:
+            return False
+        c.execute("UPDATE credit_lots SET remaining = remaining + 1 WHERE id = %s", [spend[1]])
+        c.execute("INSERT INTO credit_events (id, user_id, lot_id, job_id, kind, delta) VALUES (%s, %s, %s, %s, 'render_refund', 1)",
+                  [str(uuid.uuid4()), spend[0], spend[1], job_id])
+    return True
 
 
 def fetch_row(job_id, cols):
@@ -323,9 +338,10 @@ def processor(queue):
             if code:
                 detail = "".join(traceback.format_exception_only(e)).strip()[:500]
                 last = job.attemptsMade + 1 >= (job.opts.get("attempts") or 1)
-                # A failed render is never charged: billing (M5) releases the reserved Reel when it sees status failed.
                 update(job.data["jobId"], status="failed" if last else ("analysing" if queue == "analyse" else "rendering"),
                        stage=None if last else "retrying", error_code=code, error_detail=detail)
+                if last and queue == "render":
+                    release_reel(job.data["jobId"])  # a failed render is never charged
             raise
     return process
 

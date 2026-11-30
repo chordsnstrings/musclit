@@ -18,6 +18,7 @@ export const purchases = pgTable(
     kind: text("kind").$type<PurchaseKind>().notNull(),
     stripeObjectId: text("stripe_object_id").unique(), // checkout session or invoice id
     stripeChargeId: text("stripe_charge_id"),
+    stripePaymentIntentId: text("stripe_payment_intent_id").unique(), // for the fee (balance transaction) and refunds
     amountCents: integer("amount_cents").notNull(), // what the customer paid, tax included
     taxCents: integer("tax_cents").notNull().default(0), // UAE VAT via Stripe Tax: not our revenue
     feeCents: integer("fee_cents").notNull().default(0), // exact Stripe fee from the balance transaction

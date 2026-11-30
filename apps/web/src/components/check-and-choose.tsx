@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { Choices } from "@musclit/db/schema";
-import { Button, Dots, Label, Notice, Section, Switch, Tick } from "./ui";
+import { Button, Dots, Label, LinkButton, Notice, Section, Switch, Tick } from "./ui";
 
 export type ChooseData = {
   id: string;
@@ -16,6 +16,7 @@ export type ChooseData = {
   styles: { id: string; name: string; blurb: string; preview: string }[];
   hasLogo: boolean;
   billing: boolean;
+  reelsLeft: number;
   warnings: { code: string; message: string; title: string | null; photo: string | null }[];
   redo: string;
 };
@@ -33,6 +34,7 @@ export function CheckAndChoose({ data }: { data: ChooseData }) {
   const [gaveUp, setGaveUp] = useState<string | null>(null); // a preview we couldn't get (keep the last image)
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [needsReels, setNeedsReels] = useState(false);
   const thumbs = useMemo(() => new Map(data.reps.map((r) => [r.frame, r.thumb])), [data.reps]);
   const valid = data.reps.map((r) => r.frame);
   const set = (patch: Partial<Choices>) => { setError(null); setC((p) => ({ ...p, ...patch })); };
@@ -82,7 +84,9 @@ export function CheckAndChoose({ data }: { data: ChooseData }) {
     const r = await fetch(`/api/reels/${data.id}/render`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(c) }).catch(() => null);
     if (r?.ok) return router.refresh();
     setBusy(false);
-    setError(r ? (await r.json().catch(() => ({}))).message ?? "Couldn't start your Reel. Try again." : "No connection. Try again.");
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (r?.status === 402 || j.needsReels) return setNeedsReels(true); // your choices are saved: buy, then come back here
+    setError(r ? j.message ?? "Couldn't start your Reel. Try again." : "No connection. Try again.");
   }
 
   const styleName = data.styles.find((s) => s.id === c.style)?.name;
@@ -194,6 +198,13 @@ export function CheckAndChoose({ data }: { data: ChooseData }) {
       </Section>
 
       {error && <Notice tone="bad">{error}</Notice>}
+      {needsReels && (
+        <div ref={(el) => el?.scrollIntoView({ behavior: "smooth", block: "center" })} className="rounded-[16px] border border-ink bg-card p-4 animate-rise">
+          <p className="font-semibold">You're out of Reels</p>
+          <p className="mt-1 text-sm text-muted">Your choices are saved. Buy Reels and you'll come straight back here to make it.</p>
+          <LinkButton href={`/app/buy?then=${encodeURIComponent(`/app/reels/${data.id}`)}`} className="mt-3" arrow>Buy Reels</LinkButton>
+        </div>
+      )}
       <div className="safe-bottom sticky bottom-0 -mx-5 space-y-2 border-t border-line bg-paper/90 px-5 pt-3 backdrop-blur-md">
         <div className="flex items-center gap-3">
           {big && (
@@ -205,7 +216,7 @@ export function CheckAndChoose({ data }: { data: ChooseData }) {
           )}
           <Button onClick={make} busy={busy} disabled={busy || !c.name.trim()} arrow>{busy ? "Starting" : "Make my Reel"}</Button>
         </div>
-        <p className="text-center font-mono text-[0.7rem] tracking-[0.12em] text-muted uppercase">{data.billing ? "Uses 1 Reel" : "Free while we're testing payments"}</p>
+        <p className="text-center font-mono text-[0.7rem] tracking-[0.12em] text-muted uppercase">{!data.billing ? "Free while we're testing payments" : data.reelsLeft > 0 ? `Uses 1 Reel · ${data.reelsLeft} left` : "No Reels left: buy some to make it"}</p>
       </div>
     </div>
   );

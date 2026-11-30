@@ -1,7 +1,7 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
-Build plan, decision log (D1–D59) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+Build plan, decision log (D1–D60) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
 
 ## Standing rules
 - **Look: Swedish minimal on a grid, micro-animations always on** (D54; tokens in `apps/web/src/app/globals.css`, parts in `src/components/ui.tsx`). UX audit and next steps: `docs/ux-audit.md`.
@@ -110,7 +110,7 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 - Guide media: diagrams and per-exercise cards come from `scripts/media/build_guide.py`; photos from `scripts/media/{guide_photos,pxhere,unsplash}.py`. Sources and licences: `docs/media-sources.md`. Unsplash needs `UNSPLASH_ACCESS_KEY` (env only, never commit). Every exercise has a `filming` spec in the catalogue (exact angle).
 - The Claude key for the worker is `MUSCLIT_ANTHROPIC_API_KEY` (never `ANTHROPIC_API_KEY`). Test results: `docs/spike-results.md`.
 - Web app: `apps/web` (Next.js 16, Better Auth with email codes, Drizzle in `packages/db`). Local setup and commands: `README.md`. Dev services: `infra/compose/dev.yml` (Postgres, Valkey, moto as S3). Without `RESEND_API_KEY`, codes go to `/api/dev/mailbox`.
-- Queues: the web app adds to BullMQ `analyse`, `preview` and `render`; the worker consumes all three with `.venv/bin/musclit-queue` (same env vars as `apps/web/.env.local`; `WORKER_QUEUES` picks a subset). Without `MUSCLIT_ANTHROPIC_API_KEY` the plan comes from the catalogue (D45). Check and choose and render: D48–D51. `BILLING_ENABLED` off = free Reels (D50).
+- Queues: the web app adds to BullMQ `analyse`, `preview` and `render`; the worker consumes all three with `.venv/bin/musclit-queue` (same env vars as `apps/web/.env.local`; `WORKER_QUEUES` picks a subset). Without `MUSCLIT_ANTHROPIC_API_KEY` the plan comes from the catalogue (D45). Check and choose and render: D48–D51. `BILLING_ENABLED` on = renders spend Reels (payments: D60); off = free (dev without Stripe).
 - Admin: `/admin` (D57). Make an admin: `node apps/web/scripts/make-admin.mjs EMAIL` (sets up an authenticator on first visit). Demo data for local dev: `node apps/web/scripts/seed-demo.mjs` (`--reset` removes it).
 - DigitalOcean: everything in a new DO project "Musclit"; never modify existing projects or resources (D58). The token is injected by the proxy for api.digitalocean.com.
 - Stripe: never in the repo; in cloud sessions the proxy injects it for api.stripe.com (D53). Don't make live-mode calls that change anything.

@@ -503,6 +503,21 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
     - `curl_front_bright`
     - `pullup_back_bright`: only 2 reps.
 
+- **Round 8 (payments, 30 Nov 2026):**
+  - **D60 (Decided):** payments are built (M5). Products are made by `scripts/stripe-setup.mjs` with lookup keys `musclit_reel_single`, `musclit_reel_batch_90` and `musclit_plan_monthly`. Prices are tax-exclusive, Stripe Tax is behind `STRIPE_TAX`, and the script refuses live keys without `--live`.
+    - **Buying:** `/app/buy` opens Stripe's **embedded** checkout (`ui_mode: embedded_page`; card, Apple Pay, Google Pay) inside the app, and `/app/buy/done` waits for the Reels to arrive.
+    - **Webhooks** (`/api/stripe/webhook`, signature checked) are the only writers of purchases, lots, subscriptions and refunds. Each event is recorded once in `webhook_events`: a duplicate is skipped, a failure is stored, alerted and retried by Stripe.
+      - `checkout.session.completed`: paid singles and batches grant Reels; subscription checkouts grant 0.
+      - `invoice.paid`: grants 10 per period.
+      - Subscription created, updated or deleted: syncs the status. Unused Reels stay after a cancel.
+      - `invoice.payment_failed`: marks the plan past due and emails the trainer.
+      - `charge.refunded`: removes that purchase's unused Reels, all of them for a full refund or the refunded net share for a partial one, with the VAT share split out.
+      - `charge.updated`: backfills the exact fee from the balance transaction.
+    - **Spending:** a render claims the job, then spends a Reel: monthly Reels first, then the oldest, with locked rows (tested under concurrency). With none left, the claim is undone and a 402 shows Buy Reels; the choices are kept and the trainer returns to the Reel afterwards. A failed render gives the Reel back exactly once (the worker's `release_reel`); "Try again" spends again.
+    - Home shows Reels left; Settings has Plan and Reels, with **Manage plan** opening the Stripe Customer Portal.
+    - **Paid-beta gate:** `e2e/billing.spec.ts` sends Stripe-signed test events through the real handler (idempotency, plan, refunds, fees, forged signatures), and `src/lib/billing/ledger.test.ts` runs the real spend and release functions on the database. A real checkout additionally needs a **test-mode** secret key, publishable key and webhook signing secret: the stored key is live, and live keys are for launch only (D53).
+
+
     No bright public-domain lat pulldown from behind, or exact side-on squat or bench, was found. The rebuild commands are in `docs/media-sources.md`. The raws came from the DVIDS page's public player stream (the download button needs a login).
 
 

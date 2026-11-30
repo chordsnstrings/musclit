@@ -25,6 +25,7 @@ export const user = pgTable("user", {
   logoKey: text("logo_key"),
   logoCorner: text("logo_corner"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  stripeCustomerId: text("stripe_customer_id").unique(), // linked by the first checkout (webhook)
 });
 
 export const session = pgTable(

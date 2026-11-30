@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { db, schema } from "@musclit/db";
 import { Label, LinkButton, Row, Screen, StatusDot } from "@/components/ui";
-import { billingEnabled } from "@/lib/billing";
+import { billingEnabled, reelsLeft } from "@/lib/billing";
 import { exercise } from "@/lib/content";
 import { STATUS_TEXT, WORKING } from "@/lib/reels";
 import { requireUser } from "@/lib/session";
@@ -16,6 +16,7 @@ export default async function Home() {
   const user = await requireUser();
   const reels = await db.select().from(schema.jobs).where(eq(schema.jobs.userId, user.id)).orderBy(desc(schema.jobs.createdAt)).limit(20);
   const made = reels.filter((r) => r.status === "done").length;
+  const left = billingEnabled() ? await reelsLeft(user.id) : 0;
   const posters = Object.fromEntries(await Promise.all(reels.filter((r) => r.status === "done" && r.outputKey)
     .map(async (r) => [r.id, await signedGet(r.outputKey!.replace(/\.mp4$/, ".jpg"))] as const)));
   return (
@@ -28,7 +29,8 @@ export default async function Home() {
         <div className="col-span-2 rounded-[16px] border border-line bg-card p-4">
           <Label>Reels left</Label>
           {billingEnabled()
-            ? <p className="mt-3 text-[2.25rem] leading-none font-semibold tracking-[-0.04em] tabular">0</p>
+            ? <><p className="mt-3 text-[2.25rem] leading-none font-semibold tracking-[-0.04em] tabular" data-testid="reels-left">{left}</p>
+                <Link href="/app/buy" className="press mt-1.5 inline-block text-xs font-medium underline underline-offset-4">Buy Reels</Link></>
             : <><p className="mt-3 text-[1.35rem] leading-none font-semibold tracking-[-0.03em]">Free</p><p className="mt-1.5 text-xs text-muted">while we test payments</p></>}
         </div>
         <div className="col-span-2 rounded-[16px] border border-line bg-card p-4">

@@ -36,6 +36,13 @@
       "when": 1796051804350,
       "tag": "0004_seed_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796052714810,
+      "tag": "0005_glamorous_vanisher",
+      "breakpoints": true
     }
   ]
 }

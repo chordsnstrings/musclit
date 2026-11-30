@@ -1,0 +1,53 @@
+// Create Musclit's Stripe products and prices (safe to run again: everything is found by lookup key first).
+//   STRIPE_SECRET_KEY=sk_test_... node apps/web/scripts/stripe-setup.mjs          (test mode)
+//   STRIPE_SECRET_KEY=sk_live_... node apps/web/scripts/stripe-setup.mjs --live   (live: only when launching)
+// Products (docs/PLAN.md §8): "Reel render" with 2 one-time prices ($2 single, $135 for 90), "Monthly plan" with 1
+// recurring price ($19.99, 10 Reels). Prices are tax-exclusive so Stripe Tax adds UAE VAT on top where it applies.
+// Afterwards, in the Stripe dashboard: add a webhook endpoint for https://<app>/api/stripe/webhook with the events
+// listed below, copy its signing secret into STRIPE_WEBHOOK_SECRET, and turn on Stripe Tax if STRIPE_TAX=true.
+import Stripe from "stripe";
+
+const key = process.env.STRIPE_SECRET_KEY ?? "";
+if (!key) { console.error("Set STRIPE_SECRET_KEY."); process.exit(1); }
+if (key.startsWith("sk_live_") || key.startsWith("rk_live_")) {
+  if (!process.argv.includes("--live")) { console.error("This is a live key. Run with --live only when you mean to change the live account."); process.exit(1); }
+}
+const stripe = new Stripe(key);
+const TAX_CODE = "txcd_10000000"; // general electronically supplied services
+
+async function product(name, description) {
+  const found = await stripe.products.search({ query: `name:'${name}' AND active:'true'` });
+  return found.data[0] ?? stripe.products.create({ name, description, tax_code: TAX_CODE });
+}
+
+async function price(productId, lookupKey, cents, recurring) {
+  const found = await stripe.prices.list({ lookup_keys: [lookupKey], active: true });
+  if (found.data[0]) return found.data[0];
+  return stripe.prices.create({
+    product: productId, lookup_key: lookupKey, currency: "usd", unit_amount: cents, tax_behavior: "exclusive",
+    ...(recurring ? { recurring: { interval: "month" } } : {}),
+  });
+}
+
+const reel = await product("Reel render", "One Musclit Reel: your clip with tracked muscle overlays, pauses, cards and a caption.");
+const plan = await product("Monthly plan", "10 Musclit Reels every month. Unused Reels never expire.");
+const made = [
+  await price(reel.id, "musclit_reel_single", 200, false),
+  await price(reel.id, "musclit_reel_batch_90", 13500, false),
+  await price(plan.id, "musclit_plan_monthly", 1999, true),
+];
+for (const p of made) console.log(`${p.lookup_key}: ${p.id} (${(p.unit_amount / 100).toFixed(2)} ${p.currency}${p.recurring ? " / month" : ""})`);
+
+// Customer Portal: update card, see invoices, cancel the plan at the end of the period.
+const portals = await stripe.billingPortal.configurations.list({ is_default: true, limit: 1 });
+if (!portals.data.length) {
+  await stripe.billingPortal.configurations.create({
+    business_profile: { headline: "Manage your Musclit plan" },
+    features: { payment_method_update: { enabled: true }, invoice_history: { enabled: true }, subscription_cancel: { enabled: true, mode: "at_period_end" } },
+  });
+  console.log("Customer Portal configured.");
+}
+console.log(`
+Webhook events to subscribe: checkout.session.completed, checkout.session.async_payment_succeeded, invoice.paid,
+invoice.payment_failed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted,
+charge.refunded, charge.updated, charge.succeeded`);

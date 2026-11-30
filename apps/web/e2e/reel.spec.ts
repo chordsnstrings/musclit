@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { shot, signUp } from "./helpers";
+import { currentUserId, paidCheckout, reelsLeft, sendStripe, shot, signUp } from "./helpers";
 import path from "node:path";
 
 const CLIP = path.resolve(__dirname, "../../../services/worker/fixtures/clips/kb_swing_side_bright.mp4");
@@ -57,6 +57,23 @@ test("sign up, add a logo, upload, check and choose, make the Reel", async ({ pa
   await shot(page, "check-and-choose");
   await shot(page, "check-and-choose-full", true);
 
+  // No Reels yet: the screen offers Buy Reels (choices are kept). A paid checkout (signed Stripe event) adds one.
+  await page.getByRole("button", { name: "Make my Reel" }).click();
+  await expect(page.getByText("You're out of Reels")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Buy Reels" })).toHaveAttribute("href", /\/app\/buy\?then=/);
+  await shot(page, "out-of-reels");
+  const reelPage = page.url();
+  await page.getByRole("link", { name: "Buy Reels" }).click();
+  await expect(page.getByRole("heading", { name: "Buy Reels" })).toBeVisible();
+  await shot(page, "buy-reels");
+  await page.goto(reelPage);
+  const paid = await sendStripe(page.request, "checkout.session.completed", paidCheckout(await currentUserId(page), "single"));
+  expect((await paid.json()).result).toBe("ok");
+  expect(await reelsLeft(page)).toBe(1);
+  await page.reload();
+  await expect(page.getByText("Uses 1 Reel · 1 left")).toBeVisible();
+  await expect(page.getByLabel("Exercise name on the Reel")).toHaveValue("KB Swing"); // saved when they tried to make it
+
   // Make it.
   await page.getByRole("button", { name: "Make my Reel" }).click();
   await expect(page.getByText("Making your Reel…")).toBeVisible({ timeout: 30_000 });
@@ -71,6 +88,7 @@ test("sign up, add a logo, upload, check and choose, make the Reel", async ({ pa
   await expect(page.getByTestId("caption")).toContainText("#");
   await page.getByRole("button", { name: "Copy caption" }).click();
   await expect(page.getByRole("button", { name: "Caption copied" })).toBeVisible();
+  expect(await reelsLeft(page)).toBe(0); // the Reel was spent
   const dl = await page.request.get(`${reelUrl.replace("/app/reels/", "/api/reels/")}/download`, { maxRedirects: 0 });
   expect(dl.status()).toBe(302);
   await shot(page, "done");

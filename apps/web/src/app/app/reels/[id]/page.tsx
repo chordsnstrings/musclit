@@ -3,7 +3,7 @@ import { CheckAndChoose, type ChooseData } from "@/components/check-and-choose";
 import { ReelDone } from "@/components/reel-done";
 import { ReelStatus } from "@/components/reel-status";
 import { Screen } from "@/components/ui";
-import { billingEnabled } from "@/lib/billing";
+import { billingEnabled, reelsLeft } from "@/lib/billing";
 import { defaults, previewFrame, previewKey } from "@/lib/choices";
 import { exercise, mediaUrl, muscle, rules, styles } from "@/lib/content";
 import { CAN_CHOOSE, ownedJob, planOf, repsOf } from "@/lib/jobs";
@@ -56,6 +56,7 @@ export default async function ReelPage({ params }: { params: Promise<{ id: strin
       }))),
       hasLogo: !!logoKey,
       billing: billingEnabled(),
+      reelsLeft: billingEnabled() ? await reelsLeft(user.id) : 0,
       warnings: ((job.review as { checks?: { level: string; code: string; message: string; rule: string | null }[] } | null)?.checks ?? [])
         .filter((c) => c.level === "warn")
         .map((c) => ({ code: c.code, message: c.message, title: c.rule ? ruleInfo[c.rule]?.title ?? null : null, photo: c.rule ? ruleInfo[c.rule]?.photo ?? null : null })),
