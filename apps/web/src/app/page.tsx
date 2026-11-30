@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { StyleShowcase } from "@/components/style-showcase";
 import { Label, LinkButton, Wordmark } from "@/components/ui";
+import { styles } from "@/lib/content";
 import { getSession } from "@/lib/session";
 
 const STEPS = [["Film", "Your phone's camera, the angle we show you."], ["Check", "Free. We tell you if it'll work."], ["Post", "A Reel with the muscles lit up."]];
@@ -18,14 +20,12 @@ export default async function Welcome() {
           <Label>Muscle-map Reels for trainers</Label>
           <h1 className="mt-3 text-[2.6rem] leading-[1] font-semibold tracking-[-0.045em] text-balance">Film a set. Get a Reel with the muscles lit&nbsp;up.</h1>
         </div>
-        <div className="mt-8 grid grid-cols-4 gap-4">
-          <figure className="relative col-span-3 overflow-hidden rounded-[22px] border border-line bg-card animate-rise [animation-delay:120ms]">
-            <img src="/sample-reel.jpg" alt="A finished Reel: an overhead press paused, with the front delts lit up in red" className="aspect-[9/16] w-full object-cover img-in" />
-          </figure>
-          <div className="col-span-1 flex flex-col justify-end gap-3 pb-1 animate-rise [animation-delay:200ms]">
-            <Label>1080 × 1920</Label>
-            <Label>8 styles</Label>
-            <Label>~2 min</Label>
+        <div className="mt-7 grid grid-cols-4 gap-4 animate-rise [animation-delay:120ms]">
+          <StyleShowcase styles={styles().map(({ id, name }) => ({ id, name }))} />
+          <div className="col-span-1 flex flex-col justify-end gap-4 pb-9">
+            <div className="border-t border-ink pt-2"><Label>Size</Label><p className="mt-1 text-sm font-medium tabular">1080 × 1920</p></div>
+            <div className="border-t border-ink pt-2"><Label>Styles</Label><p className="mt-1 text-sm font-medium tabular">8</p></div>
+            <div className="border-t border-ink pt-2"><Label>Ready in</Label><p className="mt-1 text-sm font-medium tabular">~2 min</p></div>
           </div>
         </div>
         <ol className="stagger mt-10 grid grid-cols-3 gap-4">
