@@ -1,0 +1,157 @@
+# Exercise and muscle catalogue (spike v0.1). Ids are what the AI plan must return.
+# rep_signal: which body-point curve finds reps; pause_at: min|max = which extreme is the pause point
+# (image y grows downwards, so "min" of a *_y signal = highest point).
+version: "0.1"
+
+muscles:
+  lats:        {name: Latissimus dorsi, short: Lats}
+  traps:       {name: Trapezius, short: Traps}
+  rear_delts:  {name: Posterior deltoid, short: Rear delts}
+  front_delts: {name: Anterior deltoid, short: Front delts}
+  pecs:        {name: Pectoralis major, short: Chest}
+  biceps:      {name: Biceps brachii, short: Biceps}
+  triceps:     {name: Triceps brachii, short: Triceps}
+  forearms:    {name: Forearm flexors, short: Forearms}
+  abs:         {name: Rectus abdominis, short: Abs}
+  erectors:    {name: Erector spinae, short: Lower back}
+  glutes:      {name: Gluteus maximus, short: Glutes}
+  quads:       {name: Quadriceps, short: Quads}
+  hamstrings:  {name: Hamstrings, short: Hamstrings}
+  calves:      {name: Gastrocnemius, short: Calves}
+
+exercises:
+  deadlift:
+    name: Deadlift
+    group: Back
+    views: [side]
+    rep_signal: hip_y
+    pause_at: min
+    muscles:
+      - {id: glutes, role: primary, cue: Squeeze the glutes to lock out}
+      - {id: hamstrings, role: primary, cue: Push the floor away and drive the hips through}
+      - {id: erectors, role: secondary, cue: Keep the back flat and braced}
+      - {id: quads, role: assist, cue: Drive through the whole foot}
+      - {id: traps, role: assist, cue: Shoulders stay down, arms long}
+      - {id: forearms, role: assist, cue: Grip hard}
+  squat:
+    name: Squat
+    group: Legs
+    views: [side]
+    rep_signal: hip_y
+    pause_at: max
+    muscles:
+      - {id: quads, role: primary, cue: Knees track over the toes}
+      - {id: glutes, role: primary, cue: Drive up through the heels}
+      - {id: hamstrings, role: secondary, cue: Sit between the hips, not back}
+      - {id: erectors, role: assist, cue: Chest up, back braced}
+  kettlebell_swing:
+    name: Kettlebell Swing
+    group: Posterior chain
+    views: [side]
+    rep_signal: wrist_y
+    pause_at: min
+    muscles:
+      - {id: glutes, role: primary, cue: Snap the hips forward, squeeze at the top}
+      - {id: hamstrings, role: primary, cue: Hinge back, load the hamstrings}
+      - {id: erectors, role: secondary, cue: Flat back through the hinge}
+      - {id: forearms, role: assist, cue: Hook grip, loose arms}
+      - {id: front_delts, role: assist, cue: Arms float, the hips do the work}
+      - {id: quads, role: assist, cue: Stand tall at the top}
+  kettlebell_snatch:
+    name: Kettlebell Snatch
+    group: Full body
+    views: [side, front]
+    rep_signal: top_wrist_y
+    pause_at: min
+    muscles:
+      - {id: glutes, role: primary, cue: Explode the hips to float the bell}
+      - {id: front_delts, role: primary, cue: Punch through to lockout overhead}
+      - {id: hamstrings, role: secondary, cue: Load the hinge on the backswing}
+      - {id: traps, role: secondary, cue: Shrug as the bell rises}
+      - {id: triceps, role: assist, cue: Lock the elbow at the top}
+      - {id: forearms, role: assist, cue: Loose grip, tame the arc}
+  overhead_press:
+    name: Overhead Press
+    group: Shoulders
+    views: [front, side]
+    rep_signal: wrist_y
+    pause_at: min
+    muscles:
+      - {id: front_delts, role: primary, cue: Press straight up, finish by the ears}
+      - {id: triceps, role: secondary, cue: Lock the elbows out at the top}
+      - {id: traps, role: secondary, cue: Shrug up at lockout}
+      - {id: abs, role: assist, cue: Ribs down, glutes tight}
+  clean_and_jerk:
+    name: Clean and Jerk
+    group: Full body
+    views: [side, front]
+    rep_signal: wrist_y
+    pause_at: min
+    muscles:
+      - {id: quads, role: primary, cue: Drive the legs under the bar}
+      - {id: glutes, role: primary, cue: Extend the hips hard}
+      - {id: front_delts, role: secondary, cue: Lock out overhead}
+      - {id: traps, role: secondary, cue: Shrug at full extension}
+      - {id: triceps, role: assist, cue: Punch the elbows straight}
+  pull_up:
+    name: Pull-Up
+    group: Back
+    views: [back]
+    rep_signal: shoulder_minus_wrist
+    pause_at: min
+    muscles:
+      - {id: lats, role: primary, cue: Drive the elbows down to your ribs}
+      - {id: biceps, role: secondary, cue: Pull the bar to your chest}
+      - {id: rear_delts, role: assist, cue: Squeeze the shoulder blades}
+      - {id: traps, role: assist, cue: Shoulders away from the ears}
+  lat_pulldown:
+    name: Lat Pulldown
+    group: Back
+    views: [back]
+    rep_signal: shoulder_minus_wrist
+    pause_at: min
+    muscles:
+      - {id: lats, role: primary, cue: Pull the elbows down and back}
+      - {id: biceps, role: secondary, cue: Bar to the upper chest}
+      - {id: rear_delts, role: assist, cue: Squeeze the shoulder blades}
+      - {id: traps, role: assist, cue: Shoulders away from the ears}
+  push_up:
+    name: Push-Up
+    group: Chest
+    views: [side]
+    rep_signal: shoulder_y
+    pause_at: max
+    muscles:
+      - {id: pecs, role: primary, cue: Chest to the floor, elbows at 45 degrees}
+      - {id: triceps, role: secondary, cue: Push the floor away}
+      - {id: front_delts, role: secondary, cue: Shoulders stay packed}
+      - {id: abs, role: assist, cue: Body in one straight line}
+  bench_press:
+    name: Bench Press
+    group: Chest
+    views: [side]
+    rep_signal: wrist_y
+    pause_at: max
+    muscles:
+      - {id: pecs, role: primary, cue: Bar to the mid chest}
+      - {id: triceps, role: secondary, cue: Press up and slightly back}
+      - {id: front_delts, role: secondary, cue: Shoulder blades pinned}
+  lunge:
+    name: Lunge
+    group: Legs
+    views: [side, front]
+    rep_signal: hip_y
+    pause_at: max
+    muscles:
+      - {id: quads, role: primary, cue: Front knee over the toes}
+      - {id: glutes, role: primary, cue: Push through the front heel}
+      - {id: hamstrings, role: secondary, cue: Control the way down}
+  biceps_curl:
+    name: Biceps Curl
+    group: Arms
+    views: [front, side]
+    rep_signal: wrist_y
+    pause_at: min
+    muscles:
+      - {id: biceps, role: primary, cue: Squeeze at the top, elbows still}
+      - {id: forearms, role: secondary, cue: Wrists straight}

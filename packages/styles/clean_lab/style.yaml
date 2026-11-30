@@ -1,0 +1,35 @@
+id: clean_lab
+name: Clean Lab
+fonts: [inter-400, inter-600, inter-700]
+overlay: {color: [255, 45, 45], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [255, 255, 255], thickness: 5, length: 0.22, margin: 0.05}
+hold_s: 1.8
+end_s: 2.6
+pad_color: [240, 240, 238]
+slots:
+  header: {x: 60, y: 150}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { font-family: Inter, sans-serif; width: 960px; box-sizing: border-box; }
+  .box { background: #fff; border-radius: 28px; padding: 30px 36px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .eyebrow { font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; font-weight: 600; }
+  .title { font-size: 52px; font-weight: 700; color: #111; margin-top: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .rep { font-size: 26px; font-weight: 600; color: #444; }
+  .pill { display: inline-block; background: #fff; color: #111; font-weight: 600; font-size: 24px; padding: 8px 20px; border-radius: 99px; margin: 0 0 14px auto; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .pillrow { display: flex; }
+  .mname { font-size: 40px; font-weight: 700; color: #111; display: flex; align-items: center; gap: 16px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; background: #ff2d2d; }
+  .role { font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: #ff2d2d; font-weight: 700; margin-top: 8px; }
+  .cue { font-size: 30px; color: #333; margin-top: 10px; }
+  .li { display: flex; justify-content: space-between; font-size: 32px; padding: 12px 0; border-bottom: 1px solid #eee; color: #111; }
+  .li span:last-child { color: #8a8a8a; font-size: 22px; text-transform: uppercase; letter-spacing: .08em; align-self: center; }
+cards:
+  header: |
+    <div id="card"><div class="box"><div class="row"><div class="eyebrow">{{group}} · Exercise 01</div><div class="rep">Rep {{rep}} of {{reps}}</div></div><div class="title">{{exercise}}</div></div></div>
+  muscle: |
+    <div id="card"><div class="pillrow"><div class="pill">Paused</div></div><div class="box"><div class="mname"><span class="dot"></span>{{muscle}}</div><div class="role">{{role}}</div><div class="cue">{{cue}}</div></div></div>
+  end: |
+    <div id="card"><div class="box"><div class="eyebrow">Muscles worked</div><div class="title">{{exercise}}</div>{{items}}</div></div>
+  end_item: |
+    <div class="li"><span>{{muscle}}</span><span>{{role}}</span></div>

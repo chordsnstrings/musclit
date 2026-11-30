@@ -436,3 +436,14 @@ There is no prototype codebase: the lat pulldown Reel in the spec was made in a 
 | iOS PWA limits: no install prompt, a login separate from Safari, uploads pause in the background, push only once installed | Guided install overlay, email codes, resumable uploads with a wake lock, email alongside push |
 | Trainers arrive from Instagram's in-app browser, where nothing installs and logins don't carry over | Detect it and send them to Safari/Chrome before sign-up |
 | Free analyses get abused | Per-account rate limits, QC runs before the AI call, email verification required before uploading |
+
+---
+
+## 17. Pipeline test results (30 Nov 2026)
+The workflow works end to end on public-domain clips; full write-up in `docs/spike-results.md`. Plan changes it drives:
+- **D32 (Proposed):** pose at 15 fps with interpolation, plus a lite-model benchmark. A 60 s clip currently takes about 3.5 min on 4 vCPU and would take 6–7 min on the stage-1 2-vCPU Droplet; the target is 2 min.
+- **D33 (Decided):** wrong-angle guard before payment. Warn when the camera angle isn't in the exercise's `views`, and skip overlays on a strongly foreshortened torso.
+- **D34 (Proposed):** add `multiple_exercises` to the plan schema. The app asks the trainer to trim the clip.
+- **D35 (Decided):** cards go in free space around the whole body and held weights, chosen once per clip. During pauses the header hides when the head or hands are under it. Brackets frame one muscle.
+- **D36 (Decided):** darkness fails a clip only when tracking also suffers (dark clothes shouldn't fail a clip). One-arm lifts use the working-arm signal (`top_wrist_y`).
+- The worker image needs `libegl1` and `libgles2`. Wikimedia blocks downloads from cloud IPs, so fixtures are harvested elsewhere and logged in `media/LICENSES.csv`.

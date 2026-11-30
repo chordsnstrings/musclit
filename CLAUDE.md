@@ -1,7 +1,7 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
-Build plan, decision log (D1–D31) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+Build plan, decision log (D1–D36) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
 
 ## Standing rules
 - **UX: built for trainers, not tech people.** Consumer only. A mobile-first installable PWA with an install overlay for iOS and Android. Plain words ("Reels left", not credits), one main action per screen, good defaults (`docs/PLAN.md` §7).
@@ -102,3 +102,7 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 - Admin 2FA needs TOTP on top of email/password auth.
 - Launch has 20 exercise templates but the marketing site has 30 exercise pages. Pick the 20.
 - SVG logos must be rasterised to PNG at upload, because ffmpeg compositing expects a raster image.
+
+## Dev notes
+- Worker: `services/worker` (uv, Python 3.12). Run with `.venv/bin/musclit prep|analyse|plan|render`. Needs `apt-get install libegl1 libgles2`, the MediaPipe `.task` models in `models/`, and `npm i` in `cards/`. Fixtures and outputs are gitignored.
+- The Claude key for the worker is `MUSCLIT_ANTHROPIC_API_KEY` (never `ANTHROPIC_API_KEY`). Test results: `docs/spike-results.md`.

@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+services/worker/models/
+services/worker/fixtures/
+services/worker/out/
+*.pdf
+.env*

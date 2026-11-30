@@ -1,0 +1,32 @@
+id: bold_sport
+name: Bold Sport
+fonts: [inter-600, inter-800, bebas-400]
+overlay: {color: [255, 40, 40], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [255, 255, 255], thickness: 6, length: 0.22, margin: 0.05}
+hold_s: 1.8
+end_s: 2.6
+pad_color: [0, 0, 0]
+slots:
+  header: {x: 0, y: 150}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { font-family: Inter, sans-serif; width: 1080px; box-sizing: border-box; }
+  .band { background: #000; padding: 22px 60px 26px; }
+  .eyebrow { color: #ffd400; font-weight: 800; font-size: 24px; letter-spacing: .1em; text-transform: uppercase; }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; }
+  .title { font-family: 'Bebas Neue', sans-serif; color: #fff; font-size: 96px; line-height: .95; letter-spacing: .02em; }
+  .rep { font-family: 'Bebas Neue', sans-serif; color: #fff; font-size: 54px; }
+  .big { font-family: 'Bebas Neue', sans-serif; color: #ff2828; font-size: 140px; line-height: .9; }
+  .tag { background: #ffd400; color: #000; font-weight: 800; font-size: 26px; padding: 8px 16px; letter-spacing: .06em; }
+  .sub { color: #fff; font-weight: 600; font-size: 28px; text-transform: uppercase; letter-spacing: .04em; margin-top: 6px; }
+  .li { display: flex; justify-content: space-between; color: #fff; font-family: 'Bebas Neue', sans-serif; font-size: 64px; padding: 6px 0; }
+  .li span:last-child { color: #ffd400; font-family: Inter, sans-serif; font-weight: 800; font-size: 24px; align-self: center; letter-spacing: .08em; }
+cards:
+  header: |
+    <div id="card"><div class="band"><div class="eyebrow">{{group}} day · 01</div><div class="row"><div class="title">{{exercise_upper}}</div><div class="rep">Rep {{rep}}/{{reps}}</div></div></div></div>
+  muscle: |
+    <div id="card"><div class="band"><div class="row"><div class="big">{{short_upper}}</div><div class="tag">PAUSED</div></div><div class="sub">{{role}} — {{cue}}</div></div></div>
+  end: |
+    <div id="card"><div class="band"><div class="eyebrow">Muscles worked</div><div class="title">{{exercise_upper}}</div>{{items}}</div></div>
+  end_item: |
+    <div class="li"><span>{{short_upper}}</span><span>{{role}}</span></div>
