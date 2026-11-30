@@ -1,6 +1,11 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
+Build plan, decision log (D1–D23) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+
+## Standing rules
+- **Media: CC0 only.** Every third-party photo, video or graphic must be CC0 1.0 or Public Domain Mark (Openverse or Wikimedia Commons, checked per file). Unsplash, Pexels and Pixabay are *not* CC0 and must not be used. Media we create ourselves is dedicated CC0. Every file goes in `media/LICENSES.csv`; CI enforces this.
+- Fonts: SIL OFL only. No secrets in the repo, ever.
 
 ## Product
 A web app that turns a raw gym clip into a 1080×1920 Instagram Reel with tracked red muscle overlays, freeze-frame pauses at rep bottoms, cards and labels, and a suggested caption with hashtags. Target: about 2 min and under $0.05 of compute per video.
