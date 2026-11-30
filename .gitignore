@@ -16,3 +16,6 @@ apps/web/public/guide/
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# local Redis/Valkey snapshots
+dump.rdb
