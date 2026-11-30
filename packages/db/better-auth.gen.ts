@@ -2,7 +2,7 @@
 // Keep the plugins and additionalFields in sync with apps/web/src/lib/auth.ts.
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, twoFactor } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/node-postgres";
 
 export const auth = betterAuth({
@@ -17,5 +17,5 @@ export const auth = betterAuth({
       logoCorner: { type: "string", required: false, input: false },
     },
   },
-  plugins: [emailOTP({ async sendVerificationOTP() {} })],
+  plugins: [emailOTP({ async sendVerificationOTP() {} }), twoFactor()],
 });

@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-ALLOWED = {"CC0-1.0", "PDM-1.0", "Unsplash-License", "Pexels-License", "Coverr-License", "CC-BY-4.0"}
+ALLOWED = {"CC0-1.0", "PDM-1.0", "PD-USGov", "Unsplash-License", "Pexels-License", "Coverr-License", "CC-BY-4.0"}
 
 
 def manifest():

@@ -67,6 +67,30 @@ def update(job_id, **cols):
         c.execute(f"UPDATE jobs SET {sets}, updated_at = now() WHERE id = %s", [v for v in vals.values() if v != "+7d"] + [job_id])
 
 
+INCREMENT = {"preview_cpu_s", "downloads"}
+
+
+def record_usage(job_id, user_id, **cols):
+    """Raw usage for /admin costs (job_usage). Dollars come later from the dated price tables.
+    CPU seconds are process-wide deltas: exact with one job at a time, approximate if analyse and render overlap."""
+    names = ["job_id", "user_id", *cols]
+    sets = ", ".join(f"{k} = job_usage.{k} + EXCLUDED.{k}" if k in INCREMENT else f"{k} = EXCLUDED.{k}" for k in cols)
+    with db() as c:
+        c.execute(f"INSERT INTO job_usage ({', '.join(names)}) VALUES ({', '.join(['%s'] * len(names))}) "
+                  f"ON CONFLICT (job_id) DO UPDATE SET {sets}, updated_at = now()", [job_id, user_id, *cols.values()])
+
+
+def plan_usage_cols(plan, usage):
+    if not usage:
+        return {}
+    first, second = (usage.get("first"), usage.get("fallback")) if "first" in usage else (usage, None)
+    cols = {"model": DEFAULT_MODEL, "input_tokens": first.get("input_tokens", 0), "output_tokens": first.get("output_tokens", 0)}
+    if second:
+        cols.update(fallback_model=FALLBACK_MODEL, fallback_input_tokens=second.get("input_tokens", 0),
+                    fallback_output_tokens=second.get("output_tokens", 0))
+    return cols
+
+
 def fetch_row(job_id, cols):
     with db() as c:
         row = c.execute(f"SELECT {', '.join(cols)} FROM jobs WHERE id = %s", [job_id]).fetchone()
@@ -186,10 +210,12 @@ def choice_options(client, user_id, job_id, work, plan, analysis):
 def analyse_job(data):
     job_id, user_id, key, picked = data["jobId"], data["userId"], data["inputKey"], data.get("exerciseId")
     client = s3()
+    c0, t0 = pipeline.cpu_s(), time.time()
     work = work_dir(job_id)
     update(job_id, status="analysing", stage="downloading", progress=5, error_code=None, error_detail=None)
     src = work / ("input" + Path(key).suffix)
     client.download_file(bucket(), key, str(src))
+    up_bytes = src.stat().st_size
     analysis = pipeline.analyse(str(src), work, on_stage=lambda st, pct: update(job_id, stage=st, progress=pct))
     src.unlink(missing_ok=True)
     update(job_id, stage="planning", progress=85)
@@ -207,6 +233,9 @@ def analyse_job(data):
         summary["reps"] = choice_options(client, user_id, job_id, work, plan, analysis)
     update(job_id, status=STATUS[res["verdict"]], stage=None, progress=100, analysis=summary,
            qc=analysis["qc"], plan=json.loads(plan.model_dump_json()), plan_source=plan.source, review=res)
+    work_bytes = sum(p.stat().st_size for p in work.rglob("*") if p.is_file() and p.suffix in (".json", ".npz", ".jpg", ".mp4"))
+    record_usage(job_id, user_id, analyse_cpu_s=pipeline.cpu_s() - c0, analyse_seconds=time.time() - t0,
+                 upload_bytes=up_bytes, work_bytes=work_bytes, **plan_usage_cols(plan, usage))
     log.info("analyse %s -> %s (%s)", job_id, STATUS[res["verdict"]], plan.source)
     return res["verdict"]
 
@@ -223,10 +252,12 @@ def preview_job(data):
     f = ch.preview_frame(c, reps.get("valid", []), reps.get("frames", 2))
     ensure(client, user_id, job_id, work, ["analysis.json", "landmarks.npz", f"frames/{f}.jpg"])
     u = user_info(user_id)
+    c0 = pipeline.cpu_s()
     with tempfile.TemporaryDirectory() as td:
         paths = preview(work, ch.apply(Plan.model_validate(row["plan"]), c), [style], cv2.imread(str(work / "frames" / f"{f}.jpg")),
                         f, td, logo_file(client, u.get("logo_key")) if c["logo"] else None, u.get("logo_corner", "top_right"))
         client.upload_file(paths[style], bucket(), key)
+    record_usage(job_id, user_id, preview_cpu_s=pipeline.cpu_s() - c0)
     return key
 
 
@@ -250,6 +281,7 @@ def render_job(data):
             update(job_id, stage="drawing", progress=int(5 + 85 * frac))
 
     plan = ch.apply(Plan.model_validate(row["plan"]), c)
+    c0 = pipeline.cpu_s()
     out = work / f"reel_{c['style']}.mp4"
     res = render(work, plan, c["style"], out, logo_path=logo_file(client, u.get("logo_key")) if c["logo"] else None,
                  logo_corner=u.get("logo_corner", "top_right"), sound=c["sound"], on_progress=progress)
@@ -261,6 +293,8 @@ def render_job(data):
         client.upload_file(str(poster), bucket(), f"renders/{user_id}/{job_id}.jpg", ExtraArgs={"ContentType": "image/jpeg"})
     summary = {k: res[k] for k in ("style", "seconds_out", "reps_found", "pauses", "focus", "has_audio", "logo",
                                     "overlap_violations", "header_hidden_frames", "logo_hidden_frames", "timing_s")}
+    record_usage(job_id, user_id, render_cpu_s=pipeline.cpu_s() - c0, render_seconds=res["timing_s"]["total"],
+                 output_bytes=out.stat().st_size)
     update(job_id, status="done", stage=None, progress=100, output_key=key, output=summary, rendered_at=datetime.now(timezone.utc),
            expires_at="+7d")
     log.info("render %s done in %ss", job_id, res["timing_s"]["total"])

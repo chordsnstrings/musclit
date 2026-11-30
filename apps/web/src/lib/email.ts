@@ -26,3 +26,16 @@ export async function sendCodeEmail(email: string, code: string, type: CodeType)
   const { error } = await resend.emails.send({ from: process.env.EMAIL_FROM ?? "Musclit <hello@musclit.com>", to: email, subject: SUBJECT[type], text });
   if (error) console.error("[mail] send failed", error.name);
 }
+
+/** Plain notification email (admin alerts). Development: written to the dev mailbox folder. */
+export async function sendEmail(to: string, subject: string, text: string) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    mkdirSync(DEV_MAILBOX, { recursive: true });
+    writeFileSync(path.join(DEV_MAILBOX, `${to.toLowerCase()}.alert.json`), JSON.stringify({ to, subject, text, at: Date.now() }));
+    console.log(`[dev mail] ${to}: ${subject}`);
+    return;
+  }
+  const { error } = await new Resend(key).emails.send({ from: process.env.EMAIL_FROM ?? "Musclit <hello@musclit.com>", to, subject, text });
+  if (error) console.error("[mail] send failed", error.name);
+}

@@ -2,7 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, twoFactor } from "better-auth/plugins";
 import { db, schema } from "@musclit/db";
 import { sendCodeEmail } from "./email";
 
@@ -33,6 +33,7 @@ export const auth = betterAuth({
         void sendCodeEmail(email, otp, type); // not awaited: avoids timing attacks (Better Auth guidance)
       },
     }),
+    twoFactor({ issuer: "Musclit Admin" }), // TOTP; required for /admin (D57)
     nextCookies(),
   ],
 });

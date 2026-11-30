@@ -485,6 +485,27 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
     - **Filming guide:** "use the 1× lens".
     - **Accessibility:** muted text at 5.9:1 and 44 px minimum targets.
 
+- **Round 7 (admin panel, test clips, DigitalOcean, 30 Nov 2026):**
+  - **D57 (Decided):** the admin panel (`/admin`) is built. Pages: Overview, P&L, cost per video, videos (and one video), customers (and one customer), subscribers, purchases, credits (give or take back Reels), alerts, audit log, and costs & prices. Every table has a CSV export, and every export is audited.
+    - **Access:** admin role plus a TOTP authenticator (Better Auth `twoFactor`). Run `node apps/web/scripts/make-admin.mjs EMAIL`; the authenticator is set up on the first visit, and later logins ask for a code. Non-admins get a 404.
+    - **Data:** the billing tables (`purchases`, `refunds`, `credit_lots`, `credit_events`, `subscriptions`, `webhook_events`) are written by Stripe webhooks (M5). `job_usage` holds raw usage per video, written by the worker: tokens per model including the fallback, CPU seconds per stage, bytes kept and downloads. Prices live in dated `model_prices` and `infra_rates` tables, seeded by migration 0004, and a new row applies from its date. `fixed_costs` is entered monthly.
+    - **Cost per video:** Claude tokens × the dated price, plus CPU-hours × the rate, plus storage for 7 days, plus egress per download, plus the Stripe fee of the Reel that paid for it.
+    - **P&L, cash view:** receipts net of VAT and refunds, and fees, when they happen.
+    - **P&L, earned view:** revenue when a Reel is used, at its lot's net price per Reel. Fees are spread the same way, and a refund only reduces earned revenue for Reels already used.
+    - **Both views:** per-video costs count when the video was made, failed ones included. Fixed costs are spread by day.
+    - **Liability:** unused Reels at their net price (deferred revenue).
+    - **Alerts:** average cost per video above $0.10 over 24 h; failure rate above 5% in an hour, with at least 5 jobs; a failed webhook; a purchase with no lot after 10 minutes. Each alert is stored once and emailed to the admins (or `ALERT_EMAIL`). The server cron calls `POST /api/cron/alerts` with `CRON_SECRET` every 15 minutes.
+    - **Dev data:** `node apps/web/scripts/seed-demo.mjs`, local databases only.
+    - The maths is in `lib/admin/core.ts` and unit-tested; the full flow is covered by the e2e test `e2e/admin.spec.ts`.
+  - **D58 (Decided):** DigitalOcean resources all go in a **new DO project, "Musclit"**. Existing projects and resources are never modified. The API token is an environment network secret, injected by the proxy for api.digitalocean.com, and is never in the repo.
+  - **D59 (Decided):** bright test clips are US-government public-domain footage (`PD-USGov`, DVIDS; no endorsement implied):
+    - `kb_swing_side_bright`: the iPhone e2e clip.
+    - `curl_front_bright`
+    - `pullup_back_bright`: only 2 reps.
+
+    No bright public-domain lat pulldown from behind, or exact side-on squat or bench, was found. The rebuild commands are in `docs/media-sources.md`. The raws came from the DVIDS page's public player stream (the download button needs a login).
+
+
     Next, in order: lazy registration (browse before sign-up), resumable uploads, push after Make my Reel, Reels safe-zone re-check, and a note on monthly pricing.
 
 

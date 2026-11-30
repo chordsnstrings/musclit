@@ -73,14 +73,18 @@ export function LogInForm() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     f.setBusy(true); f.setError(null);
-    const { error } = await authClient.signIn.email({ email, password });
+    const { data, error } = await authClient.signIn.email({ email, password });
     f.setBusy(false);
     if (error?.code === "EMAIL_NOT_VERIFIED") {
       await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
       return router.push(`/verify?email=${encodeURIComponent(email)}`);
     }
     if (error) return f.setError(friendly(error.code));
-    router.push(next.startsWith("/app") ? next : "/app");
+    const safe = next.startsWith("/app") || next.startsWith("/admin") ? next : "/app";
+    if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+      return router.push(`/login/2fa?next=${encodeURIComponent(safe)}`); // admins: authenticator code next
+    }
+    router.push(safe);
     router.refresh();
   }
   return (
