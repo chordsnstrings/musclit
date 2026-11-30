@@ -523,7 +523,8 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
     - **Deploy:** `infra/do/deploy.py` is idempotent. It builds both Dockerfiles from the public repo branch and firewalls the databases to the app.
     - **Spaces:** a bucket in **SGP1** (BLR1 refuses new buckets for this account; tested 30 Nov 2026) with a bucket-scoped key (the temporary full-access key is deleted), a 7-day lifecycle on `uploads/`, `renders/` and `work/`, and CORS for the app's origin only.
     - **Secrets** are generated once and kept only in App Platform. Resend, Stripe and Claude keys are added in App Platform's settings and carried over by later runs.
-    - **TLS:** Postgres and Valkey certificates are verified with their CA (`PG_CA_CERT`, `REDIS_CA_CERT`). Migrations run at web start, under an advisory lock.
+    - **TLS:** Postgres is verified with its project CA (`PG_CA_CERT`). Valkey's server cert doesn't chain to that CA, so web and worker trust the system roots plus `REDIS_CA_CERT`, still verified. Migrations run at web start, under an advisory lock.
+    - **Queue resilience:** the web's queue connection fails after 3 tries instead of hanging a request. A finished upload that never reached the queue is queued again by the status poll after 20 s; the BullMQ job id is the Reel id, so it is never queued twice.
     - **Pending:** the alert cron (`POST /api/cron/alerts`) needs a scheduler. App Platform has none for services, so use a scheduled job component or an external cron.
 
 
