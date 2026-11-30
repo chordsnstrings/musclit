@@ -1,7 +1,7 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
-Build plan, decision log (D1–D39) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+Build plan, decision log (D1–D47) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
 
 ## Standing rules
 - **UX: built for trainers, not tech people.** Consumer only. A mobile-first installable PWA with an install overlay for iOS and Android. Plain words ("Reels left", not credits), one main action per screen, good defaults (`docs/PLAN.md` §7).
@@ -54,7 +54,7 @@ Hard rules for every style:
 - Render worker: Python, MediaPipe and ffmpeg, on CPU machines. The browser never touches video.
 - Job queue: BullMQ on Valkey/Redis, one job per video. Data: Postgres. Storage: DO Spaces (signed uploads).
 - Claude: one vision call per video. Default `claude-haiku-5-5`, with `claude-sonnet-5-5` as the fallback when confidence is low.
-- Auth: email and password with verification, password reset and login rate limiting. Verification and reset use 6-digit codes. Better Auth proposed (D4) instead of Supabase Auth or Auth.js.
+- Auth: email and password with verification, password reset and login rate limiting. Verification and reset use 6-digit codes. Better Auth (D4, built) instead of Supabase Auth or Auth.js.
 
 ## Processing pipeline (one Python worker, 6 stages)
 1. Probe and normalise: ffprobe, then ffmpeg to 30 fps H.264. Reject clips over 60 s.
@@ -108,3 +108,6 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 - Filming guide (dos and don'ts): `packages/content/filming-guide.yaml` is the single source. Every quality-check/review code maps to a rule in `qc.RULES` (enforced by `services/worker/tests/test_guide.py`). Pre-payment verdict: `musclit review OUTDIR`.
 - Guide media: diagrams and per-exercise cards come from `scripts/media/build_guide.py`; photos from `scripts/media/{guide_photos,pxhere,unsplash}.py`. Sources and licences: `docs/media-sources.md`. Unsplash needs `UNSPLASH_ACCESS_KEY` (env only, never commit). Every exercise has a `filming` spec in the catalogue (exact angle).
 - The Claude key for the worker is `MUSCLIT_ANTHROPIC_API_KEY` (never `ANTHROPIC_API_KEY`). Test results: `docs/spike-results.md`.
+- Web app: `apps/web` (Next.js 16, Better Auth with email codes, Drizzle in `packages/db`). Local setup and commands: `README.md`. Dev services: `infra/compose/dev.yml` (Postgres, Valkey, moto as S3). Without `RESEND_API_KEY`, codes go to `/api/dev/mailbox`.
+- Queue: the web app adds to BullMQ `analyse`; the worker consumes with `.venv/bin/musclit-queue` (same env vars as `apps/web/.env.local`). Without `MUSCLIT_ANTHROPIC_API_KEY` the plan comes from the catalogue (D45).
+- Tests: `pnpm --filter web test` (vitest), `pnpm --filter web e2e` (Playwright, iPhone emulation; needs dev services, `pnpm dev` and `musclit-queue` running), `services/worker/.venv/bin/python -m pytest services/worker/tests`.

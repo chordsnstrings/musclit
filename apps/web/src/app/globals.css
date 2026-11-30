@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Musclit tokens. Mobile-first, plain, high contrast (WCAG 2.2 AA). Red is the muscle-overlay colour. */
+@theme {
+  --color-ink: #191919;
+  --color-muted: #6b6b67;
+  --color-line: #e7e7e3;
+  --color-surface: #f5f5f2;
+  --color-brand: #ff2d2d;
+  --color-brand-ink: #c41414;
+  --color-ok: #1f9d55;
+  --color-warn: #b45309;
+  --color-warn-bg: #fff7ed;
+  --color-bad-bg: #fff1f1;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --radius-xl2: 1.25rem;
+}
+
+:root { color-scheme: light; }
+html, body { background: #fff; color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+/* Respect the phone's text size; never below 16px in inputs (stops iOS zooming). */
+input, select, textarea { font-size: max(16px, 1rem); }
+.safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }

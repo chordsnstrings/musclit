@@ -1,26 +1,19 @@
 """musclit prep | analyse | plan | review | render  (local CLI for the worker pipeline)."""
 import argparse
 import json
-import resource
 import tempfile
-import time
 from pathlib import Path
 
-import cv2
 import numpy as np
 
-from . import geometry, media, pose, qc, sheet
+from . import media, pipeline, pose
 from .plan import Plan, ai_plan
 from .render import load_yaml, render
-from .reps import find_reps, signals
-from .review import review
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
 
 
-def cpu_s():
-    a, b = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
-    return a.ru_utime + a.ru_stime + b.ru_utime + b.ru_stime
+cpu_s = pipeline.cpu_s
 
 
 def cmd_prep(a):
@@ -46,33 +39,7 @@ def cmd_prep(a):
 
 
 def cmd_analyse(a):
-    out = Path(a.outdir)
-    out.mkdir(parents=True, exist_ok=True)
-    c0, t0 = cpu_s(), time.time()
-    meta = media.probe(a.video)
-    norm = str(out / "normalized.mp4")
-    norm_proc = media.normalize(a.video, norm, wait=False)  # runs alongside pose tracking
-    L_s, st, tiles = pose.track(a.video, str(MODELS / f"pose_landmarker_{a.model}.task"), meta, sample_fps=a.fps)
-    t_pose = time.time() - t0
-    if norm_proc.wait() != 0:
-        raise RuntimeError("normalise failed")
-    t_norm = time.time() - t0
-    cap = cv2.VideoCapture(norm)
-    nw, nh, n30 = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    cap.release()
-    L = pose.upsample(L_s, n30, 30 / a.fps)
-    Ls = pose.smooth(L)
-    report = qc.check(meta, L, st)
-    geo = geometry.analyse(Ls, nw, nh)
-    np.savez_compressed(out / "landmarks.npz", raw=L, smooth=Ls, counts=st["counts"], overlay_ok=geo.pop("overlay_ok"))
-    frames = sheet.sheet_from_tiles(tiles, 30 / a.fps, str(out / "sheet.jpg"))
-    curves = sheet.curves(Ls, str(out / "curves.png"))
-    (out / "curves.json").write_text(json.dumps(curves))
-    res = {"input": meta, "norm": {"w": nw, "h": nh, "frames": n30}, "frames": n30, "sheet_frames": frames,
-           "qc": report, "geometry": geo, "stats": {"w": meta["w"], "h": meta["h"], "pose_fps": a.fps},
-           "timing_s": {"pose": round(t_pose, 1), "normalize_done": round(t_norm, 1), "total": round(time.time() - t0, 1)},
-           "cpu_s": round(cpu_s() - c0, 1), "pose_model": a.model}
-    (out / "analysis.json").write_text(json.dumps(res, indent=1))
+    res = pipeline.analyse(a.video, a.outdir, a.model, a.fps)
     print(json.dumps({k: res[k] for k in ("frames", "qc", "geometry", "timing_s", "cpu_s")}, indent=1))
 
 
@@ -86,13 +53,7 @@ def cmd_review(a):
     out = Path(a.outdir)
     analysis = json.loads((out / "analysis.json").read_text())
     plan = Plan.model_validate_json(Path(a.plan or out / "plan.json").read_text())
-    cat = load_yaml("packages/catalogue/catalogue.yaml")
-    geo = dict(analysis["geometry"])
-    ex = cat["exercises"].get(plan.exercise_id)
-    if ex and (ex.get("filming") or {}).get("one_arm"):
-        Ls = np.load(out / "landmarks.npz")["smooth"]
-        geo["far_arm_share"] = geometry.far_arm_share(Ls, find_reps(signals(Ls)[ex["rep_signal"]], ex["pause_at"]))
-    res = review(analysis, plan, cat, load_yaml("packages/catalogue/templates.yaml"), geo, picked=a.picked)
+    res = pipeline.review_job(out, analysis, plan, picked=a.picked)
     (out / "review.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 

@@ -1,0 +1,18 @@
+# Local development services. Run: docker compose -f infra/compose/dev.yml up -d
+# Matches apps/web/.env.example (Postgres :5432, Valkey :6379, S3 emulator :9000, bucket created by the web app).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust # local only
+      POSTGRES_DB: musclit
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pg:/var/lib/postgresql/data]
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports: ["127.0.0.1:6379:6379"]
+  s3:
+    image: motoserver/moto:5.1.4 # S3 emulator (stands in for DO Spaces); data is in memory
+    ports: ["127.0.0.1:9000:5000"]
+volumes:
+  pg:
