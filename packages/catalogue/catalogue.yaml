@@ -211,6 +211,7 @@ exercises:
     name: Lunge
     group: Legs
     views: [side, front]
+    lead_leg: true   # split stance: in side view, leg overlays follow the front (working) leg
     rep_signal: hip_y
     pause_at: max
     filming:

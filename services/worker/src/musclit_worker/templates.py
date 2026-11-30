@@ -23,6 +23,29 @@ def clip_geometry(L):
     return {"near": near, "facing": 1 if d >= 0 else -1}
 
 
+LEG_MUSCLES = {"quads", "hamstrings", "glutes", "calves"}
+
+
+def lead_sides(P_all, facing, near, torso, k=0.15):
+    """Split-stance lifts (catalogue `lead_leg: true`, e.g. the lunge): per frame, the leg that is forward in the
+    direction the person faces, which is the working leg whether or not it's the one nearer the camera.
+    The ankles must be clearly apart (k x torso length) to switch, so feet-together frames keep the last choice;
+    frames before the first clear step use the first clear choice. Falls back to `near` if the feet never split."""
+    fwd = P_all[:, [JOINT["ankle"][0], JOINT["ankle"][1]], 0] * facing
+    d = fwd[:, 0] - fwd[:, 1]  # > 0: the left ankle is further forward
+    thr = k * np.asarray(torso)
+    clear = np.where(np.abs(d) > thr)[0]
+    cur = ("L" if d[clear[0]] > 0 else "R") if len(clear) else near
+    out = []
+    for f in range(len(d)):
+        if d[f] > thr[f]:
+            cur = "L"
+        elif d[f] < -thr[f]:
+            cur = "R"
+        out.append(cur)
+    return out
+
+
 def _frame(P, side, facing):
     S, Hm = (P[11] + P[12]) / 2, (P[23] + P[24]) / 2
     d = Hm - S

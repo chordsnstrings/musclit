@@ -67,3 +67,20 @@ def test_logo_sits_in_the_safe_area_for_every_corner():
     for corner in CORNERS:
         x0, y0, x1, y1 = logo_rect(logo, corner)
         assert 0 < x0 < x1 < OW and SAFE_TOP <= y0 < y1 <= OH - SAFE_BOTTOM
+
+
+def test_lead_leg_follows_the_front_ankle_not_the_near_side():
+    """Lunge (catalogue lead_leg): the working leg is the forward one, whichever side faces the camera."""
+    import numpy as np
+    from musclit_worker.templates import lead_sides
+
+    N = 6
+    P = np.zeros((N, 33, 2))
+    # facing right (+x); frames 0-1 feet together, 2-3 left ankle forward, 4 together again, 5 right ankle forward
+    left_x = [500, 500, 700, 700, 500, 400]
+    right_x = [500, 500, 400, 400, 500, 700]
+    P[:, 27, 0], P[:, 28, 0] = left_x, right_x
+    torso = np.full(N, 400.0)  # switch only when the ankles are > 60 px apart
+    assert lead_sides(P, 1, "R", torso) == ["L", "L", "L", "L", "L", "R"]  # before the first step: the first clear lead
+    assert lead_sides(P, -1, "R", torso) == ["R", "R", "R", "R", "R", "L"]  # facing left flips which ankle is forward
+    assert lead_sides(np.zeros((3, 33, 2)), 1, "R", np.full(3, 400.0)) == ["R", "R", "R"]  # feet never split: near side

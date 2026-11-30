@@ -13,7 +13,7 @@ from .geometry import overlay_alpha
 from .media import SR, read_audio
 from .plan import Plan
 from .reps import choose_pauses, find_reps, signals
-from .templates import polygons, view_key
+from .templates import LEG_MUSCLES, lead_sides, polygons, view_key
 
 REPO = Path(__file__).resolve().parents[4]
 OW, OH, FPS = 1080, 1920, 30
@@ -142,6 +142,8 @@ class Composer:
         self.same_size = (ow, oh, ox, oy) == (W, H, 0, 0)
         self.P_all = P_all = Ls[..., :2] * [ow, oh] + [ox, oy]
         self.torso = np.linalg.norm((P_all[:, 23] + P_all[:, 24]) / 2 - (P_all[:, 11] + P_all[:, 12]) / 2, axis=1)
+        # Split-stance lifts: leg overlays follow the front (working) leg, not just the leg nearer the camera.
+        self.lead = lead_sides(P_all, self.facing, self.near, self.torso) if view == "side" and ex.get("lead_leg") else None
         peaks, valid, self.pauses = pause_options(Ls, ok, ex, plan.pause_frames)
         self.peaks = np.array(peaks, int)
         self.reps_total = max(1, len(peaks))
@@ -210,7 +212,8 @@ class Composer:
 
     def muscle_polys(self, f, ids):
         P = self.P_all[f]
-        return [polygons(P, self.tpl[mid][self.view], self.near, self.facing) for mid in ids]
+        side = lambda mid: self.lead[f] if self.lead is not None and mid in LEG_MUSCLES else self.near
+        return [polygons(P, self.tpl[mid][self.view], side(mid), self.facing) for mid in ids]
 
     def box_of(self, polys, f):
         allp = np.concatenate(polys)

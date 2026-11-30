@@ -20,7 +20,7 @@ function rows(): Row[] {
 
 const LICENCE_NAMES: Record<string, string> = {
   "CC0-1.0": "CC0 1.0", "PDM-1.0": "Public Domain Mark 1.0", "PD-USGov": "Public domain (US government work)",
-  "Unsplash-License": "Unsplash License", "Pexels-License": "Pexels License", "CC-BY-4.0": "CC BY 4.0", "CC-BY-2.0": "CC BY 2.0",
+  "Unsplash-License": "Unsplash License", "Pexels-License": "Pexels License", "Mixkit-Free": "Mixkit Stock Video Free License", "CC-BY-4.0": "CC BY 4.0", "CC-BY-2.0": "CC BY 2.0",
 };
 const FONTS = [
   ["Geist and Geist Mono", "Vercel", "SIL Open Font License 1.1"],

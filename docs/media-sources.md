@@ -11,7 +11,7 @@ Every file goes in `media/LICENSES.csv`. The in-app credits / usage page (linked
 | **Negative Space**, **Skitterphoto** | CC0 | Guide photos | Small libraries, little gym content. Negative Space blocks Python's HTTP client; use curl |
 | **Pexels** | Pexels License: free, no attribution, edits allowed; identifiable people not in a bad light, no implied endorsement | Test clips and photos | The website, search and API (key) are blocked from this cloud IP. The CDN (`images.pexels.com`) works with a known photo id |
 | **Coverr** | Free commercial use, no attribution | Guide images only | **Bans using its footage to train or evaluate AI models**, so it's not for pipeline test clips |
-| **Mixkit** | Two video licences (Free / Restricted), text not machine-readable; terms bar derivative works | Not used | Revisit after reading each item's licence in a browser |
+| **Mixkit** | Per item: **Stock Video Free License** (commercial use, modify, no attribution) or **Restricted** (personal use only: not allowed). The item page's download box names the licence; the JSON-LD `copyrightNotice` is unreliable | Marketing sample clips | Licence text: `https://mixkit.co/license/modal/videoFree/`. Most gym clips are Restricted. Search `mixkit.co/free-stock-video/discover/QUERY/`; 1080p file `assets.mixkit.co/videos/ID/ID-1080.mp4` (the download button's URL). mixkit.co rate-limits (429) after a few dozen pages |
 | **Wikimedia Commons**, **Openverse** | CC0 / PD items | Not usable from here | Rate-limited (HTTP 429) on this shared cloud IP. Openverse's anonymous API allows only a few calls |
 | StockSnap, PublicDomainPictures, Pixabay, Videvo | (varies) | Not usable from here | Return 403 to this server |
 
@@ -37,3 +37,16 @@ Raw files sit in `services/worker/fixtures/raw/` (also gitignored); licences and
 Fetch a DVIDS raw file: take the first (1920x1080) variant URL from `https://www.dvidshub.net/video/ID.m3u8` and run `ffmpeg -i VARIANT_URL -c copy -bsf:a aac_adtstoasc dvids-ID.mp4` (a remux, no re-encode; the hash can differ from the logged one).
 
 **Not found as bright public-domain footage (Nov 2026):** a lat pulldown from behind (DVIDS only has a band pulldown, filmed in split screen); a squat or bench press exactly side-on (the Quantico squats are filmed at a 3/4 angle); a side-on barbell deadlift that passes the framing check (DVIDS 517483 is bright and side-on, but the near plate hides the feet at the bottom, framing 0.47: fail).
+
+## Marketing sample clips (`services/worker/fixtures/clips/mkt_*.mp4`, gitignored)
+
+Bright, licence-safe stock clips to render as sample Reels for the marketing site (hero and exercise pages). Rebuild from the worker folder with `.venv/bin/musclit prep RAW OUT --t0 S --t1 E` (crops 1080p landscape to 9:16, so the output is upscaled from 606×1080). Licences and hashes are in `media/LICENSES.csv`.
+
+| Clip | Exercise, view | Raw (source, licence, creator) | Prep | Quality check (catalogue plan) |
+|---|---|---|---|---|
+| `mkt_lunge.mp4` | Lunge, side-on (QC reads side_right; bright living room, ankle weights) | `mixkit-42898.mp4` ([Mixkit 42898](https://mixkit.co/free-stock-video/woman-exercising-in-her-living-room-42898/), Mixkit Free, Mixkit) | full clip (14.2 s) | pass; 3 reps |
+| `mkt_squat.mp4` | Barbell thruster (front squat + press), 3/4 front (QC reads side_right; gym, moderate light) | `mixkit-44414.mp4` ([Mixkit 44414](https://mixkit.co/free-stock-video/strong-woman-training-weightlifting-in-a-gym-44414/), Mixkit Free, rubenvelasco) | `--t0 3.5 --t1 21.5` | pass as Squat; 5 reps |
+
+**Not found (Nov 2026)** as a bright, Free-licence clip that passes the check: kettlebell swing, deadlift or push-up side-on; pull-up or lat pulldown from behind; biceps curl front-on. Tried and rejected (all Mixkit Free): push-up side-on 50762 (person wider than a 9:16 crop: framing and angle fail), lat pulldown from behind 100549 (black and white, waist-up: framing fail), pull-up front-on 735 (feet at the bottom edge: framing fail), kettlebell swing 3/4 4506 and curl 1313 (close framing, moving camera), dim warehouse squats/lunges 52106 / 52117 / 52110 (warn: dark). Note that the whole-body rule (head and both ankles) also applies to a seated lat pulldown, so a from-behind pulldown only passes if the feet show.
+
+**Sources for this search:** Pexels, Pixabay, Videvo, Mazwai, Dareful, ISO Republic (search/tag pages) and StockSnap return 403 to this server. Coverr has no usable clips (push-ups head-on, silhouetted squats; premium items need a plan) and bans using its footage to evaluate AI models. Flickr search works (Eric Astrauskas, a Toronto trainer, posts many CC BY 2.0 exercise videos, ~640×360) but its media CDN returns 403/429 and the video streams need Flickr's API key, so nothing can be downloaded. Wikimedia Commons pages load but `upload.wikimedia.org` returns 429; its exercise demos are CC BY-SA (not allowed) or low-bitrate CC BY 3.0 YouTube imports with burned-in captions. Internet Archive results for these exercises are mislabelled re-uploads.
