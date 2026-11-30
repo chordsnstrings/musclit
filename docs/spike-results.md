@@ -77,3 +77,49 @@ apt-get install -y libegl1 libgles2   # MediaPipe runtime
 .venv/bin/musclit analyse fixtures/clips/kb_press.mp4 out/kb_press
 .venv/bin/musclit render out/kb_press --plan out/kb_press/plan.json --style clean_lab
 ```
+
+---
+
+## Round 2: speed, wrong-angle guard, filming guide (same day)
+
+### Speed (2 vCPU, the stage-1 Droplet size, pinned with `taskset`)
+
+| 40 s snatch clip | Before | After |
+|---|---|---|
+| Analyse | 91 s | **31 s** |
+| Render (one style) | 67 s | **49 s** |
+| Total | 158 s | **80 s** |
+
+- 17 s press clip: analyse 19 s, render 22 s. **Projected 60 s clip: about 2 minutes on 2 vCPU** (was about 4), and about 1 minute on 4 vCPU.
+- **What changed:**
+  - Pose runs at 15 fps on 480 px frames that ffmpeg decodes and scales in its own process, then landmarks are interpolated back to 30 fps.
+  - Normalising runs alongside pose tracking and outputs frames already fitted to 1080×1920, so the render loop never resizes (the resize was 15 s of 45 in the profile).
+  - The contact sheet is built from tiles kept during tracking, so there's no second decode.
+  - Card blending is precomputed, and the overlay is blurred at half resolution.
+- **Kept:** the full pose model (the lite model saved only 3 s) and x264 `veryfast` (`superfast` saves about 15% but doubles the file size). Render is now limited by the encoder: about real time for the output length on 2 vCPU.
+- **Accuracy unchanged:** same rep counts. The last rep at a clip's edge is now counted too (press 4/4, snatch 17/17).
+
+### Wrong-angle guard (`musclit review`, shown before payment)
+- **Camera view from body points:** a big depth gap between the shoulders means a side view; which shoulder appears on which side tells front from back. Body points override the plan's angle. The back view is untested (no fixture yet).
+- **Foreshortening:** 2D torso length ÷ 3D torso length. Below 0.5 the overlay is switched off (fading in and out, ignoring flickers under 8 frames), and no pause is placed there.
+- **Verdicts:**
+  - More than half the clip foreshortened, or no template for the main muscles from this view: **fail, not charged**.
+  - Angle not in the exercise's recommended views: **warn**.
+  - The plan's `multiple_exercises` flag: **warn, "trim to one exercise"**.
+
+| Clip | Review | What the trainer sees |
+|---|---|---|
+| kb_press | pass | none |
+| kb_snatch | warn | Body leaves the frame at times · a bit dark · tip: 15 to 30 s is ideal |
+| kb_combo | **fail (not charged)** | Facing the camera for most of the video, film the Push-Up from the side · trim to one exercise |
+| deadlift_lowcam | **fail** (quality check) | Whole body needs to be in the video · hands or weight leave the top |
+
+### Filming guide (dos and don'ts)
+- `packages/content/filming-guide.yaml` is the single source:
+  - 11 rules
+  - 4 onboarding cards
+  - CC0-only photos
+- **New rules from the test:** right angle per exercise (floor exercises side-on), one exercise per clip, room above your head for overhead lifts, phone never on the floor, 15–30 s ideal, 1080p at 30 fps.
+- Every quality-check and review message carries its rule id (`qc.RULES`), so the app shows the matching photo. `tests/test_guide.py` keeps the code, the map and the guide in sync.
+- **New check:** headroom (hands or weight leaving the top of the frame).
+- A draft do/don't sheet made from fixture frames is for review only; the final photos must be CC0.

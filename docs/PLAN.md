@@ -447,3 +447,7 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
 - **D35 (Decided):** cards go in free space around the whole body and held weights, chosen once per clip. During pauses the header hides when the head or hands are under it. Brackets frame one muscle.
 - **D36 (Decided):** darkness fails a clip only when tracking also suffers (dark clothes shouldn't fail a clip). One-arm lifts use the working-arm signal (`top_wrist_y`).
 - The worker image needs `libegl1` and `libgles2`. Wikimedia blocks downloads from cloud IPs, so fixtures are harvested elsewhere and logged in `media/LICENSES.csv`.
+- **Round 2 (same day):**
+  - **D32 Decided:** pose at 15 fps with the full model, ffmpeg decoding, normalising in parallel at the final frame size, and x264 `veryfast`. Total for a 40 s clip on 2 vCPU went from 158 s to 80 s; a 60 s clip takes about 2 min.
+  - **D33 and D34 built:** `musclit review` (the pre-payment verdict) and overlays switched off on foreshortened frames.
+  - **D37 (Decided):** `packages/content/filming-guide.yaml` is the single source for the dos and don'ts. Every check message links to a rule (`qc.RULES`, tested). The onboarding shows 4 cards (§7.3's "3 cards" becomes 4).

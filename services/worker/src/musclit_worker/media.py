@@ -28,18 +28,22 @@ def probe(path):
             "hdr": v.get("color_transfer") in ("smpte2084", "arib-std-b67")}
 
 
-def normalize(src, dst, t0=0.0, t1=None, crop=None):
+def normalize(src, dst, t0=0.0, t1=None, crop=None, wait=True):
     """30 fps CFR H.264, height capped at 1920, AAC 48 kHz. crop=(w,h,x,y) is for fixture prep only.
+    wait=False returns the running process so pose tracking can run alongside it.
     TODO(prod): tone-map HDR (HLG/PQ) to BT.709 when probe()['hdr']."""
     vf = []
     if crop:
         vf.append("crop=%d:%d:%d:%d" % crop)
-    vf += ["scale=-2:'min(1920,ih)'", "fps=30", "format=yuv420p"]
+    # fit the 1080x1920 Reel frame here (up or down), so the render loop never resizes
+    vf += ["scale=w=1080:h=1920:force_original_aspect_ratio=decrease:force_divisible_by=2", "fps=30", "format=yuv420p"]
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}"]
     if t1:
         cmd += ["-to", f"{t1:.3f}"]
-    cmd += ["-i", src, "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+    cmd += ["-i", src, "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "superfast", "-crf", "19",
             "-c:a", "aac", "-b:a", "160k", "-ar", str(SR), "-ac", "2", dst]
+    if not wait:
+        return subprocess.Popen(cmd)
     subprocess.run(cmd, check=True)
 
 

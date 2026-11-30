@@ -12,23 +12,30 @@ def signals(L):
             "top_wrist_y": np.minimum(y[:, 15], y[:, 16])}  # one-arm lifts: follow the working arm
 
 
-def find_reps(sig, pause_at, fps=30.0):
-    """Frames of the 'pause' extreme of each rep (e.g. lockout or bottom)."""
+def find_reps(sig, pause_at, fps=30.0, valid=None):
+    """Frames of the 'pause' extreme of each rep (e.g. lockout or bottom). Frames where valid is False
+    (foreshortened, overlay off) are never chosen."""
     n = len(sig)
     s = savgol_filter(sig, min(15, n - (1 - n % 2)), 2) if n >= 7 else sig
     x = -s if pause_at == "min" else s
     rng = np.percentile(s, 95) - np.percentile(s, 5)
     if rng <= 1e-6:
         return np.array([], int)
-    peaks, _ = find_peaks(x, prominence=0.35 * rng, distance=max(1, int(0.6 * fps)))
+    pad = int(0.3 * fps)  # lets a rep that peaks in the last (or first) frames count
+    xp = np.concatenate([np.full(pad, x.min()), x, np.full(pad, x.min())])
+    peaks, _ = find_peaks(xp, prominence=0.35 * rng, distance=max(1, int(0.6 * fps)))
+    peaks = np.clip(peaks - pad, 0, n - 1)
+    if valid is not None:
+        peaks = peaks[valid[peaks]]
     return peaks
 
 
 def choose_pauses(ai_pauses, peaks, fps=30.0, max_n=3, tol_s=0.6):
-    """Snap the plan's pause frames to real rep extremes; fall back to first / middle / last rep."""
-    peaks = list(peaks)
+    """Snap the plan's pause frames to real rep extremes; fall back to first / middle / last rep.
+    Never pause in the last half second (the end card follows)."""
+    peaks = [p for p in peaks]
     if not peaks:
-        return sorted(set(int(p) for p in ai_pauses))[:max_n]
+        return []
     snapped = []
     for p in ai_pauses:
         q = min(peaks, key=lambda k: abs(k - p))

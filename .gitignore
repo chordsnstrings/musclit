@@ -7,3 +7,5 @@ services/worker/fixtures/
 services/worker/out/
 *.pdf
 .env*
+services/worker/out_base/
+services/worker/out_new/

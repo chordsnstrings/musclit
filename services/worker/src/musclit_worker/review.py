@@ -1,0 +1,47 @@
+"""The pre-payment review: everything the trainer sees before paying, in plain words.
+
+Combines the free quality check, the exercise plan and the wrong-angle guard. "fail" means we can't make a good
+Reel from this clip (never charged); "warn" means it will work but could be cleaner (the trainer decides).
+"""
+from .qc import RULES
+from .templates import view_key
+
+NICE = {"side": "the side", "front": "the front", "back": "behind"}
+
+
+def review(analysis, plan, catalogue, templates, geo):
+    checks = [dict(c) for c in analysis["qc"]["checks"]]
+
+    def add(level, code, msg):
+        checks.append({"level": level, "code": code, "message": msg, "rule": RULES[code]})
+
+    ex = catalogue["exercises"].get(plan.exercise_id)
+    if not plan.is_fitness_clip:
+        add("fail", "not_fitness", "This doesn't look like an exercise video.")
+    elif ex is None:
+        add("fail", "unsupported_exercise", "We don't support this exercise yet. We've noted it so we can add it.")
+    if plan.multiple_exercises:
+        name = ex["name"] if ex else "one exercise"
+        add("warn", "multiple_exercises", f"This video has more than one exercise. Trim it to just the {name} for a cleaner Reel.")
+    if ex is not None:
+        view = geo["view"]
+        best = ex["views"][0]
+        primaries = [m.id for m in plan.muscles if m.role == "primary"]
+        drawable = [m for m in primaries if view in templates.get(m, {})]
+        if geo["foreshortened_share"] > 0.5:
+            add("fail", "foreshortened", f"You're facing towards the camera for most of the video, so the muscles can't be "
+                f"shown accurately. Film the {ex['name']} from {NICE[best]}.")
+        elif primaries and not drawable:
+            add("fail", "angle_unsupported", f"We can't show the main muscles from this angle. Film the {ex['name']} from "
+                f"{NICE[best]}.")
+        elif view not in ex["views"]:
+            add("warn", "angle", f"For the best result, film the {ex['name']} from {NICE[best]}. From {NICE[view]} some "
+                f"muscles are harder to show.")
+        elif geo["foreshortened_share"] > 0.15:
+            add("warn", "foreshortened", "In parts of the video you face the camera, so the overlay is left off there.")
+        if view_key(plan.camera_angle) != view:
+            add("info", "angle_disagree", f"Plan says {plan.camera_angle}, body points say {geo['camera_angle']}; using body points.")
+    levels = [c["level"] for c in checks]
+    verdict = "fail" if "fail" in levels else "warn" if "warn" in levels else "pass"
+    return {"verdict": verdict, "charge_allowed": verdict != "fail",
+            "checks": sorted(checks, key=lambda c: {"fail": 0, "warn": 1, "info": 2}[c["level"]])}

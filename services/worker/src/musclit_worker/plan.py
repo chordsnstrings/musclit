@@ -26,6 +26,7 @@ class Plan(BaseModel):
     pause_frames: list[int]
     caption: str
     hashtags: list[str]
+    multiple_exercises: bool = False
     source: str = "ai"
 
 
@@ -35,7 +36,7 @@ def schema(catalogue):
     return {
         "type": "object", "additionalProperties": False,
         "required": ["is_fitness_clip", "exercise_id", "display_name", "camera_angle", "confidence", "muscles",
-                     "pause_frames", "caption", "hashtags"],
+                     "pause_frames", "caption", "hashtags", "multiple_exercises"],
         "properties": {
             "is_fitness_clip": {"type": "boolean"},
             "exercise_id": {"type": "string", "enum": ex_ids},
@@ -50,6 +51,7 @@ def schema(catalogue):
             "pause_frames": {"type": "array", "items": {"type": "integer"}},
             "caption": {"type": "string"},
             "hashtags": {"type": "array", "items": {"type": "string"}},
+            "multiple_exercises": {"type": "boolean"},
         },
     }
 
@@ -59,7 +61,9 @@ You get a contact sheet (7 columns x 4 rows, each tile labelled with its frame n
 Pick the exercise from the catalogue (or "unknown"), the camera angle, the muscles that work (primary, secondary,
 assist) with a short plain-English coaching cue each, and 1-3 frame numbers where the video should pause (the
 catalogue says which extreme of the rep to pause on). Write a short caption and 5-8 hashtags. Set is_fitness_clip
-to false for anything that isn't someone exercising. confidence is 0-1 for the exercise choice."""
+to false for anything that isn't someone exercising. Set multiple_exercises to true if the clip shows more than one
+different exercise (warm-ups and set-up moves don't count); then describe the main one. confidence is 0-1 for the
+exercise choice."""
 
 
 def ai_plan(job_dir, catalogue, model=DEFAULT_MODEL):

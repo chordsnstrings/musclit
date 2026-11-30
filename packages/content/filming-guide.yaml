@@ -1,0 +1,83 @@
+# Filming guide: the single source for the in-app dos and don'ts (v0.2, updated from the pipeline test).
+# - `onboarding: true` rules are the swipeable cards shown once before the first upload; all rules live under "How to film".
+# - `checked_by` lists the quality-check / review codes that enforce the rule. Each failed check shows its rule's
+#   photo, so the trainer sees exactly what to change.
+# - Photos are CC0 only (CLAUDE.md). The spec's Unsplash examples are replaced; see `photos` at the bottom.
+version: "0.2"
+intro: A well-filmed clip is what makes the overlay accurate. A minute of setup saves a re-shoot.
+
+rules:
+  - id: vertical
+    onboarding: true
+    title: Film upright, phone on a stand
+    do: Prop the phone upright (9:16) on a tripod or a stable surface at hip to chest height, 2 to 3 m away.
+    dont: Don't film sideways, hand-hold the phone, or put it on the floor.
+    checked_by: [landscape, shake]
+  - id: whole_body
+    onboarding: true
+    title: Whole body in the frame
+    do: Head to feet in view the whole time, with a little space around you.
+    dont: Don't let your feet, head or hands leave the frame.
+    checked_by: [framing, no_person]
+  - id: headroom
+    onboarding: false
+    title: Room above your head
+    do: For overhead lifts, leave space above your head so the weight stays in the video at the top.
+    dont: Don't let the kettlebell or bar go out of the top of the frame.
+    checked_by: [headroom]
+  - id: angle
+    onboarding: true
+    title: Film from the right side
+    do: Side-on for squats, deadlifts, swings, hip hinges, push-ups, bench press and lunges. From behind for pull-ups, pulldowns and rows. From the front for curls and presses.
+    dont: Don't film floor exercises head-on. If you face the camera in a push-up, the muscles can't be shown.
+    note: The app checks the angle before you pay and tells you if another angle would work better.
+    by_view_from_catalogue: true   # the app lists exercises per view from packages/catalogue/catalogue.yaml
+    checked_by: [angle, angle_unsupported, foreshortened]
+  - id: one_exercise
+    onboarding: true
+    title: One exercise, 2 to 5 clean reps
+    do: One exercise per clip. 2 to 5 full-range reps at a steady tempo. Start and finish standing still.
+    dont: Don't include warm-ups, set-up or a second exercise. Trim them before uploading.
+    checked_by: [multiple_exercises, too_short, not_fitness]
+  - id: clean_reps
+    onboarding: false
+    title: Keep it short
+    do: 15 to 30 seconds is ideal. It makes a punchier Reel and it's ready faster. 60 seconds maximum.
+    dont: Don't upload long sets; trim to your best reps.
+    checked_by: [too_long, long]
+  - id: clear_view
+    onboarding: false
+    title: Nothing in the way
+    do: A clear line from the phone to your whole body.
+    dont: No plates, racks, benches or machine frames between the camera and you.
+    checked_by: [tracking]
+  - id: clothes
+    onboarding: false
+    title: Fitted clothes
+    do: Fitted clothes or shirtless, so your body shape shows.
+    dont: No baggy hoodies or loose tops.
+    checked_by: [tracking]
+  - id: light
+    onboarding: false
+    title: Light on you
+    do: Even light falling on you. In a dim gym, stand where the light is best.
+    dont: Don't film with a bright window or lamp behind you.
+    checked_by: [dark, backlight]
+  - id: one_person
+    onboarding: false
+    title: Just you
+    do: Only the person exercising in the frame.
+    dont: No training partners or people walking through.
+    checked_by: [people]
+  - id: quality
+    onboarding: false
+    title: 1080p at 30 fps
+    do: Set the phone camera to 1080p at 30 fps.
+    dont: 4K or 60 fps files are bigger, slower to upload, and often go over the 200 MB limit.
+    checked_by: []
+
+photos:
+  rule: Every photo is CC0 or Public Domain Mark, logged in media/LICENSES.csv. No Unsplash, Pexels or Pixabay.
+  needed: One "do" and one "don't" photo per onboarding rule (8 photos), then the rest.
+  note: The draft sheet from the pipeline test (services/worker/out_new/guide_draft.jpg) uses uploader-asserted public-domain
+    fixture frames of an identifiable person. It's for review only, not for the app.

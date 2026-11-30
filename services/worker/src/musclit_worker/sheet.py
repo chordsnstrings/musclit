@@ -33,6 +33,23 @@ def contact_sheet(video, n_frames, out, cols=7, rows=4, tw=220):
     return idx.tolist()
 
 
+def sheet_from_tiles(tiles, factor, out, cols=7, rows=4):
+    """Contact sheet from tiles kept during pose tracking (no second decode). Labels use 30 fps frame numbers."""
+    keys = sorted(tiles)[: cols * rows]
+    th, tw = tiles[keys[0]].shape[:2]
+    sheet = np.zeros((rows * th, cols * tw, 3), np.uint8)
+    frames = []
+    for k, i in enumerate(keys):
+        r, c = divmod(k, cols)
+        sheet[r * th:(r + 1) * th, c * tw:(c + 1) * tw] = tiles[i]
+        fi = int(round(i * factor))
+        frames.append(fi)
+        for col, wgt in (((0, 0, 0), 4), ((255, 255, 255), 1)):
+            cv2.putText(sheet, f"f{fi}", (c * tw + 6, r * th + 24), cv2.FONT_HERSHEY_SIMPLEX, 0.6, col, wgt, cv2.LINE_AA)
+    cv2.imwrite(out, sheet, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    return frames
+
+
 def curves(L, out_png, fps=30.0, n_points=60):
     sig = signals(L)
     T = len(L)
