@@ -1,6 +1,6 @@
 # Musclit: Build Plan
 
-Draft v1 · 30 Nov 2026. **What** we build is in `CLAUDE.md`, a condensed version of the scope PDF. This file covers **how** we build it, in what order, and what is still waiting on a decision.
+Draft v2 · 30 Nov 2026. **What** we build is in `CLAUDE.md`, a condensed version of the scope PDF. This file covers **how** we build it, in what order, and what is still waiting on a decision.
 Status key: **Decided** = settled · **Proposed** = default we'll use unless you say otherwise · **Blocked** = needs input from you.
 
 ---
@@ -12,18 +12,18 @@ Status key: **Decided** = settled · **Proposed** = default we'll use unless you
 | D1 | Monorepo: pnpm workspaces and Turborepo for TypeScript, uv for Python | One repo, cached builds, shared contracts | Proposed |
 | D2 | Web: Next.js (App Router, standalone output), strict TypeScript, Tailwind, shadcn/ui | Matches the spec; standalone output runs in Docker or on App Platform | Decided |
 | D3 | Postgres with Drizzle ORM and drizzle-kit migrations; the schema lives in `packages/db` | Typed SQL with plain migrations the Python worker can also read | Proposed |
-| D4 | Auth: **Better Auth** on our own Postgres (email/password, verification, reset, rate limiting, TOTP 2FA, admin role) | The spec offered Supabase Auth or Auth.js. Auth.js credentials login has no built-in verification or reset and only supports JWT sessions. Supabase adds a second vendor and database. Better Auth covers every requirement out of the box | **Proposed: please confirm** |
+| D4 | Auth: **Better Auth** on our own Postgres (email/password, 6-digit email codes for verification and reset, rate limiting, TOTP 2FA, admin role) | The spec offered Supabase Auth or Auth.js. Auth.js credentials login has no built-in verification or reset and only supports JWT sessions. Supabase adds a second vendor and database. Better Auth covers every requirement out of the box, including the email-code flow that iOS PWAs need (D27) | **Proposed: please confirm** |
 | D5 | BullMQ on Valkey. TypeScript adds jobs with `bullmq` (npm) and the Python worker consumes them with `bullmq` (PyPI). Queues: `analyse`, `render`, `ops` | One queue system across both languages | Decided |
 | D6 | Cross-language contracts: Zod schemas in `packages/contracts`, exported to JSON Schema, then to Pydantic models (datamodel-code-generator). CI fails if they drift | Job payloads, the AI plan and style configs are defined once | Proposed |
 | D7 | The worker writes only job status, progress, artefact keys and costs to Postgres. **All credit, money and email logic lives in TypeScript** (the ops worker). The worker emits `job.finished` / `job.failed` events onto the `ops` queue | Money logic stays in one place | Proposed |
 | D8 | **Two-phase pipeline.** `analyse` runs before payment: probe, quality check, pose, AI plan, reps, preview assets. `render` runs after payment and reuses the analysis output | Payment happens after review, so analysis must finish first | Decided |
 | D9 | Cards and text are **HTML/CSS (Mustache) templates shared by the web preview and the worker**. The worker rasterises each distinct card to a transparent PNG once, using headless Chromium (Playwright), then composites it | Preview and output come from the same source, so they always match | Proposed |
 | D10 | Muscle overlays are drawn per frame in Python (NumPy/OpenCV) from templates anchored to pose landmarks | They have to follow the body every frame | Proposed |
-| D11 | Live preview is composed in the browser from the frame JPEG, one overlay PNG per muscle, the card HTML and the logo | Toggles update instantly with no worker round trip | Proposed |
+| D11 | Live preview is composed in the browser. The worker supplies small JPEGs of the frames around each pause plus the landmarks; the TypeScript template evaluator (golden-tested against the Python one) draws the muscle overlays on a canvas; card HTML and logo go on top | Toggles and pause nudges update instantly with no worker round trip, even on a phone | Proposed |
 | D12 | AI: Anthropic Python SDK. `claude-haiku-5-5` (effort `low`, structured output through `output_config.format`); fallback `claude-sonnet-5-5`. Muscle and exercise enums are constrained to our catalogue | Matches the spec; the output always maps to a template | Decided |
 | D13 | The same single AI call also returns a fitness-content check (abuse filter) and the caption and hashtags | Keeps it to one call per video | Proposed |
 | D14 | Progress updates: the browser polls the job row every 2 s. No websockets | Simple, and works on every hosting stage | Proposed |
-| D15 | `musclit.com` = marketing site (Astro, static) · `app.musclit.com` = web app · `staging.app.musclit.com` | Keeps the static site separate from the app | **Blocked: domain** |
+| D15 | `musclit.com` = marketing site (Astro, static) · `app.musclit.com` = the installable PWA · `staging.app.musclit.com` | Keeps the static site separate; the PWA's scope is the whole app origin | **Blocked: domain** |
 | D16 | Infrastructure as code: Terraform (DigitalOcean provider) for VPC, Droplets, PG, Valkey, Spaces, firewall, DNS and monitoring. App Platform from an app spec via `doctl`. Terraform state in a private Spaces bucket | Repeatable, reviewable infrastructure | Proposed |
 | D17 | Stage-1 deploys are **pull-based**: GitHub Actions pushes images to DOCR; a systemd timer on the Droplet pulls the `prod` tag, runs migrations, runs `compose up -d`, health-checks, and rolls back on failure. No inbound SSH | Meets the spec's security rules on a single box | Proposed |
 | D18 | **Media: CC0 only** (§11) | Your rule | Decided |
@@ -31,7 +31,15 @@ Status key: **Decided** = settled · **Proposed** = default we'll use unless you
 | D20 | Email: Resend, with React Email templates (TypeScript) | Spec | Decided |
 | D21 | Error tracking: Sentry free tier for web and worker | Faster debugging of failed renders | Proposed: optional |
 | D22 | Output: 1080×1920 H.264 High, yuv420p, 30 fps CFR, ~10 Mbps, AAC 128k 48 kHz, faststart. Input that isn't 9:16 is scaled to fit and **padded with the style's background colour** (never cropped or blurred). HDR (HLG/PQ) is tone-mapped to BT.709 | Instagram-safe. "Footage never altered" rules out cropping and blur | Proposed |
-| D23 | Consumer web app first; the B2B API comes later | Follows the spec's MVP table | **Proposed: please confirm** |
+| D23 | **Consumer only.** No B2B API, team seats or white-label | Your decision | Decided |
+| D24 | **Mobile-first PWA** for trainers who aren't technical: `app/manifest.ts` (standalone, portrait, maskable icons, screenshots), Serwist service worker (caches the app shell and guide images, offline page, "update ready" toast), iOS meta tags and splash images | Installs from the browser with no app store and feels like a native app | Decided |
+| D25 | **Our own install overlay** for iOS, Android, in-app browsers and desktop (§7.2) | Android has a native prompt; iOS and in-app browsers need guided steps | Decided |
+| D26 | Plain-language UX rules (§7.1): one main action per screen, "Reels left" instead of credits, "Making your Reel" instead of render, 48 px tap targets, WCAG 2.2 AA. Usability test with 5 trainers before the beta | The users are trainers, not tech people | Decided |
+| D27 | Email verification and password reset by a **6-digit code typed in the app**, with the link as a backup. Correct `autocomplete` attributes so password managers and code autofill work | On iOS an installed PWA doesn't share its login with Safari, and email links open in Safari, so links alone strand users | Proposed |
+| D28 | **Stripe Embedded Checkout** (`ui_mode: embedded`) inside the app, with Apple Pay and Google Pay. The Customer Portal stays a redirect (rarely used) | Keeps payment inside the installed app; a redirect breaks out of iOS standalone mode | Proposed |
+| D29 | **"Save to Photos / Share"** through the Web Share API with the MP4 file (lands in Photos or straight in Instagram), plus one-tap "Copy caption". A plain download is the fallback | On iOS a download goes to Files, not Photos, and trainers post from Photos | Proposed |
+| D30 | **Web Push "Your Reel is ready"** (installed PWA on iOS 16.4+, any Android). Permission is asked only after the first "Make my Reel" tap; an email is always sent too | Faster than email for a 2-minute wait | Proposed |
+| D31 | **Resumable multipart uploads** (presigned part URLs, progress, auto-retry, resume after the app was in the background) plus a screen wake lock while uploading | Phone uploads over mobile data get interrupted | Proposed |
 
 ---
 
@@ -39,7 +47,7 @@ Status key: **Decided** = settled · **Proposed** = default we'll use unless you
 
 ```
 apps/
-  web/            Next.js: user app, /admin, API routes, Stripe webhook
+  web/            Next.js PWA: mobile-first user app, manifest + service worker, /admin, API routes, Stripe webhook
   ops/            Node BullMQ worker: emails, credit release, Stripe fee backfill, alerts, cleanup crons
   site/           Astro marketing site (static)
 services/
@@ -79,6 +87,8 @@ Local development: `docker compose -f infra/compose/dev.yml up` starts Postgres,
 - **stripe_events:** `id` (evt_…, primary key), `type`, `received_at`, `processed_at`, `error`. Provides webhook idempotency.
 - **Costs:** `job_costs` (job, item: ai|compute|storage|bandwidth|stripe_fee|fixed_share, qty, unit, usd, meta), `model_prices` (model, effective_from, input/output/cache-write/cache-read $ per MTok), `infra_rates` (resource, effective_from, $ per unit), `fixed_costs` (month, item, usd).
 - **audit_log:** `actor_id`, `action`, `target`, `before`, `after`, `created_at`.
+- **push_subscriptions:** `user_id`, `endpoint`, `p256dh`, `auth`, `user_agent`, `created_at`.
+- **ux_events:** `user_id`, `name` (install_shown, install_accepted, install_dismissed, first_standalone_open, upload_started, upload_failed, …), `props`, `created_at`. Feeds an onboarding and install funnel in admin.
 - **Kept out of the DB:** the exercise/muscle catalogue, templates and styles live as versioned files in the repo, and jobs store their ids plus `catalogue_version`. Rate-limit counters live in Valkey.
 
 **Credit algorithm (in `packages/billing`, inside one transaction):**
@@ -163,25 +173,74 @@ Watchdogs (ops cron): a job stuck in `analysing` for over 10 min or `rendering` 
 
 ---
 
-## 7. Web app
-**Pages:** `/login` `/signup` `/verify-email` `/forgot` `/reset` · `/app` (credit balance, recent Reels, New Reel) · `/app/new` (filming guide gate, then uploader) · `/app/jobs/[id]`, which changes with the job's state:
-- progress while analysing
-- a QC fail reason, or a warning to confirm
-- the **review editor**: rename the exercise, toggle muscles, nudge pauses on a scrubber, pick a style with a live preview, logo and audio toggles
-- pay, or spend a credit
-- render progress
-- when done: player, download, copy caption, and a note on when it expires
+## 7. Web app (consumer, mobile-first PWA)
 
-Also `/app/billing` (balance by lot, buy single/batch/plan, Customer Portal, history) · `/app/settings` (profile, password, logo upload and corner, delete account) · `/app/how-to-film` · `/terms` `/privacy` `/content-policy`.
+### 7.1 UX rules (trainers, not tech people)
+- Phone first; desktop works too. One main action per screen, with a big button within thumb reach at the bottom.
+- Plain words: "Reels left" (never "credits"), "Making your Reel…" (never "rendering"), "Checking your video" (never "QC"). No settings the user has to understand.
+- Good defaults so most people just tap **Looks good**: exercise, muscles, pauses, last-used style and logo are all preselected. Editing sits behind **Change**.
+- Every error says what happened and how to fix it, with a photo from the filming guide ("Your feet are cut off. Step back so your whole body fits.").
+- 48 px tap targets, text that follows the phone's font size, WCAG 2.2 AA contrast, usable one-handed. Choices are remembered (style, logo corner, sound).
 
-**API (route handlers):** `/api/auth/*`, `POST /api/uploads`, `POST /api/jobs/:id/uploaded`, `GET /api/jobs[/:id]`, `PATCH /api/jobs/:id/plan`, `POST /api/jobs/:id/continue`, `POST /api/jobs/:id/render`, `GET /api/jobs/:id/download`, `POST /api/billing/checkout`, `POST /api/billing/portal`, `POST /api/stripe/webhook`, `POST /api/logo`, `/api/admin/*`, `GET /api/health`.
-- `POST /api/uploads` returns a presigned **POST** with `content-length-range` up to 200 MB.
+### 7.2 Install overlay
+Never shown inside the installed app (`display-mode: standalone` / `navigator.standalone`).
+
+| Where the user is | What they see |
+|---|---|
+| Android: Chrome, Edge, Samsung Internet | A bottom sheet with the app icon, "Add Musclit to your home screen. No app store needed." and one **Install** button, which fires the saved `beforeinstallprompt`. Afterwards: "Done! Open Musclit from your home screen." |
+| Android browser without the prompt (Firefox, or the prompt already used) | The same sheet with 2 illustrated steps: ⋮ menu → **Install app** / **Add to Home screen** |
+| iPhone/iPad: Safari, or Chrome/Edge on iOS 16.4+ | A sheet with 2 illustrated steps: tap **Share** (drawn as it looks) → **Add to Home Screen**. An animated arrow points to where Share sits in that browser (bottom bar in iPhone Safari, top on iPad and in Chrome) |
+| Instagram, Facebook, TikTok and other in-app browsers | Nothing can be installed there and logins don't carry over. Before sign-up, show "Open in Safari/Chrome to get the app" with steps (••• → Open in browser), a **Copy link** button, and on Android a button that opens Chrome directly (`intent://`) |
+| Desktop Chrome/Edge | A small **Install app** button in the header, no overlay. Desktop Safari: steps in Help |
+
+- **When:** once on the welcome screen ("Not now" allowed), again after the first Reel is saved, then at most once every 7 days after a dismissal. Always available under Menu → **Install app**.
+- **iOS quirk:** the installed app keeps its own login, separate from Safari. Its first screen says "Welcome! Log in once to finish setup", and the password manager autofills it. Email codes (D27) mean nobody bounces between Safari and the app.
+- **Measured:** install shown, accepted and dismissed, plus the first launch from the home screen (`ux_events`).
+
+### 7.3 Screens
+- **Welcome / Sign up / Log in / Enter code / Forgot password.**
+- **Home** (`/app`): "Reels left: 7", a big **New Reel** button, recent Reels.
+- **New Reel** (`/app/new`):
+  - The first time, the filming guide: 3 swipeable cards with CC0 photos, ticked once with "Got it". One tip: film in 1080p at 30 fps, because 4K files go over 200 MB.
+  - **Choose video** opens the camera roll or the camera (`<input type="file" accept="video/*">`).
+  - Upload progress with "Keep Musclit open". If interrupted, it resumes.
+- **Reel** (`/app/reels/[id]`) changes with the state:
+  - "Checking your video…" with friendly stage names.
+  - If the check fails: the reason, the fix and a photo, plus **Try another video**. If it's borderline: the warning plus **Continue anyway**.
+  - **Check and choose:**
+    - "We found: Lat Pulldown. Working: Lats, Biceps."
+    - Muscles as chips you tap on or off.
+    - Pause points moved with **Earlier / Later** buttons (no timeline scrubbing).
+    - Styles as swipeable preview cards, with logo and sound toggles.
+    - A big **Make my Reel** button. It spends a Reel, or opens payment inside the app if none are left.
+  - "Making your Reel…" with stages. Safe to leave: a push notification and an email arrive when it's ready.
+  - **Done:** player, **Save to Photos / Share** (share sheet to Photos or Instagram), **Copy caption**, Download, and "Available until 7 Dec".
+- **Buy Reels** (`/app/buy`): 1 Reel $2 · 90 Reels $135 ($1.50 each) · Monthly, 10 Reels for $19.99. Paid inside the app with Apple Pay, Google Pay or card. **Manage plan** opens the Stripe portal.
+- **Settings:** name, password, logo (upload and corner), notifications, install app, delete account. **Help:** how to film, FAQ, contact. Plus `/terms`, `/privacy`, `/content-policy`.
+
+### 7.4 PWA plumbing
+- **Manifest:** `name`/`short_name` "Musclit", `id` and `start_url` `/app`, `scope` `/`, `display: standalone`, `orientation: portrait`, theme and background colours, 192/512 px and maskable icons, and `screenshots` (for the richer Android install sheet).
+- **iOS extras:** `apple-touch-icon`, the `apple-mobile-web-app-*` meta tags, and startup images generated from our own logo.
+- **Service worker (Serwist):**
+  - precache the app shell
+  - cache guide images (stale-while-revalidate)
+  - API calls and uploads go to the network only
+  - an offline page
+  - a "New version ready, tap to refresh" toast
+  - the push handler
+- **Web Push:** VAPID keys (kept secret), `web-push` in the ops worker, and the `push_subscriptions` table. Tapping the notification opens that Reel.
+- **Returning to the app:** on `visibilitychange`, refresh the Reel's status and the Reels left, so the screen is current after payment, push or switching apps.
+
+### 7.5 API and limits
+
+**API (route handlers):** `/api/auth/*`, `POST /api/uploads`, `POST /api/jobs/:id/uploaded`, `GET /api/jobs[/:id]`, `PATCH /api/jobs/:id/plan`, `POST /api/jobs/:id/continue`, `POST /api/jobs/:id/render`, `GET /api/jobs/:id/download`, `POST /api/billing/checkout`, `POST /api/billing/portal`, `POST /api/stripe/webhook`, `POST /api/logo`, `POST /api/push/subscribe`, `POST /api/events`, `/api/admin/*`, `GET /api/health`.
+- `POST /api/uploads` starts a multipart upload and returns presigned part URLs (10 MB parts, up to 200 MB). The client keeps the upload state in IndexedDB so it can resume.
 - `POST /api/jobs/:id/uploaded` does a HEAD check, then enqueues `analyse`.
-- `POST /api/jobs/:id/render` spends a credit, or returns a Checkout URL if the user has none.
+- `POST /api/jobs/:id/render` spends a credit, or returns an Embedded Checkout client secret if the user has none.
 - `GET /api/jobs/:id/download` returns a short-lived signed URL.
 - `POST /api/logo`: PNG or SVG; SVGs are rasterised to PNG on upload.
 
-**Upload checks:** the browser pre-checks type, size and duration from the `<video>` metadata. The server checks again with ffprobe.
+**Upload checks:** the browser pre-checks type, size and duration from the `<video>` metadata, and the server checks again with ffprobe. A file over 200 MB gets a plain message: "This video is too big. Film in 1080p or trim it."
 
 **Rate limits (Valkey):**
 - Analyses: 5 a day for accounts that have never bought anything, 30 a day after a purchase, and 2 at a time.
@@ -194,7 +253,9 @@ Also `/app/billing` (balance by lot, buy single/batch/plan, Customer Portal, his
 
 ## 8. Billing (Stripe)
 - **Setup** (`scripts/stripe/setup.ts`, idempotent by lookup keys): product "Reel render" with prices `single_2usd` and `batch_90_135usd`; product "Monthly plan" with price `monthly_10_1999usd`. Customer Portal allows cancel at period end, card updates and invoices.
-- **Checkout:** `payment` mode for single and batch, `subscription` mode for the plan, with `client_reference_id` = user id, `metadata.job_id` for singles, and `automatic_tax` once the selling entity is registered.
+- **Checkout:** Embedded Checkout (`ui_mode: embedded`, D28) shown inside the app. `payment` mode for single and batch, `subscription` mode for the plan, with `client_reference_id` = user id, `metadata.job_id` for singles, and `automatic_tax` once the selling entity is registered.
+- **Apple Pay:** register the app domain for Apple Pay in Stripe.
+- **Return page:** works even without a session (it just says "Payment received"), and the app picks up the new Reels by polling.
 
 | Event | Handling |
 |---|---|
@@ -306,7 +367,9 @@ Also `/app/billing` (balance by lot, buy single/batch/plan, Customer Portal, his
 | Python unit and golden | pytest | probe/QC verdicts, rep detection on fixtures (count, pause frame ±5), template evaluator (golden, same as TypeScript), audio loudness |
 | Visual | worker snapshot + SSIM | 8 styles × fixed frame; the no-overlap rule |
 | AI eval | `services/worker/eval` | 60+ labelled clips; exercise accuracy, muscle recall, pause accuracy, cost per clip; run on any prompt, model or catalogue change |
-| E2E | Playwright, one spec per flow | sign-up and verify · upload, analyse, review · pay (Stripe test), render, download · billing (batch, subscribe, portal) · admin 2FA |
+| E2E | Playwright with iPhone and Pixel emulation, one spec per flow | sign-up with code · upload, analyse, Check and choose · pay (Stripe test), render, save · Buy Reels (batch, subscribe, portal) · install overlay per platform (user-agent emulation) · admin 2FA |
+| Devices (manual, each milestone) | Real phones | iPhone Safari and the installed app (current and previous iOS), Android Chrome and the installed app, Samsung Internet, Instagram's in-app browser. For each: install, sign up with a code, upload over 4G, pay with Apple/Google Pay, push, Save to Photos |
+| Usability | 5 trainers, think-aloud sessions | Each makes a first Reel without help in under 5 minutes |
 | Gate | Stripe test mode + Test Clocks | §8 checklist; **the paid beta doesn't open until it's green** |
 
 Each change runs targeted checks only (the touched packages plus that flow's e2e spec). A full run happens at each milestone.
@@ -322,11 +385,11 @@ No prototype is in the repo, so this assumes building the worker from scratch: a
 | M0 | Foundations (days 1–3) | Monorepo, CI, contracts pipeline, dev compose, Terraform skeleton, CC0 manifest check, first fixtures sourced | CI green; `pnpm dev` and the worker run locally |
 | M1 | Pipeline CLI (weeks 1–2) | `musclit render clip.mp4 --style archive` end to end: probe, QC, pose, AI plan, reps, 3 exercises' templates, card renderer, compositor, audio | Lat-pulldown fixture produces a Reel that meets every style rule; ≤120 s on 2 vCPU |
 | M2 | Library and styles (weeks 2–3) | 20-exercise catalogue, about 60 templates via the editor, all 8 styles, placement solver, eval harness, visual snapshots | Eval targets met (§5); no-overlap tests green |
-| M3 | Web app core (weeks 3–4) | Auth (verification, reset, rate limits), dashboard, guide gate, upload, analyse with progress, QC screens, review editor with live preview, logo settings | E2E: sign-up through to the review screen |
-| M4 | Render flow (week 4) | Render queue wiring, progress, done email, download, caption, expiry, ops worker, failure releases the credit | E2E: review, render, download (free admin credit) |
-| M5 | Billing (week 5) | Stripe setup script, Checkout ×3, webhooks, ledger, Customer Portal, billing page | **Gate (§8) green** |
+| M3 | PWA core (weeks 3–4) | PWA shell (manifest, service worker, icons), install overlay, auth with email codes, home, filming guide, resumable upload, checking screens, Check and choose with live preview, logo settings | E2E on iPhone and Pixel emulation, sign-up through Check and choose; installs on real iOS and Android phones |
+| M4 | Render flow (week 4) | Render queue wiring, progress, push + email when ready, Save to Photos / Share, Copy caption, expiry, ops worker, failure releases the credit | E2E from Check and choose to a saved Reel; **5 trainers each make a first Reel without help in under 5 min** |
+| M5 | Billing (week 5) | Stripe setup script, Embedded Checkout ×3 with Apple Pay / Google Pay, webhooks, ledger, Customer Portal, Buy Reels page | **Gate (§8) green** |
 | M6 | Admin and costs (weeks 5–6) | All admin pages, cost capture, P&L cash/earned, alerts, audit log, enforced 2FA, CSV export | Cost per video visible and within 10% of a hand calculation |
-| M7 | Production stage 1 (week 6) | Terraform prod, DNS, Resend domain, Stripe live, monitoring, backups with restore drill, Terms/Privacy/content policy | Smoke test passes in production |
+| M7 | Production stage 1 (week 6) | Terraform prod, DNS, Resend domain, Stripe live, Apple Pay domain, VAPID keys, monitoring, backups with restore drill, Terms/Privacy/content policy | Smoke test passes in production |
 | M8 | Paid beta (weeks 6–7) | 20 coaches, feedback form, unsupported-exercise log, accuracy fixes | Coach-reported wrong overlays under 5% of Reels |
 | M9 | Marketing site and launch (weeks 7–8) | Content pipeline, 55 pages, deploy, GSC/Bing submissions | Public launch |
 
@@ -336,7 +399,7 @@ No prototype is in the repo, so this assumes building the worker from scratch: a
 
 | When | Item |
 |---|---|
-| Now | Does the prototype exist? If so, share the code · confirm **D4 Better Auth** and **D23 consumer-first** · OK to **self-film CC0 fixture clips** where no CC0 footage exists |
+| Now | Does the prototype exist? If so, share the code · confirm **D4 Better Auth** · OK to **self-film CC0 fixture clips** where no CC0 footage exists |
 | M1 | Anthropic API key (requested through a secure form; never pasted in chat) |
 | M3 | Domain (D15) · Resend account/API key |
 | M5 | Stripe account; test keys first, live keys after the **selling entity** is settled (VAT, Stripe Tax, price display incl/excl VAT) |
@@ -355,4 +418,6 @@ No prototype is in the repo, so this assumes building the worker from scratch: a
 | Chromium in the worker (memory, startup) | One persistent browser per worker, only a few screenshots per job |
 | Haiku vision misreads an exercise | Catalogue-constrained enums, confidence-based Sonnet fallback, a review step, and the eval run on every change |
 | Live Stripe blocked on the entity/VAT decision | Build and test everything in test mode; going live is a configuration flip |
+| iOS PWA limits: no install prompt, a login separate from Safari, uploads pause in the background, push only once installed | Guided install overlay, email codes, resumable uploads with a wake lock, email alongside push |
+| Trainers arrive from Instagram's in-app browser, where nothing installs and logins don't carry over | Detect it and send them to Safari/Chrome before sign-up |
 | Free analyses get abused | Per-account rate limits, QC runs before the AI call, email verification required before uploading |

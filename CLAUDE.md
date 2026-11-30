@@ -1,15 +1,16 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
-Build plan, decision log (D1–D23) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+Build plan, decision log (D1–D31) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
 
 ## Standing rules
+- **UX: built for trainers, not tech people.** Consumer only. A mobile-first installable PWA with an install overlay for iOS and Android. Plain words ("Reels left", not credits), one main action per screen, good defaults (`docs/PLAN.md` §7).
 - **Media: CC0 only.** Every third-party photo, video or graphic must be CC0 1.0 or Public Domain Mark (Openverse or Wikimedia Commons, checked per file). Unsplash, Pexels and Pixabay are *not* CC0 and must not be used. Media we create ourselves is dedicated CC0. Every file goes in `media/LICENSES.csv`; CI enforces this.
 - Fonts: SIL OFL only. No secrets in the repo, ever.
 
 ## Product
 A web app that turns a raw gym clip into a 1080×1920 Instagram Reel with tracked red muscle overlays, freeze-frame pauses at rep bottoms, cards and labels, and a suggested caption with hashtags. Target: about 2 min and under $0.05 of compute per video.
-- Users: personal trainers, gym owners, fitness creators, coaching apps.
+- Users: personal trainers (also gym owners and fitness creators), mostly on their phones and not technical. **Consumer only: no B2B API, team seats or white-label.**
 - Why they pay: doing this by hand takes 30–60 min per clip.
 - Name: Musclit (backups RepLens, FormLit; avoid "Flex"). Domain and UAE trademark still to check.
 
@@ -29,7 +30,7 @@ A web app that turns a raw gym clip into a 1080×1920 Instagram Reel with tracke
 | Overlays | 8 styles (muscle overlays, cards, end summary) | Front/side maps, 3D anatomy |
 | Branding | Never a watermark; optional logo (PNG/SVG), choose a corner, toggle per video | Own colours and fonts |
 | Output | 1080×1920 MP4 + caption + hashtags | 1:1, 16:9, direct posting to IG/TikTok |
-| Billing | Stripe: single, 90-video batch, monthly plan | Team seats, white-label API |
+| Billing | Stripe: single, 90-video batch, monthly plan | (none: consumer only) |
 | Language | English | Arabic, others |
 
 ## Design styles (8, all the same price)
@@ -49,11 +50,11 @@ Hard rules for every style:
 - **Credits never expire**, even after the plan is cancelled. Stripe Customer Portal handles self-service. Stripe Tax for UAE VAT.
 
 ## Architecture
-- Web and API: Next.js, React, TypeScript. Covers upload, review, download, auth, jobs, credits and Stripe webhooks. Email through Resend.
+- Web and API: Next.js, React, TypeScript, delivered as an installable PWA. Covers upload, review, download, auth, jobs, credits and Stripe webhooks. Email through Resend, plus Web Push.
 - Render worker: Python, MediaPipe and ffmpeg, on CPU machines. The browser never touches video.
 - Job queue: BullMQ on Valkey/Redis, one job per video. Data: Postgres. Storage: DO Spaces (signed uploads).
 - Claude: one vision call per video. Default `claude-haiku-5-5`, with `claude-sonnet-5-5` as the fallback when confidence is low.
-- Auth: email and password with verification, password reset and login rate limiting. Supabase Auth or Auth.js (undecided).
+- Auth: email and password with verification, password reset and login rate limiting. Verification and reset use 6-digit codes. Better Auth proposed (D4) instead of Supabase Auth or Auth.js.
 
 ## Processing pipeline (one Python worker, 6 stages)
 1. Probe and normalise: ffprobe, then ffmpeg to 30 fps H.264. Reject clips over 60 s.
@@ -89,7 +90,6 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 
 ## Open questions (from the spec)
 - Which entity sells this, and through which Stripe account (VAT, Stripe Tax)?
-- B2C creators first, or B2B gyms and coaching apps through an API?
 - Brand name and domain.
 
 ## Spec gaps found on review (decide before building)
