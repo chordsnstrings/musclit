@@ -46,7 +46,8 @@ def walkthrough(ex_id):
               "why": fill(s["why"], v), "media": [fill(m, v) for m in s.get("media", [])], "once": s.get("once", False)}
              for i, s in enumerate(w["steps"])]
     return {"title": fill(w["title"], v), "intro": w["intro"], "steps": steps,
-            "checklist": [fill(c, v) for c in w["checklist"]], "expectations": w["expectations"], "values": v}
+            "checklist_title": w["checklist_title"], "checklist": [fill(c, v) for c in w["checklist"]],
+            "expectations": w["expectations"], "values": v}
 
 
 def doc():
@@ -62,7 +63,7 @@ def doc():
     for ex_id in cat["exercises"]:
         s = walkthrough(ex_id)["steps"][2]
         lines.append(f"| {cat['exercises'][ex_id]['name']} | {s['say']} _Why:_ {s['why']} |")
-    lines += ["", "## Checklist (always shown before \"Choose video\")", ""] + [f"- {c}" for c in first["checklist"]]
+    lines += ["", f"## {first['checklist_title']} (always shown before the file picker)", ""] + [f"- {c}" for c in first["checklist"]]
     lines += ["", "## What we can and can't fix", ""] + [f"- {e}" for e in first["expectations"]] + [""]
     (ROOT / "docs/filming-walkthrough.md").write_text("\n".join(lines))
     print("docs/filming-walkthrough.md")
@@ -103,25 +104,26 @@ def mock(ex_id, out_dir):
     film = cat["exercises"][ex_id]["filming"]
     photos = ""
     if v["photo"]:
-        photos += f'<div class="frame" style="flex:1">{_img(v["photo"], "100%")}</div>'
+        photos += f'<div class="frame" style="flex:1;height:250px">{_img(v["photo"], "100%;height:100%;object-fit:cover")}</div>'
     if v["dont_photo"]:
-        photos += f'<div class="frame bad" style="flex:1">{_img(v["dont_photo"], "100%")}</div>'
+        photos += f'<div class="frame bad" style="flex:1;height:250px">{_img(v["dont_photo"], "100%;height:100%;object-fit:cover")}</div>'
     s2 = (f'<div id="card"><p class="muted">Step 1 of 2</p><h1>{v["exercise"]}</h1>'
           f'<div class="tag">{guide["walkthrough"]["phrases"]["view_short"][film["view"]]} · phone {v["height_short"]}</div>'
           f'{_img(f"media/guide/exercises/{ex_id}.png", "100%")}<div class="row" style="margin-top:14px">{photos}</div>'
-          f'<p style="margin-top:14px">{v["tip"]}</p><div class="btn">Set up my shot</div></div>')
+          f'<p style="margin-top:12px">{v["tip"]}</p><div class="btn" style="bottom:108px;background:#fff;color:#191919;'
+          'border:2px solid #191919">Not filmed yet? See how</div><div class="btn">Choose video</div></div>')
     def steps_html(ss):
         return "".join(f'<div class="step"><div class="n">{s["n"]}</div><div><h2>{s["title"]}</h2><p>{s["say"]}</p>'
                        f'<p class="why">Why: {s["why"]}</p></div></div>' for s in ss)
     s3 = (f'<div id="card"><p class="muted">Step 2 of 2</p><h1>{w["title"]}</h1><p class="muted">{w["intro"]}</p>'
           f'<div style="margin-top:18px">{steps_html(w["steps"][:3])}</div></div>')
     s4 = (f'<div id="card"><h1 style="margin-top:4px">Almost there</h1><div style="margin-top:14px">{steps_html(w["steps"][3:])}</div>'
-          '<div class="btn">I\'m ready</div></div>')
-    s5 = ('<div id="card"><h1>Before you press record</h1><div style="margin:16px 0 22px">'
+          '<div class="btn">Done filming? Choose video</div></div>')
+    s5 = (f'<div id="card"><h1>{w["checklist_title"]}</h1><div style="margin:16px 0 22px">'
           + "".join(f'<div class="tick"><b>✓</b><span>{c}</span></div>' for c in w["checklist"])
           + '</div><h2>What we can and can\'t fix</h2>'
           + "".join(f'<p class="why" style="font-size:15px;margin:8px 0">{e}</p>' for e in w["expectations"])
-          + '<div class="btn">Choose video</div></div>')
+          + '<div class="btn">Looks good, choose video</div></div>')
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     head = f"<html><head><meta charset='utf-8'><style>{_font_css(['inter-400', 'inter-600', 'inter-700', 'inter-800'])}" \

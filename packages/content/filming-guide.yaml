@@ -127,11 +127,14 @@ credits:
 
 # ---------------------------------------------------------------------------------------------------------------
 # Walkthrough: "Set up your shot". Shown after "What are you filming?" and before upload (so before any editing).
+# Uploads only: trainers film with their phone's own camera app and upload the file. The app never records.
+# After picking the exercise: "Choose video" (already filmed: the check list first) or "Not filmed yet? See how"
+# (the walkthrough, ending in "Done filming? Choose video").
 # Shown every time until the trainer has made 3 Reels, then behind "How to film" (with the checklist always shown).
 # {placeholders} come from the chosen exercise's catalogue `filming` spec (see scripts/content/walkthrough.py).
 walkthrough:
   title: "Set up your shot: {exercise}"
-  intro: Good Reels start with a good clip. These six steps take about a minute and make the overlay land in the right place.
+  intro: Good Reels start with a good clip. Film with your phone's camera app using these six steps (about a minute of setup), then come back and upload.
   steps:
     - id: phone_settings
       title: Get your phone ready
@@ -165,7 +168,7 @@ walkthrough:
     - id: film
       title: Film it
       say: >
-        Press record, get into position and hold still for a second. Do 2 to 5 clean reps with full range at a steady
+        Open your phone's camera app, press record, get into position and hold still for a second. Do 2 to 5 clean reps with full range at a steady
         tempo. Finish by holding still for a second, then stop. Film only this one exercise, with no warm-up sets and
         no one else walking through. 15 to 30 seconds is perfect.
       why: The still moments mark the start and end, and steady reps give clean pause points.
@@ -175,12 +178,13 @@ walkthrough:
         Is your whole body in every rep? Did the weight stay in the frame? Is it steady and bright? If not, film it
         again now. It takes 30 seconds and saves your Reel.
       why: The free check catches most problems, but a quick look now saves a second upload.
-  checklist:   # always shown right before "Choose video", even after the walkthrough is hidden
-    - Phone upright on a stand, not in your hand
+  checklist_title: Check your video before you upload
+  checklist:   # always shown right before the file picker opens, even after the walkthrough is hidden
+    - Filmed upright, with the phone on a stand (not hand-held)
     - "{view_short}, phone {height_short}, {distance} m away"
-    - Whole body and the weight in view, with space around
+    - Whole body and any weight in view the whole time
     - Nothing in the way, light on you
-    - One exercise, 2 to 5 clean reps
+    - One exercise, 2 to 5 clean reps, under 60 seconds
   expectations:   # honest promises, shown on the last walkthrough screen and in Help ("What we can and can't fix")
     - We never change your footage. Brightness, sharpness and framing stay exactly as you filmed them, so a dark or shaky clip stays dark or shaky in the Reel.
     - The overlay follows your body. If the camera can't see a part of your body clearly, we can't draw on it accurately.

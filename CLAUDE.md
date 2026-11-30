@@ -16,7 +16,7 @@ A web app that turns a raw gym clip into a 1080×1920 Instagram Reel with tracke
 
 ## User flow (pay after review, before render)
 1. Sign up with email and password, then verify by email. No social logins.
-2. Filming guide (tick "Got it" once; after that it sits behind a "How to film" link). Upload MP4/MOV, ≤60 s, ≤200 MB. A free automatic quality check covers framing, light, shake, number of people and pose confidence. A failed clip gets a clear reason and is never charged. A borderline clip gets a warning and the user decides.
+2. **Uploads only** (trainers film with their phone's camera app; the app never records). Pick the exercise, then see its exact-angle card and the filming walkthrough (`docs/filming-walkthrough.md`). Upload MP4/MOV, ≤60 s, ≤200 MB. A free automatic quality check covers framing, light, shake, number of people and pose confidence. A failed clip gets a clear reason and is never charged. A borderline clip gets a warning and the user decides.
 3. Review the AI plan: rename the exercise, toggle muscles, nudge pause points, pick a style (with a live preview frame), turn the logo on or off.
 4. Pay $2, or spend a credit.
 5. Render with a staged progress bar; an email is sent when it's done.
