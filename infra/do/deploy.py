@@ -5,7 +5,7 @@
 
 Creates or reuses, all in the DO project "Musclit" (other projects and resources are never touched, D58):
   - Managed Postgres 16 "musclit-pg" and Managed Valkey 8 "musclit-valkey" (BLR1, smallest size), firewalled to the app
-  - a Spaces bucket with a bucket-scoped key, CORS for the app's origin and a 7-day lifecycle on uploads/renders/work
+  - a Spaces bucket (SGP1: BLR1 refuses new buckets for this account) with a bucket-scoped key, CORS for the app's origin and a 7-day lifecycle on uploads/renders/work
   - the App Platform app "musclit-staging": web (apps/web/Dockerfile) + worker (services/worker/Dockerfile), built from
     the public GitHub repo. Secrets are generated once and live only in App Platform (encrypted), never in the repo.
 """
@@ -24,6 +24,8 @@ from botocore.config import Config
 API = "https://api.digitalocean.com/v2"
 TOKEN = os.environ.get("DIGITALOCEAN_TOKEN", "proxy-injected")
 REGION, APP_REGION = "blr1", "blr"
+# Spaces: BLR1 refuses new buckets for this account (tested 30 Nov 2026); SGP1 is the nearest region that allows them.
+SPACES_REGION = "sgp1"
 PROJECT, APP = "Musclit", "musclit-staging"
 PG, VALKEY = "musclit-pg", "musclit-valkey"
 REPO = "https://github.com/chordsnstrings/musclit.git"
@@ -75,7 +77,7 @@ def wait_online(db_id, name):
 
 
 def spaces_client(key, secret):
-    return boto3.client("s3", region_name=REGION, endpoint_url=f"https://{REGION}.digitaloceanspaces.com",
+    return boto3.client("s3", region_name=SPACES_REGION, endpoint_url=f"https://{SPACES_REGION}.digitaloceanspaces.com",
                         aws_access_key_id=key, aws_secret_access_key=secret, config=Config(s3={"addressing_style": "virtual"}))
 
 
@@ -147,7 +149,7 @@ def app_spec(branch, bucket, scoped, existing):
         env("BETTER_AUTH_URL", "${APP_URL}"), env("NEXT_PUBLIC_APP_URL", "${APP_URL}"),
         keep("BETTER_AUTH_SECRET", lambda: env("BETTER_AUTH_SECRET", secrets.token_urlsafe(48), secret=True, scope="RUN_TIME")),
         keep("CRON_SECRET", lambda: env("CRON_SECRET", secrets.token_urlsafe(32), secret=True, scope="RUN_TIME")),
-        env("S3_ENDPOINT", f"https://{REGION}.digitaloceanspaces.com", scope="RUN_TIME"), env("S3_REGION", REGION, scope="RUN_TIME"),
+        env("S3_ENDPOINT", f"https://{SPACES_REGION}.digitaloceanspaces.com", scope="RUN_TIME"), env("S3_REGION", SPACES_REGION, scope="RUN_TIME"),
         env("S3_BUCKET", bucket, scope="RUN_TIME"), env("S3_FORCE_PATH_STYLE", "false", scope="RUN_TIME"),
         old["S3_ACCESS_KEY_ID"] if not scoped and "S3_ACCESS_KEY_ID" in old else env("S3_ACCESS_KEY_ID", scoped["access_key"], secret=True, scope="RUN_TIME"),
         old["S3_SECRET_ACCESS_KEY"] if not scoped and "S3_SECRET_ACCESS_KEY" in old else env("S3_SECRET_ACCESS_KEY", scoped["secret_key"], secret=True, scope="RUN_TIME"),

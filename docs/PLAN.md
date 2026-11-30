@@ -521,7 +521,7 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
   - **D61 (Decided):** staging runs on **App Platform**, not the stage-1 Droplet. That means no server to manage, a free HTTPS address (`*.ondigitalocean.app`) until the domain is bought, and later the marketing site as a static-site component of the same app.
     - **Resources** (DO project "Musclit", BLR1, about $72 a month): web `apps-s-1vcpu-1gb` ($12), worker `apps-s-1vcpu-2gb` ($25), Managed Postgres 16 and Managed Valkey 8 at `db-s-1vcpu-1gb` ($15 each), and Spaces ($5).
     - **Deploy:** `infra/do/deploy.py` is idempotent. It builds both Dockerfiles from the public repo branch and firewalls the databases to the app.
-    - **Spaces:** a bucket with a bucket-scoped key (the temporary full-access key is deleted), a 7-day lifecycle on `uploads/`, `renders/` and `work/`, and CORS for the app's origin only.
+    - **Spaces:** a bucket in **SGP1** (BLR1 refuses new buckets for this account; tested 30 Nov 2026) with a bucket-scoped key (the temporary full-access key is deleted), a 7-day lifecycle on `uploads/`, `renders/` and `work/`, and CORS for the app's origin only.
     - **Secrets** are generated once and kept only in App Platform. Resend, Stripe and Claude keys are added in App Platform's settings and carried over by later runs.
     - **TLS:** Postgres and Valkey certificates are verified with their CA (`PG_CA_CERT`, `REDIS_CA_CERT`). Migrations run at web start, under an advisory lock.
     - **Pending:** the alert cron (`POST /api/cron/alerts`) needs a scheduler. App Platform has none for services, so use a scheduled job component or an external cron.
