@@ -76,3 +76,21 @@ pnpm --filter web e2e
 ```
 
 No secrets in the repo, ever: keys live in env vars only.
+
+## Deploy (staging on DigitalOcean App Platform)
+
+```bash
+services/worker/.venv/bin/python infra/do/deploy.py
+```
+
+Creates or updates everything in the DigitalOcean project "Musclit" (Postgres, Valkey, Spaces, the App Platform app with web and worker) from the pushed branch, and prints the live URL. Needs `DIGITALOCEAN_TOKEN` (in cloud sessions the proxy provides it). Add `RESEND_API_KEY`, the Stripe keys and `MUSCLIT_ANTHROPIC_API_KEY` as encrypted variables in the App Platform settings; later runs keep them.
+
+Build and try the production images locally:
+
+```bash
+infra/docker-build-local.sh web
+```
+
+```bash
+infra/docker-build-local.sh worker
+```

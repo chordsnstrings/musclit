@@ -89,17 +89,22 @@ def spaces(project_id, existing_app):
     tmp = api("POST", "/spaces/keys", {"name": f"{bucket}-setup", "grants": [{"bucket": "", "permission": "fullaccess"}]})["key"]
     try:
         s3 = spaces_client(tmp["access_key"], tmp["secret_key"])
-        for attempt in range(10):  # a new key can take a few seconds to work
+        for attempt in range(24):  # a new key can take a while to work everywhere: retry until it does
             try:
                 s3.head_bucket(Bucket=bucket)
                 break
             except Exception as e:
                 code = getattr(e, "response", {}).get("Error", {}).get("Code")
                 if code in ("404", "NoSuchBucket", "NotFound"):
-                    log(f"creating bucket {bucket}")
-                    s3.create_bucket(Bucket=bucket)
-                    break
-                time.sleep(3)
+                    try:
+                        s3.create_bucket(Bucket=bucket)
+                        log(f"created bucket {bucket}")
+                        break
+                    except Exception as ce:
+                        log(f"bucket not created yet ({getattr(ce, 'response', {}).get('Error', {}).get('Code', ce)}), retrying")
+                time.sleep(5)
+        else:
+            raise SystemExit("couldn't create the Spaces bucket")
         s3.put_bucket_lifecycle_configuration(Bucket=bucket, LifecycleConfiguration={"Rules": [
             {"ID": f"expire-{p}", "Prefix": f"{p}/", "Status": "Enabled", "Expiration": {"Days": 7}} for p in ("uploads", "renders", "work")]})
         api("POST", f"/projects/{project_id}/resources", {"resources": [f"do:space:{bucket}"]})
