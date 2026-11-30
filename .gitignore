@@ -9,6 +9,7 @@ services/worker/out/
 .env*
 services/worker/out_base/
 services/worker/out_new/
+services/worker/out_site/
 
 !.env.example
 apps/web/public/guide/
