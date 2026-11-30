@@ -35,3 +35,18 @@ def test_guide_and_catalogue_media_exist():
         paths.append(f"media/guide/exercises/{k}.png")
     missing = [p for p in paths if not (ROOT / p).exists()]
     assert not missing, missing
+
+
+def test_walkthrough_fills_for_every_exercise():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("walkthrough", ROOT / "scripts/content/walkthrough.py")
+    wt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wt)
+    guide = yaml.safe_load((ROOT / "packages/content/filming-guide.yaml").read_text())
+    step_ids = {s["id"] for s in guide["walkthrough"]["steps"]}
+    assert all(r["walkthrough_step"] in step_ids for r in guide["rules"])
+    cat = yaml.safe_load((ROOT / "packages/catalogue/catalogue.yaml").read_text())
+    for ex_id in cat["exercises"]:
+        w = wt.walkthrough(ex_id)  # raises if a placeholder can't be filled
+        missing = [m for s in w["steps"] for m in s["media"] if not (ROOT / m).exists()]
+        assert not missing, (ex_id, missing)
