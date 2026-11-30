@@ -118,17 +118,25 @@ def spaces(project_id, existing_app):
 
 
 def set_cors(bucket, scoped, origin):
+    """CORS needs a full-access key: use a temporary one (deleted again), like bucket creation."""
     if not scoped:
         return False
-    s3 = spaces_client(scoped["access_key"], scoped["secret_key"])
-    for _ in range(10):
+    tmp = api("POST", "/spaces/keys", {"name": f"{bucket}-cors", "grants": [{"bucket": "", "permission": "fullaccess"}]})["key"]
+    try:
+        return _put_cors(spaces_client(tmp["access_key"], tmp["secret_key"]), bucket, origin)
+    finally:
+        api("DELETE", f"/spaces/keys/{tmp['access_key']}")
+
+
+def _put_cors(s3, bucket, origin):
+    for _ in range(24):
         try:
             s3.put_bucket_cors(Bucket=bucket, CORSConfiguration={"CORSRules": [
                 {"AllowedOrigins": [origin], "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["*"], "ExposeHeaders": ["ETag"], "MaxAgeSeconds": 3600}]})
             return True
         except Exception:
-            time.sleep(3)
-    return False
+            time.sleep(5)
+    raise SystemExit("couldn't set the bucket's CORS rule")
 
 
 def env(key, value, secret=False, scope="RUN_AND_BUILD_TIME"):

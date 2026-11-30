@@ -18,6 +18,7 @@ export async function POST(req: Request) {
   if (!job || job.status !== "created" || !job.inputKey || !job.uploadId) return fail(404, "We couldn't find that upload.");
   await completeMultipart(job.inputKey, job.uploadId, parts);
   await db.update(schema.jobs).set({ status: "uploaded", stage: "Waiting for a free checker", uploadId: null, updatedAt: new Date() }).where(eq(schema.jobs.id, jobId));
-  await enqueueAnalyse({ jobId, userId: user.id, inputKey: job.inputKey, exerciseId: job.exerciseId });
+  // The video is safe in storage now. If the queue is briefly down, the status poll queues it again.
+  await enqueueAnalyse({ jobId, userId: user.id, inputKey: job.inputKey, exerciseId: job.exerciseId }).catch((e) => console.error("[upload] queue:", e.message));
   return NextResponse.json({ ok: true });
 }

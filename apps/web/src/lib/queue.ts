@@ -1,6 +1,7 @@
 import "server-only";
 import { Queue } from "bullmq";
 import IORedis from "ioredis";
+import { rootCertificates } from "node:tls";
 import type { Choices } from "@musclit/db/schema";
 
 // Consumed by the Python worker (services/worker, musclit-queue). The payload types are the contract.
@@ -13,11 +14,15 @@ const g = globalThis as unknown as { musclitQueues?: Queues };
 
 function queues(): Queues {
   if (g.musclitQueues) return g.musclitQueues;
-  // Managed Valkey uses TLS (rediss://); its CA comes in REDIS_CA_CERT (App Platform: ${valkey.CA_CERT}).
+  // Managed Valkey uses TLS (rediss://). Its cert may come from DO's project CA (REDIS_CA_CERT, App Platform:
+  // ${valkey.CA_CERT}) or a public CA, so trust both; verification stays on.
   const ca = process.env.REDIS_CA_CERT;
   const connection = new IORedis(process.env.REDIS_URL ?? "redis://127.0.0.1:6379", {
-    maxRetriesPerRequest: null, ...(ca && !ca.startsWith("${") ? { tls: { ca } } : {}),
+    // Producers only (the worker is Python): fail a request after a few tries instead of hanging it forever.
+    maxRetriesPerRequest: 3,
+    ...(ca && !ca.startsWith("${") ? { tls: { ca: [...rootCertificates, ca] } } : {}),
   });
+  connection.on("error", (e) => console.error("[queue] valkey:", e.message));
   const q = {
     analyse: new Queue<AnalyseJob>("analyse", { connection }),
     preview: new Queue<PreviewJob>("preview", { connection }),

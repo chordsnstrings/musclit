@@ -1,15 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Button, Field, Notice } from "./ui";
+
+const noop = () => () => {};
 
 function useForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  return { busy, setBusy, error, setError, info, setInfo };
+  // Submit stays off until React is running, so a tap on a slow phone can't do a plain form post and lose the input.
+  const ready = useSyncExternalStore(noop, () => true, () => false);
+  return { busy, setBusy, error, setError, info, setInfo, ready };
 }
 
 /** Plain-English versions of the auth errors trainers can actually hit. */
@@ -58,7 +62,7 @@ export function SignUpForm() {
       <Field label="Email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <PasswordField label="Password" autoComplete="new-password" value={password} onChange={setPassword} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}
-      <Button type="submit" disabled={f.busy}>{f.busy ? "Creating your account…" : "Create account"}</Button>
+      <Button type="submit" disabled={!f.ready || f.busy}>{f.busy ? "Creating your account…" : "Create account"}</Button>
       <p className="pt-2 text-center text-sm text-muted">Already have an account? <Link className="font-medium text-ink underline underline-offset-4" href="/login">Log in</Link></p>
     </form>
   );
@@ -92,7 +96,7 @@ export function LogInForm() {
       <Field label="Email" type="email" autoComplete="username" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <PasswordField label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}
-      <Button type="submit" disabled={f.busy}>{f.busy ? "Logging in…" : "Log in"}</Button>
+      <Button type="submit" disabled={!f.ready || f.busy}>{f.busy ? "Logging in…" : "Log in"}</Button>
       <div className="flex justify-between pt-2 text-sm">
         <Link className="font-medium text-muted underline-offset-4 hover:text-ink hover:underline" href="/forgot">Forgot password?</Link>
         <Link className="font-medium underline underline-offset-4" href="/signup">Create account</Link>
@@ -140,7 +144,7 @@ export function VerifyForm() {
       <CodeField value={otp} onChange={setOtp} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}
       {f.info && <Notice>{f.info}</Notice>}
-      <Button type="submit" disabled={f.busy || otp.length !== 6}>{f.busy ? "Checking…" : "Continue"}</Button>
+      <Button type="submit" disabled={!f.ready || f.busy || otp.length !== 6}>{f.busy ? "Checking…" : "Continue"}</Button>
       <Button type="button" variant="ghost" onClick={resend}>Send a new code</Button>
     </form>
   );
@@ -161,7 +165,7 @@ export function ForgotForm() {
     <form onSubmit={submit} className="stagger space-y-5">
       <p className="text-[1.02rem] leading-relaxed text-muted">Enter your email and we'll send you a code to reset your password.</p>
       <Field label="Email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Button type="submit" disabled={f.busy}>{f.busy ? "Sending…" : "Send code"}</Button>
+      <Button type="submit" disabled={!f.ready || f.busy}>{f.busy ? "Sending…" : "Send code"}</Button>
     </form>
   );
 }
@@ -186,7 +190,7 @@ export function ResetForm() {
       <CodeField value={otp} onChange={setOtp} />
       <PasswordField label="New password" autoComplete="new-password" value={password} onChange={setPassword} />
       {f.error && <Notice tone="bad">{f.error}</Notice>}
-      <Button type="submit" disabled={f.busy || otp.length !== 6}>{f.busy ? "Saving…" : "Save new password"}</Button>
+      <Button type="submit" disabled={!f.ready || f.busy || otp.length !== 6}>{f.busy ? "Saving…" : "Save new password"}</Button>
     </form>
   );
 }

@@ -16,6 +16,7 @@ import logging
 import os
 import shutil
 import signal
+import ssl
 import tempfile
 import time
 import traceback
@@ -354,8 +355,10 @@ def redis_connection():
     if not url.startswith("rediss://") or not ca or ca.startswith("${"):
         return url
     u = urllib.parse.urlparse(url)
+    # Trust the system roots plus DO's project CA: the server cert may come from either.
+    system = ssl.get_default_verify_paths().cafile or "/etc/ssl/certs/ca-certificates.crt"
     path = Path(tempfile.gettempdir()) / "musclit-redis-ca.pem"
-    path.write_text(ca)
+    path.write_text((Path(system).read_text() if Path(system).exists() else "") + "\n" + ca)
     return {"host": u.hostname, "port": u.port or 6379, "username": urllib.parse.unquote(u.username or "") or None,
             "password": urllib.parse.unquote(u.password or "") or None, "ssl": True, "ssl_ca_certs": str(path), "ssl_cert_reqs": "required"}
 
