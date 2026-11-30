@@ -26,6 +26,13 @@ exercises:
     views: [side]
     rep_signal: hip_y
     pause_at: min
+    filming:
+      view: side
+      height: hip
+      distance_m: "2.5-3"
+      tip: Bar side-on to the camera. The near plate may hide your shins at the bottom; that's fine.
+      photo: media/guide/us-deadlift-side.jpg
+      dont_photo: null
     muscles:
       - {id: glutes, role: primary, cue: Squeeze the glutes to lock out}
       - {id: hamstrings, role: primary, cue: Push the floor away and drive the hips through}
@@ -39,6 +46,13 @@ exercises:
     views: [side]
     rep_signal: hip_y
     pause_at: max
+    filming:
+      view: side
+      height: hip
+      distance_m: "2.5-3"
+      tip: Side-on so your knees, hips and back are all visible.
+      photo: media/guide/us-squat-side.jpg
+      dont_photo: null
     muscles:
       - {id: quads, role: primary, cue: Knees track over the toes}
       - {id: glutes, role: primary, cue: Drive up through the heels}
@@ -50,6 +64,13 @@ exercises:
     views: [side]
     rep_signal: wrist_y
     pause_at: min
+    filming:
+      view: side
+      height: hip
+      distance_m: "2.5-3"
+      tip: Leave room in front of you for the bell's arc.
+      photo: media/guide/photo-do-side.jpg
+      dont_photo: null
     muscles:
       - {id: glutes, role: primary, cue: Snap the hips forward, squeeze at the top}
       - {id: hamstrings, role: primary, cue: Hinge back, load the hamstrings}
@@ -63,6 +84,14 @@ exercises:
     views: [side, front]
     rep_signal: top_wrist_y
     pause_at: min
+    filming:
+      view: side
+      height: hip
+      distance_m: "3"
+      tip: Working arm nearest the camera, and room above your head for the lockout.
+      photo: media/guide/photo-do-snatch-near.jpg
+      dont_photo: media/guide/photo-dont-headroom.jpg
+      one_arm: true
     muscles:
       - {id: glutes, role: primary, cue: Explode the hips to float the bell}
       - {id: front_delts, role: primary, cue: Punch through to lockout overhead}
@@ -76,6 +105,13 @@ exercises:
     views: [front, side]
     rep_signal: wrist_y
     pause_at: min
+    filming:
+      view: front
+      height: chest
+      distance_m: "3"
+      tip: Face the camera with room above your hands at the top.
+      photo: media/guide/photo-do-front.jpg
+      dont_photo: null
     muscles:
       - {id: front_delts, role: primary, cue: Press straight up, finish by the ears}
       - {id: triceps, role: secondary, cue: Lock the elbows out at the top}
@@ -87,6 +123,13 @@ exercises:
     views: [side, front]
     rep_signal: wrist_y
     pause_at: min
+    filming:
+      view: side
+      height: hip
+      distance_m: "3-4"
+      tip: Step back so the bar stays in the video overhead.
+      photo: null
+      dont_photo: null
     muscles:
       - {id: quads, role: primary, cue: Drive the legs under the bar}
       - {id: glutes, role: primary, cue: Extend the hips hard}
@@ -99,6 +142,13 @@ exercises:
     views: [back]
     rep_signal: shoulder_minus_wrist
     pause_at: min
+    filming:
+      view: back
+      height: chest
+      distance_m: "3"
+      tip: Directly behind you, centred on your spine. Whole bar and your feet in view.
+      photo: media/guide/us-pullup-behind.jpg
+      dont_photo: null
     muscles:
       - {id: lats, role: primary, cue: Drive the elbows down to your ribs}
       - {id: biceps, role: secondary, cue: Pull the bar to your chest}
@@ -110,6 +160,13 @@ exercises:
     views: [back]
     rep_signal: shoulder_minus_wrist
     pause_at: min
+    filming:
+      view: back
+      height: shoulder_seated
+      distance_m: "2"
+      tip: Directly behind the seat, centred on your spine. Bar and both elbows in view.
+      photo: media/guide/us-pulldown-behind.jpg
+      dont_photo: media/guide/us-pulldown-front.jpg
     muscles:
       - {id: lats, role: primary, cue: Pull the elbows down and back}
       - {id: biceps, role: secondary, cue: Bar to the upper chest}
@@ -121,6 +178,13 @@ exercises:
     views: [side]
     rep_signal: shoulder_y
     pause_at: max
+    filming:
+      view: side
+      height: low
+      distance_m: "2"
+      tip: Phone low and side-on so you're a straight line from head to heels.
+      photo: media/guide/us-pushup-side.jpg
+      dont_photo: media/guide/us-pushup-headon.jpg
     muscles:
       - {id: pecs, role: primary, cue: Chest to the floor, elbows at 45 degrees}
       - {id: triceps, role: secondary, cue: Push the floor away}
@@ -132,6 +196,13 @@ exercises:
     views: [side]
     rep_signal: wrist_y
     pause_at: max
+    filming:
+      view: side
+      height: bench
+      distance_m: "2"
+      tip: Side-on at bench height so the bar path and your elbow are visible.
+      photo: null
+      dont_photo: null
     muscles:
       - {id: pecs, role: primary, cue: Bar to the mid chest}
       - {id: triceps, role: secondary, cue: Press up and slightly back}
@@ -142,6 +213,13 @@ exercises:
     views: [side, front]
     rep_signal: hip_y
     pause_at: max
+    filming:
+      view: side
+      height: hip
+      distance_m: "3"
+      tip: Side-on so both knees show, with room for the step.
+      photo: media/guide/us-lunge-side.jpg
+      dont_photo: null
     muscles:
       - {id: quads, role: primary, cue: Front knee over the toes}
       - {id: glutes, role: primary, cue: Push through the front heel}
@@ -152,6 +230,13 @@ exercises:
     views: [front, side]
     rep_signal: wrist_y
     pause_at: min
+    filming:
+      view: front
+      height: chest
+      distance_m: "2.5"
+      tip: Face the camera, elbows by your sides, both arms in view.
+      photo: media/guide/us-curl-front.jpg
+      dont_photo: null
     muscles:
       - {id: biceps, role: primary, cue: Squeeze at the top, elbows still}
       - {id: forearms, role: secondary, cue: Wrists straight}

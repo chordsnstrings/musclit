@@ -26,8 +26,8 @@ RULES = {
     "tracking": "clear_view",
     "dark": "light", "backlight": "light",
     "people": "one_person",
-    "angle": "angle", "angle_unsupported": "angle", "foreshortened": "angle",
-    "unsupported_exercise": None, "angle_disagree": None,
+    "angle": "angle", "angle_unsupported": "angle", "foreshortened": "angle", "far_arm": "angle",
+    "unsupported_exercise": None, "angle_disagree": None, "picked_mismatch": None,
 }
 
 

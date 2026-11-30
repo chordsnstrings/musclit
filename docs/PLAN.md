@@ -201,7 +201,8 @@ Never shown inside the installed app (`display-mode: standalone` / `navigator.st
 - **Welcome / Sign up / Log in / Enter code / Forgot password.**
 - **Home** (`/app`): "Reels left: 7", a big **New Reel** button, recent Reels.
 - **New Reel** (`/app/new`):
-  - The first time, the filming guide: 3 swipeable cards with CC0 photos, ticked once with "Got it". One tip: film in 1080p at 30 fps, because 4K files go over 200 MB.
+  - The first time, the filming guide: 4 swipeable cards with real photos, ticked once with "Got it". One tip: film in 1080p at 30 fps, because 4K files go over 200 MB.
+  - **What are you filming?** Pick the exercise (search, the launch exercises, or "Something else"). Its **filming card** follows: where the phone goes (drawn top-down), how high, how far, one key tip, and a real "do" photo (plus a "don't" where useful). This is the step that gets the exact angle right first time. The choice goes to the analysis as a hint, and the review flags a mismatch.
   - **Choose video** opens the camera roll or the camera (`<input type="file" accept="video/*">`).
   - Upload progress with "Keep Musclit open". If interrupted, it resumes.
 - **Reel** (`/app/reels/[id]`) changes with the state:
@@ -451,3 +452,7 @@ The workflow works end to end on public-domain clips; full write-up in `docs/spi
   - **D32 Decided:** pose at 15 fps with the full model, ffmpeg decoding, normalising in parallel at the final frame size, and x264 `veryfast`. Total for a 40 s clip on 2 vCPU went from 158 s to 80 s; a 60 s clip takes about 2 min.
   - **D33 and D34 built:** `musclit review` (the pre-payment verdict) and overlays switched off on foreshortened frames.
   - **D37 (Decided):** `packages/content/filming-guide.yaml` is the single source for the dos and don'ts. Every check message links to a rule (`qc.RULES`, tested). The onboarding shows 4 cards (§7.3's "3 cards" becomes 4).
+
+- **Round 3 (guide photos and exact angles):**
+  - **D38 (Decided):** media licences are CC0 or public domain preferred. Free licences that allow commercial use (Pexels, Unsplash, Pixabay, Mixkit, Coverr) and CC BY are also allowed; NC, ND and SA are not. Every creator is thanked on a credits / usage page generated from `media/LICENSES.csv`. See `docs/media-sources.md`.
+  - **D39 (Decided):** every exercise has an exact filming spec (`catalogue.yaml` `filming`: view, phone height, distance, tip, do/don't photos). It also gets a drawn card (`media/guide/exercises/<id>.png`, built by `scripts/media/build_guide.py`). New Reel asks "What are you filming?" first and shows that card. The review checks the exact view, the working arm nearest the camera for one-arm lifts (`far_arm`), and that the chosen exercise matches (`picked_mismatch`).

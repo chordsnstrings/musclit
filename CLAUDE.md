@@ -1,11 +1,11 @@
 # Musclit: project guide
 
 Source of truth: "Muscle-Map Reels — SaaS Scope" PDF (Kamran Sarkar, 30 Nov 2026). This file is the condensed version. **Never commit the PDF: it contains a live API key.**
-Build plan, decision log (D1–D37) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
+Build plan, decision log (D1–D39) and milestones: `docs/PLAN.md`. Update it rather than revisiting decisions.
 
 ## Standing rules
 - **UX: built for trainers, not tech people.** Consumer only. A mobile-first installable PWA with an install overlay for iOS and Android. Plain words ("Reels left", not credits), one main action per screen, good defaults (`docs/PLAN.md` §7).
-- **Media: CC0 only.** Every third-party photo, video or graphic must be CC0 1.0 or Public Domain Mark (Openverse or Wikimedia Commons, checked per file). Unsplash, Pexels and Pixabay are *not* CC0 and must not be used. Media we create ourselves is dedicated CC0. Test clips are general CC0/PD footage; we don't film our own. Every file goes in `media/LICENSES.csv`; CI enforces this.
+- **Media licences (updated):** CC0 / Public Domain Mark preferred. Also allowed: free licences that permit commercial use (Pexels, Unsplash, Pixabay, Mixkit, Coverr licences) and CC BY. Not allowed: NC, ND or SA licences. Every source is credited on the in-app credits/usage page (linked from the Terms), generated from `media/LICENSES.csv` (file, title, creator, source URL, licence). Every file must be in that manifest. Prefer images where no person is identifiable, or where the licence or creator allows people to be shown. We don't film our own test clips.
 - Fonts: SIL OFL only. No secrets in the repo, ever.
 
 ## Product
@@ -106,4 +106,5 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 ## Dev notes
 - Worker: `services/worker` (uv, Python 3.12). Run with `.venv/bin/musclit prep|analyse|plan|render`. Needs `apt-get install libegl1 libgles2`, the MediaPipe `.task` models in `models/`, and `npm i` in `cards/`. Fixtures and outputs are gitignored.
 - Filming guide (dos and don'ts): `packages/content/filming-guide.yaml` is the single source. Every quality-check/review code maps to a rule in `qc.RULES` (enforced by `services/worker/tests/test_guide.py`). Pre-payment verdict: `musclit review OUTDIR`.
+- Guide media: diagrams and per-exercise cards come from `scripts/media/build_guide.py`; photos from `scripts/media/{guide_photos,pxhere,unsplash}.py`. Sources and licences: `docs/media-sources.md`. Unsplash needs `UNSPLASH_ACCESS_KEY` (env only, never commit). Every exercise has a `filming` spec in the catalogue (exact angle).
 - The Claude key for the worker is `MUSCLIT_ANTHROPIC_API_KEY` (never `ANTHROPIC_API_KEY`). Test results: `docs/spike-results.md`.

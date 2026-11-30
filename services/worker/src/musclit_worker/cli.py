@@ -12,6 +12,7 @@ import numpy as np
 from . import geometry, media, pose, qc, sheet
 from .plan import Plan, ai_plan
 from .render import load_yaml, render
+from .reps import find_reps, signals
 from .review import review
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
@@ -76,7 +77,7 @@ def cmd_analyse(a):
 
 
 def cmd_plan(a):
-    plan, usage = ai_plan(a.outdir, load_yaml("packages/catalogue/catalogue.yaml"), a.model)
+    plan, usage = ai_plan(a.outdir, load_yaml("packages/catalogue/catalogue.yaml"), a.model, picked=a.picked)
     Path(a.outdir, "plan.json").write_text(plan.model_dump_json(indent=1))
     print(plan.model_dump_json(indent=1), usage)
 
@@ -85,8 +86,13 @@ def cmd_review(a):
     out = Path(a.outdir)
     analysis = json.loads((out / "analysis.json").read_text())
     plan = Plan.model_validate_json(Path(a.plan or out / "plan.json").read_text())
-    res = review(analysis, plan, load_yaml("packages/catalogue/catalogue.yaml"),
-                 load_yaml("packages/catalogue/templates.yaml"), analysis["geometry"])
+    cat = load_yaml("packages/catalogue/catalogue.yaml")
+    geo = dict(analysis["geometry"])
+    ex = cat["exercises"].get(plan.exercise_id)
+    if ex and (ex.get("filming") or {}).get("one_arm"):
+        Ls = np.load(out / "landmarks.npz")["smooth"]
+        geo["far_arm_share"] = geometry.far_arm_share(Ls, find_reps(signals(Ls)[ex["rep_signal"]], ex["pause_at"]))
+    res = review(analysis, plan, cat, load_yaml("packages/catalogue/templates.yaml"), geo, picked=a.picked)
     (out / "review.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 
@@ -109,9 +115,10 @@ def main():
     x = sp.add_parser("analyse"); x.add_argument("video"); x.add_argument("outdir")
     x.add_argument("--model", default="full", choices=["lite", "full", "heavy"])
     x.add_argument("--fps", type=int, default=15, choices=[10, 15, 30]); x.set_defaults(fn=cmd_analyse)
-    x = sp.add_parser("plan"); x.add_argument("outdir"); x.add_argument("--model", default="claude-haiku-5-5")
+    x = sp.add_parser("plan"); x.add_argument("outdir"); x.add_argument("--model", default="claude-haiku-5-5"); x.add_argument("--picked")
     x.set_defaults(fn=cmd_plan)
-    x = sp.add_parser("review"); x.add_argument("outdir"); x.add_argument("--plan"); x.set_defaults(fn=cmd_review)
+    x = sp.add_parser("review"); x.add_argument("outdir"); x.add_argument("--plan"); x.add_argument("--picked")
+    x.set_defaults(fn=cmd_review)
     x = sp.add_parser("render"); x.add_argument("outdir"); x.add_argument("--plan", required=True)
     x.add_argument("--style", default="clean_lab"); x.add_argument("--out")
     x.add_argument("--preset", default="veryfast"); x.set_defaults(fn=cmd_render)

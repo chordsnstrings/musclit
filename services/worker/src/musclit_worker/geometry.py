@@ -59,3 +59,15 @@ def overlay_alpha(ok, ramp=6):
     """Per-frame overlay strength 0..1, fading in and out over `ramp` frames instead of popping."""
     k = np.ones(2 * ramp + 1) / (2 * ramp + 1)
     return np.clip(np.convolve(ok.astype(float), k, mode="same") * 1.0, 0, 1) * ok
+
+
+def far_arm_share(L, peaks, gap=0.2):
+    """One-arm lifts: share of reps whose working (higher) wrist is clearly farther from the camera than the other
+    (MediaPipe z grows away from the camera). Measured on the snatch fixture: far-arm reps +0.4..+1.0, near-arm -0.7..-1.2."""
+    if len(peaks) == 0:
+        return 0.0
+    far = 0
+    for p in peaks:
+        top, other = (15, 16) if L[p, 15, 1] < L[p, 16, 1] else (16, 15)
+        far += (L[p, top, 2] - L[p, other, 2]) > gap
+    return round(far / len(peaks), 3)

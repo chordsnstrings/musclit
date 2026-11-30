@@ -9,7 +9,7 @@ from .templates import view_key
 NICE = {"side": "the side", "front": "the front", "back": "behind"}
 
 
-def review(analysis, plan, catalogue, templates, geo):
+def review(analysis, plan, catalogue, templates, geo, picked=None):
     checks = [dict(c) for c in analysis["qc"]["checks"]]
 
     def add(level, code, msg):
@@ -20,12 +20,16 @@ def review(analysis, plan, catalogue, templates, geo):
         add("fail", "not_fitness", "This doesn't look like an exercise video.")
     elif ex is None:
         add("fail", "unsupported_exercise", "We don't support this exercise yet. We've noted it so we can add it.")
+    if picked and ex is not None and picked != plan.exercise_id and picked in catalogue["exercises"]:
+        add("warn", "picked_mismatch", f"You chose {catalogue['exercises'][picked]['name']}, but this looks like "
+            f"{ex['name']}. Check the exercise before you continue.")
     if plan.multiple_exercises:
         name = ex["name"] if ex else "one exercise"
         add("warn", "multiple_exercises", f"This video has more than one exercise. Trim it to just the {name} for a cleaner Reel.")
     if ex is not None:
         view = geo["view"]
-        best = ex["views"][0]
+        film = ex.get("filming") or {}
+        best = film.get("view", ex["views"][0])  # the exact angle for this exercise
         primaries = [m.id for m in plan.muscles if m.role == "primary"]
         drawable = [m for m in primaries if view in templates.get(m, {})]
         if geo["foreshortened_share"] > 0.5:
@@ -34,11 +38,14 @@ def review(analysis, plan, catalogue, templates, geo):
         elif primaries and not drawable:
             add("fail", "angle_unsupported", f"We can't show the main muscles from this angle. Film the {ex['name']} from "
                 f"{NICE[best]}.")
-        elif view not in ex["views"]:
+        elif view != best:
             add("warn", "angle", f"For the best result, film the {ex['name']} from {NICE[best]}. From {NICE[view]} some "
                 f"muscles are harder to show.")
         elif geo["foreshortened_share"] > 0.15:
             add("warn", "foreshortened", "In parts of the video you face the camera, so the overlay is left off there.")
+        if film.get("one_arm") and view == "side" and geo.get("far_arm_share", 0) > 0.5:
+            add("warn", "far_arm", "Turn around so your working arm is the one nearest the camera. We show the arm doing the "
+                "work.")
         if view_key(plan.camera_angle) != view:
             add("info", "angle_disagree", f"Plan says {plan.camera_angle}, body points say {geo['camera_angle']}; using body points.")
     levels = [c["level"] for c in checks]

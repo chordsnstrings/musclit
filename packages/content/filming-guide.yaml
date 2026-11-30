@@ -1,83 +1,115 @@
-# Filming guide: the single source for the in-app dos and don'ts (v0.2, updated from the pipeline test).
-# - `onboarding: true` rules are the swipeable cards shown once before the first upload; all rules live under "How to film".
-# - `checked_by` lists the quality-check / review codes that enforce the rule. Each failed check shows its rule's
-#   photo, so the trainer sees exactly what to change.
-# - Photos are CC0 only (CLAUDE.md). The spec's Unsplash examples are replaced; see `photos` at the bottom.
-version: "0.2"
+# Filming guide: the single source for the in-app dos and don'ts (v0.3: exact angle per exercise, real photos).
+# The Reel is only as good as the clip, so the guide's job is to get the angle and setup right before recording.
+# - `before_filming` is the exercise-specific step on the New Reel screen (the most important card).
+# - `onboarding: true` rules are the swipeable cards shown once; every rule lives under "How to film".
+# - `checked_by`: quality-check / review codes that enforce the rule (qc.RULES; tests keep them in sync).
+# - `media`: files under media/guide (all in media/LICENSES.csv, credited on the credits page).
+version: "0.3"
 intro: A well-filmed clip is what makes the overlay accurate. A minute of setup saves a re-shoot.
+
+before_filming:
+  title: What are you filming?
+  how: >
+    New Reel asks for the exercise first (search, the launch exercises, or "Something else"), then shows that
+    exercise's filming card: where the phone goes, how high, how far, and one key tip, with a real example photo.
+    The choice is passed to the analysis as a hint, and the review checks the video matches the exact angle.
+  card_image: media/guide/exercises/{exercise_id}.png      # drawn: top-down position + phone height
+  card_text: packages/catalogue/catalogue.yaml exercises.<id>.filming (view, height, distance_m, tip)
+  photos: packages/catalogue/catalogue.yaml exercises.<id>.filming (photo = do, dont_photo = don't)
+  something_else: Side-on for most lifts, from behind for pull-ups and pulldowns, from the front for curls and presses.
 
 rules:
   - id: vertical
     onboarding: true
-    title: Film upright, phone on a stand
-    do: Prop the phone upright (9:16) on a tripod or a stable surface at hip to chest height, 2 to 3 m away.
+    title: Phone upright, on a stand
+    do: Prop the phone upright (9:16) on a tripod or a stable surface, at the height your exercise card shows, 2 to 3 m away.
     dont: Don't film sideways, hand-hold the phone, or put it on the floor.
     checked_by: [landscape, shake]
+    media:
+      do: [media/guide/setup-do.png, media/guide/us-phone-upright.jpg]
+      dont: [media/guide/setup-dont.png, media/guide/us-phone-sideways.jpg, media/guide/photo-dont-sideways.jpg,
+             media/guide/photo-dont-shaky.jpg, media/guide/photo-dont-floor-camera.jpg]
   - id: whole_body
     onboarding: true
     title: Whole body in the frame
     do: Head to feet in view the whole time, with a little space around you.
-    dont: Don't let your feet, head or hands leave the frame.
+    dont: Don't let your feet, head or hands leave the frame, and don't film close-ups.
     checked_by: [framing, no_person]
+    media:
+      do: [media/guide/photo-do-front.jpg, media/guide/frame-do-dont.png]
+      dont: [media/guide/photo-dont-cutoff.jpg, media/guide/px-too-close.jpg]
   - id: headroom
     onboarding: false
     title: Room above your head
     do: For overhead lifts, leave space above your head so the weight stays in the video at the top.
     dont: Don't let the kettlebell or bar go out of the top of the frame.
     checked_by: [headroom]
+    media:
+      do: [media/guide/px-kb-press-side.jpg, media/guide/frame-do-dont.png]
+      dont: [media/guide/photo-dont-headroom.jpg]
   - id: angle
     onboarding: true
-    title: Film from the right side
-    do: Side-on for squats, deadlifts, swings, hip hinges, push-ups, bench press and lunges. From behind for pull-ups, pulldowns and rows. From the front for curls and presses.
-    dont: Don't film floor exercises head-on. If you face the camera in a push-up, the muscles can't be shown.
-    note: The app checks the angle before you pay and tells you if another angle would work better.
-    by_view_from_catalogue: true   # the app lists exercises per view from packages/catalogue/catalogue.yaml
-    checked_by: [angle, angle_unsupported, foreshortened]
+    title: The exact angle for your exercise
+    do: Side-on for squats, deadlifts, swings, push-ups, bench press and lunges. From behind for pull-ups and pulldowns. From the front for curls and presses. Your exercise card shows the exact spot.
+    dont: Don't film floor exercises head-on, or pulls from the front. One-arm lifts with the working arm away from the camera hide the muscles.
+    note: The app checks the angle before you pay and tells you what to change.
+    per_exercise: true
+    checked_by: [angle, angle_unsupported, foreshortened, far_arm]
+    media:
+      do: [media/guide/angle-side.png, media/guide/angle-behind.png, media/guide/angle-front.png,
+           media/guide/us-squat-side.jpg, media/guide/us-pullup-behind.jpg, media/guide/us-curl-front.jpg]
+      dont: [media/guide/angle-floor-dont.png, media/guide/us-pushup-headon.jpg, media/guide/us-pulldown-front.jpg]
   - id: one_exercise
     onboarding: true
     title: One exercise, 2 to 5 clean reps
     do: One exercise per clip. 2 to 5 full-range reps at a steady tempo. Start and finish standing still.
     dont: Don't include warm-ups, set-up or a second exercise. Trim them before uploading.
     checked_by: [multiple_exercises, too_short, not_fitness]
+    media: {do: [], dont: []}
   - id: clean_reps
     onboarding: false
     title: Keep it short
     do: 15 to 30 seconds is ideal. It makes a punchier Reel and it's ready faster. 60 seconds maximum.
     dont: Don't upload long sets; trim to your best reps.
     checked_by: [too_long, long]
+    media: {do: [], dont: []}
   - id: clear_view
     onboarding: false
     title: Nothing in the way
     do: A clear line from the phone to your whole body.
     dont: No plates, racks, benches or machine frames between the camera and you.
     checked_by: [tracking]
+    media: {do: [], dont: [media/guide/photo-dont-floor-camera.jpg]}
   - id: clothes
     onboarding: false
     title: Fitted clothes
     do: Fitted clothes or shirtless, so your body shape shows.
     dont: No baggy hoodies or loose tops.
     checked_by: [tracking]
+    media: {do: [], dont: []}
   - id: light
     onboarding: false
     title: Light on you
     do: Even light falling on you. In a dim gym, stand where the light is best.
     dont: Don't film with a bright window or lamp behind you.
     checked_by: [dark, backlight]
+    media: {do: [], dont: [media/guide/photo-dont-dark.jpg]}
   - id: one_person
     onboarding: false
     title: Just you
     do: Only the person exercising in the frame.
     dont: No training partners or people walking through.
     checked_by: [people]
+    media: {do: [], dont: [media/guide/px-people-in-frame.jpg]}
   - id: quality
     onboarding: false
     title: 1080p at 30 fps
     do: Set the phone camera to 1080p at 30 fps.
     dont: 4K or 60 fps files are bigger, slower to upload, and often go over the 200 MB limit.
     checked_by: []
+    media: {do: [], dont: []}
 
-photos:
-  rule: Every photo is CC0 or Public Domain Mark, logged in media/LICENSES.csv. No Unsplash, Pexels or Pixabay.
-  needed: One "do" and one "don't" photo per onboarding rule (8 photos), then the rest.
-  note: The draft sheet from the pipeline test (services/worker/out_new/guide_draft.jpg) uses uploader-asserted public-domain
-    fixture frames of an identifiable person. It's for review only, not for the app.
+credits:
+  rule: Every file is listed in media/LICENSES.csv. The credits / usage page (linked from the Terms) thanks every creator and source from that file.
+  sources: PxHere (CC0), Unsplash (Unsplash License), Internet Archive (public domain), Musclit diagrams (CC0).
+  people: Prefer "don't" photos that show a camera mistake, not a person doing something badly; never imply anyone endorses Musclit.

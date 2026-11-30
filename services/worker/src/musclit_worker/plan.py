@@ -66,7 +66,7 @@ different exercise (warm-ups and set-up moves don't count); then describe the ma
 exercise choice."""
 
 
-def ai_plan(job_dir, catalogue, model=DEFAULT_MODEL):
+def ai_plan(job_dir, catalogue, model=DEFAULT_MODEL, picked=None):
     """Needs MUSCLIT_ANTHROPIC_API_KEY. Not ANTHROPIC_API_KEY, so it never collides with a developer's own setup."""
     import anthropic
 
@@ -78,7 +78,10 @@ def ai_plan(job_dir, catalogue, model=DEFAULT_MODEL):
     curves = json.load(open(os.path.join(job_dir, "curves.json")))
     cat = {k: {"name": v["name"], "pause_at": v["pause_at"], "rep_signal": v["rep_signal"],
                "muscles": [m["id"] for m in v["muscles"]]} for k, v in catalogue["exercises"].items()}
-    text = json.dumps({"catalogue_exercises": cat, "muscle_ids": list(catalogue["muscles"]), "motion_curves": curves})
+    payload = {"catalogue_exercises": cat, "muscle_ids": list(catalogue["muscles"]), "motion_curves": curves}
+    if picked:  # what the trainer chose on "What are you filming?"; a hint, not the answer
+        payload["trainer_says_exercise"] = picked
+    text = json.dumps(payload)
     resp = client.messages.create(
         model=model, max_tokens=4000, system=SYSTEM,
         messages=[{"role": "user", "content": [
