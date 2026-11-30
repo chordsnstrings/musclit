@@ -19,6 +19,7 @@ import signal
 import tempfile
 import time
 import traceback
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -346,13 +347,26 @@ def processor(queue):
     return process
 
 
+def redis_connection():
+    """REDIS_URL, verified with REDIS_CA_CERT when the server uses its own CA (DO Managed Valkey: ${valkey.CA_CERT})."""
+    url = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379")
+    ca = os.environ.get("REDIS_CA_CERT", "")
+    if not url.startswith("rediss://") or not ca or ca.startswith("${"):
+        return url
+    u = urllib.parse.urlparse(url)
+    path = Path(tempfile.gettempdir()) / "musclit-redis-ca.pem"
+    path.write_text(ca)
+    return {"host": u.hostname, "port": u.port or 6379, "username": urllib.parse.unquote(u.username or "") or None,
+            "password": urllib.parse.unquote(u.password or "") or None, "ssl": True, "ssl_ca_certs": str(path), "ssl_cert_reqs": "required"}
+
+
 async def run():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for s in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(s, stop.set)
-    conn = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379")
+    conn = redis_connection()
     queues = os.environ.get("WORKER_QUEUES", "analyse,preview,render").split(",")
     # CPU-bound: one job at a time per queue on each worker; scale with more workers (deploy stage 2/3).
     workers = [Worker(q, processor(q), {"connection": conn, "concurrency": 1, "lockDuration": 300_000}) for q in queues]

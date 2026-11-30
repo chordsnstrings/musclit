@@ -13,13 +13,17 @@ const g = globalThis as unknown as { musclitQueues?: Queues };
 
 function queues(): Queues {
   if (g.musclitQueues) return g.musclitQueues;
-  const connection = new IORedis(process.env.REDIS_URL ?? "redis://127.0.0.1:6379", { maxRetriesPerRequest: null });
+  // Managed Valkey uses TLS (rediss://); its CA comes in REDIS_CA_CERT (App Platform: ${valkey.CA_CERT}).
+  const ca = process.env.REDIS_CA_CERT;
+  const connection = new IORedis(process.env.REDIS_URL ?? "redis://127.0.0.1:6379", {
+    maxRetriesPerRequest: null, ...(ca && !ca.startsWith("${") ? { tls: { ca } } : {}),
+  });
   const q = {
     analyse: new Queue<AnalyseJob>("analyse", { connection }),
     preview: new Queue<PreviewJob>("preview", { connection }),
     render: new Queue<RenderJob>("render", { connection }),
   };
-  if (process.env.NODE_ENV !== "production") g.musclitQueues = q; // survive dev hot reloads
+  g.musclitQueues = q; // one connection per server process (and it survives dev hot reloads)
   return q;
 }
 

@@ -1,0 +1,18 @@
+# Build contexts are the repo root. Keep images small and never ship secrets or local data.
+.git
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/.env*
+!**/.env.example
+*.pdf
+apps/web/public/guide
+services/worker/fixtures
+services/worker/out_*
+services/worker/models
+media/fixtures
+dump.rdb
