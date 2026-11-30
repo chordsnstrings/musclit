@@ -81,6 +81,7 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
             {sample?.endsWith(".mp4")
               ? <video src={`/${sample}`} autoPlay muted loop playsInline className="aspect-[9/16] w-full object-cover" aria-label={`A Musclit Reel of a ${lower(e.name)}`} />
               : <img src={sample ? `/${sample}` : "/samples/clean_lab.jpg"} alt={sample ? `A Musclit Reel of a ${lower(e.name)}` : "A Musclit Reel in the Clean Lab style"} loading="lazy" className="aspect-[9/16] w-full object-cover" />}
+            {!sample && <p className="bg-paper px-3 py-2 text-center font-mono text-[0.65rem] tracking-wide text-muted uppercase">Example: a lat pulldown Reel</p>}
           </div>
           <div>
             <ul className="space-y-3 text-ink-2">
