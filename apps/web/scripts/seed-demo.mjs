@@ -33,7 +33,7 @@ async function reset() {
   await q(`delete from purchases where user_id in ${ids}`);
   await q(`delete from subscriptions where user_id in ${ids}`);
   await q(`delete from webhook_events where id like 'evt_demo_%'`);
-  await q(`delete from fixed_costs where label like '[demo]%'`);
+  await q(`delete from fixed_costs where label like '[demo]%' or label = 'E2E test cost'`);
   await q(`delete from "user" where email like '%${DOMAIN}'`); // jobs and usage cascade
 }
 
