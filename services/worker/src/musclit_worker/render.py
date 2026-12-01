@@ -285,7 +285,7 @@ class Composer:
                 if mode == "play":
                     self.ema["box"] = box if self.ema["box"] is None else 0.65 * self.ema["box"] + 0.35 * box
                     box = self.ema["box"]
-                draw_brackets(c, box, br["color"], br["thickness"], br["length"])
+                draw_brackets(c, box, tuple(int(v) for v in br["color"][::-1]), br["thickness"], br["length"])  # RGB in YAML, BGR for OpenCV
         elif mode == "play":
             self.ema["box"] = None
         taken = [box] if box is not None else []
