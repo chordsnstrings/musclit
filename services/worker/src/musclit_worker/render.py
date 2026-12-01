@@ -1,5 +1,6 @@
 """Compose the Reel: footage (scaled and padded only, never altered), muscle overlays, brackets, cards, audio."""
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -84,6 +85,8 @@ LOGO_MAX, LOGO_MARGIN = 150, 48
 CORNERS = ("top_left", "top_right", "bottom_left", "bottom_right")
 
 
+# Where style folders live. Previews of draft styles point this at packages/styles-draft (not live in the app).
+STYLES_DIR = os.environ.get("MUSCLIT_STYLES_DIR", "packages/styles")
 SECONDARY = 0.75  # secondary muscles are drawn at 75% of a primary's strength during playback
 
 
@@ -141,7 +144,7 @@ class Composer:
         self.amul = overlay_alpha(ok)
         self.cat = cat = load_yaml("packages/catalogue/catalogue.yaml")
         self.tpl = tpl = load_yaml("packages/catalogue/templates.yaml")
-        self.style = load_yaml(f"packages/styles/{style_id}/style.yaml")
+        self.style = load_yaml(f"{STYLES_DIR}/{style_id}/style.yaml")
         self.ex = ex = exercise_of(cat, plan)
         geo = analysis.get("geometry") or {}
         self.view = view = geo.get("view") or view_key(plan.camera_angle)  # body points decide the template view
