@@ -12,7 +12,7 @@ from . import cards as cardlib
 from .geometry import overlay_alpha
 from .media import SR, read_audio
 from .plan import Plan
-from .reps import activation, choose_pauses, find_reps, signals
+from .reps import choose_pauses, find_reps, rep_level, signals, strength
 from .templates import LEG_MUSCLES, lead_sides, polygons, view_key
 
 REPO = Path(__file__).resolve().parents[4]
@@ -84,6 +84,17 @@ LOGO_MAX, LOGO_MARGIN = 150, 48
 CORNERS = ("top_left", "top_right", "bottom_left", "bottom_right")
 
 
+SECONDARY = 0.75  # secondary muscles are drawn at 75% of a primary's strength during playback
+
+
+def load_peaks():
+    """packages/catalogue/peaks.yaml: where in each rep a muscle works hardest (missing file or entry: the key point)."""
+    try:
+        return load_yaml("packages/catalogue/peaks.yaml") or {}
+    except FileNotFoundError:
+        return {}
+
+
 def exercise_of(cat, plan):
     return cat["exercises"].get(plan.exercise_id, {"name": plan.display_name, "group": "Training",
                                                    "rep_signal": "wrist_y", "pause_at": "min", "views": []})
@@ -146,15 +157,19 @@ class Composer:
         self.lead = lead_sides(P_all, self.facing, self.near, self.torso) if view == "side" and ex.get("lead_leg") else None
         peaks, valid, self.pauses = pause_options(Ls, ok, ex, plan.pause_frames)
         self.peaks = np.array(peaks, int)
-        # Overlay strength during playback: full only near each rep's key point, where the muscle works hardest.
-        self.act = activation(signals(Ls)[ex["rep_signal"]], ex["pause_at"], peaks)
+        # Overlay timing during playback (D68, D69): each muscle is lit around the point of the rep where it works
+        # hardest (packages/catalogue/peaks.yaml; default: the key point), and off for the rest of the rep.
+        self.level = rep_level(signals(Ls)[ex["rep_signal"]], ex["pause_at"], peaks)
+        self.peak_of = {mid: float(v.get("peak", 1.0)) for mid, v in (load_peaks().get(plan.exercise_id) or {}).items()}
         self.reps_total = max(1, len(peaks))
         order = {"primary": 0, "secondary": 1, "assist": 2}
         self.picks = picks = sorted(plan.muscles, key=lambda m: order[m.role])
         self.drawable = drawable = [m for m in picks if view in tpl.get(m.id, {})]
         self.skipped = [m.id for m in picks if m not in drawable]
         self.focus_seq = focus_seq = [m for m in drawable if m.role != "assist"] or drawable
-        self.play = [m for m in drawable if m.role == "primary"] or focus_seq[:1]
+        # Playback shows the primary and secondary muscles, each on its own timing, so the work visibly moves through
+        # the rep; secondaries are drawn a little lighter.
+        self.play = [m for m in drawable if m.role in ("primary", "secondary")] or focus_seq[:1]
         self.logo = load_logo(logo_path) if logo_path else None
         self.logo_corner = logo_corner if logo_corner in CORNERS else "top_right"
         self.imgs = None
@@ -212,6 +227,13 @@ class Composer:
             cv2.resize(frame, (self.ow, self.oh), interpolation=cv2.INTER_LINEAR)
         return canvas
 
+    def strength_at(self, m, f):
+        """Overlay strength of muscle m at frame f during playback (1 if no reps were found, as before)."""
+        if self.level is None:
+            return 1.0
+        s = float(strength(self.level[f], self.peak_of.get(m.id, 1.0)))
+        return s if m.role == "primary" else SECONDARY * s
+
     def muscle_polys(self, f, ids):
         P = self.P_all[f]
         side = lambda mid: self.lead[f] if self.lead is not None and mid in LEG_MUSCLES else self.near
@@ -227,14 +249,21 @@ class Composer:
         c = self.base(frame)
         rep = int(np.clip(np.searchsorted(self.peaks, f, side="right"), 1, self.reps_total))
         box = None
-        act = self.act[f] if mode == "play" else 1.0  # pauses always show the muscle at full strength
-        if mode in ("play", "hold") and self.amul[f] > 0.01 and act > 0.02:  # off where the body faces the camera (D33)
-            ids = [m.id for m in self.play] if mode == "play" else [focus.id]
-            per = self.muscle_polys(f, ids)
-            polys = [p for ps in per for p in ps]
-            alpha = ov["alpha_play" if mode == "play" else "alpha_focus"] * self.amul[f] * act
-            draw_overlay(c, polys, alpha, _bgr(ov["color"]), ov["feather"] * self.torso[f])
-            bpolys = per[0] if per else []  # brackets frame one muscle
+        if mode == "play":
+            items = [(m, self.strength_at(m, f)) for m in self.play]
+            items = [(m, s) for m, s in items if s > 0.02]
+        else:
+            items = [(focus, 1.0)] if mode == "hold" else []  # pauses always show the muscle at full strength
+        if items and self.amul[f] > 0.01:  # overlays off where the body faces the camera (D33)
+            per = self.muscle_polys(f, [m.id for m, _ in items])
+            base = ov["alpha_play" if mode == "play" else "alpha_focus"] * self.amul[f]
+            groups = {}
+            for (m, s), ps in zip(items, per):  # one blend per strength level: same cost as before when timings match
+                groups.setdefault(round(s, 2), []).extend(ps)
+            for s, polys in groups.items():
+                draw_overlay(c, polys, base * s, _bgr(ov["color"]), ov["feather"] * self.torso[f])
+            j = max(range(len(items)), key=lambda k: items[k][1])  # brackets frame the muscle working hardest now
+            bpolys, act = per[j], items[j][1]
             if bpolys and self.amul[f] > 0.5 and act > 0.5:
                 box = self.box_of(bpolys, f)
                 if mode == "play":

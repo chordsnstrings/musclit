@@ -102,3 +102,35 @@ def test_overlay_lights_up_only_near_each_reps_key_point():
     assert all(0.0 <= a[h] < 0.5 for h in halfway)
     assert a[:5].max() < 0.02  # before the first rep: off
     assert (activation(hip_y, "max", []) == 1).all()  # no reps found: stays on, as before
+
+
+def test_each_muscle_lights_up_at_its_own_point_in_the_rep():
+    """Per-muscle timing (D69): peak 1 = key point, 0 = the other end of the rep, 0.5 = mid-range."""
+    import numpy as np
+    from musclit_worker.reps import find_reps, rep_level, strength
+
+    t = np.arange(0, 300)
+    hip_y = 0.55 + 0.1 * np.sin(2 * np.pi * t / 75 - np.pi / 2)  # 4 reps, key point = bottom (max hip_y)
+    peaks = find_reps(hip_y, "max")
+    level = rep_level(hip_y, "max", peaks)
+    key, far, mid = peaks[1], peaks[1] + 37, peaks[1] + 18  # bottom, standing tall, half-way
+    assert strength(level[key], 1.0) == 1.0 and strength(level[far], 1.0) < 0.02
+    assert strength(level[far], 0.0) > 0.95 and strength(level[key], 0.0) < 0.02  # a muscle working at the other end
+    assert strength(level[mid], 0.5) > 0.9 and strength(level[key], 0.5) < 0.02  # a mid-range muscle
+    assert strength(np.nan, 0.0) == 0.0  # outside the reps (setting up): always off
+
+
+def test_peaks_file_matches_the_catalogue():
+    import pytest
+    from musclit_worker.render import load_peaks, load_yaml
+
+    peaks = load_peaks()
+    if not peaks:
+        pytest.skip("no peaks.yaml yet: every muscle uses the key point")
+    cat = load_yaml("packages/catalogue/catalogue.yaml")["exercises"]
+    for ex, muscles in peaks.items():
+        assert ex in cat, ex
+        listed = {m["id"] for m in cat[ex]["muscles"]}
+        for mid, v in muscles.items():
+            assert mid in listed, f"{ex}: {mid} isn't in the catalogue"
+            assert 0.0 <= float(v["peak"]) <= 1.0, f"{ex}.{mid}"
