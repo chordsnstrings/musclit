@@ -1,6 +1,6 @@
 id: hairline
 name: Hairline
-blurb: Thin floating type, no boxes
+blurb: Thin floating type, faint band
 fonts: [jost-300, jost-400, jost-500]
 overlay: {color: [255, 45, 45], alpha_focus: 0.64, alpha_play: 0.48, feather: 0.04}
 brackets: {color: [255, 255, 255], thickness: 3, length: 0.18, margin: 0.05}
@@ -8,27 +8,27 @@ hold_s: 1.8
 end_s: 2.6
 pad_color: [22, 22, 22]
 slots:
-  header: {x: 56, y: 150}
+  header: {x: 65, y: 150}
   muscle: [bottom, upper, middle]
 css: |
-  #card { width: 950px; box-sizing: border-box; padding: 20px 28px 28px; font-family: Jost, sans-serif; color: #fff;
-    text-shadow: 0 0 2px rgba(0,0,0,.55), 0 2px 10px rgba(0,0,0,.50), 0 0 32px rgba(0,0,0,.38); }
-  .lab { display: flex; align-items: center; gap: 18px; font-weight: 500; font-size: 22px; letter-spacing: .32em; text-transform: uppercase; }
-  .rule { flex: none; width: 64px; height: 2.5px; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
-  .sp { flex: 1; }
-  .title { font-weight: 300; font-size: 92px; line-height: 1.0; letter-spacing: -.015em; margin-top: 6px; }
-  .mname { font-weight: 300; font-size: 68px; line-height: 1.02; letter-spacing: -.01em; margin-top: 10px; }
-  .cue { text-wrap: balance; font-weight: 400; font-size: 34px; line-height: 1.3; margin-top: 6px; }
-  .list { margin-top: 20px; }
-  .li { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0 8px; border-top: 1.5px solid rgba(255,255,255,.8); }
-  .li .n { font-weight: 400; font-size: 44px; }
-  .li .r { font-weight: 500; font-size: 20px; letter-spacing: .28em; text-transform: uppercase; }
+  #card { width: 950px; box-sizing: border-box; font-family: Jost, sans-serif; color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.45), 0 2px 10px rgba(0,0,0,.40); }
+  .band { background: linear-gradient(90deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.22) 80%, rgba(0,0,0,.08) 100%); padding: 20px 30px 24px; }
+  .lab { display: flex; align-items: center; gap: 18px; font-weight: 500; font-size: 21px; letter-spacing: .32em; text-transform: uppercase; }
+  .rule { flex: none; width: 60px; height: 1.5px; background: #fff; }
+  .title { font-weight: 300; font-size: 90px; line-height: 1.0; letter-spacing: -.015em; margin-top: 6px; }
+  .mname { font-weight: 300; font-size: 66px; line-height: 1.02; letter-spacing: -.01em; margin-top: 10px; }
+  .cue { text-wrap: balance; font-weight: 400; font-size: 33px; line-height: 1.3; margin-top: 6px; }
+  .list { counter-reset: n; margin-top: 18px; }
+  .li { counter-increment: n; display: flex; align-items: baseline; gap: 22px; padding: 13px 0 9px; border-top: 1px solid rgba(255,255,255,.7); }
+  .li::before { content: counter(n, decimal-leading-zero); flex: none; width: 36px; font-weight: 400; font-size: 20px; letter-spacing: .1em; }
+  .li .n { font-weight: 300; font-size: 44px; }
+  .li .r { margin-left: auto; font-weight: 500; font-size: 18px; letter-spacing: .28em; text-transform: uppercase; }
 cards:
   header: |
-    <div id="card"><div class="lab"><span>{{group}}</span><span class="rule"></span><span>Rep {{rep}} of {{reps}}</span></div><div class="title">{{exercise}}</div></div>
+    <div id="card"><div class="band"><div class="lab"><span>{{group}}</span><span class="rule"></span><span>Rep {{rep}} of {{reps}}</span></div><div class="title">{{exercise}}</div></div></div>
   muscle: |
-    <div id="card"><div class="lab"><span class="rule"></span><span>Paused · {{role}}</span></div><div class="mname">{{muscle}}</div><div class="cue">{{cue}}</div></div>
+    <div id="card"><div class="band"><div class="lab"><span class="rule"></span><span>Paused · {{role}}</span></div><div class="mname">{{muscle}}</div><div class="cue">{{cue}}</div></div></div>
   end: |
-    <div id="card"><div class="lab"><span class="rule"></span><span>Muscles worked</span><span class="sp"></span><span>{{reps}} reps</span></div><div class="title">{{exercise}}</div><div class="list">{{items}}</div></div>
+    <div id="card"><div class="band"><div class="lab"><span class="rule"></span><span>Muscles worked · {{reps}} reps</span></div><div class="title">{{exercise}}</div><div class="list">{{items}}</div></div></div>
   end_item: |
     <div class="li"><span class="n">{{muscle}}</span><span class="r">{{role}}</span></div>

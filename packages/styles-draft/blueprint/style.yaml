@@ -1,0 +1,35 @@
+id: blueprint
+name: Blueprint
+blurb: Navy glass, mono type, fine lines
+fonts: [jbmono-300, jbmono-400]
+overlay: {color: [255, 45, 45], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [160, 205, 255], thickness: 3, length: 0.18, margin: 0.05}
+hold_s: 1.8
+end_s: 2.6
+pad_color: [12, 26, 48]
+slots:
+  header: {x: 65, y: 150}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { width: 860px; box-sizing: border-box; font-family: 'JetBrains Mono', monospace; color: #eaf3ff; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .sheet { background-color: rgba(13,30,58,.74); border: 1px solid rgba(160,205,255,.7); padding: 22px 30px 26px;
+    background-image: linear-gradient(rgba(160,205,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(160,205,255,.08) 1px, transparent 1px); background-size: 32px 32px; background-position: -1px -1px; }
+  .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; font-weight: 400; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: #a8d0ff; padding-bottom: 12px; border-bottom: 1px solid rgba(160,205,255,.55); }
+  .key { display: inline-block; width: 12px; height: 12px; background: #ff2d2d; margin-right: 12px; }
+  .title { text-wrap: balance; font-weight: 300; font-size: 58px; line-height: 1.08; text-transform: uppercase; letter-spacing: .02em; margin-top: 14px; }
+  .mname { font-weight: 300; font-size: 48px; line-height: 1.08; text-transform: uppercase; margin-top: 12px; }
+  .cue { text-wrap: balance; font-weight: 400; font-size: 25px; line-height: 1.4; color: #d3e5fc; margin-top: 8px; }
+  .list { counter-reset: n; margin-top: 14px; }
+  .li { counter-increment: n; display: flex; align-items: baseline; gap: 20px; padding: 11px 0 9px; border-top: 1px dashed rgba(160,205,255,.45); }
+  .li::before { content: counter(n, decimal-leading-zero); flex: none; width: 30px; font-size: 18px; color: #a8d0ff; }
+  .li .n { font-weight: 300; font-size: 34px; text-transform: uppercase; }
+  .li .r { margin-left: auto; font-weight: 400; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: #a8d0ff; }
+cards:
+  header: |
+    <div id="card"><div class="sheet"><div class="meta"><span>Fig. 01 · {{group}}</span><span>Rep {{rep}}/{{reps}}</span></div><div class="title">{{exercise}}</div></div></div>
+  muscle: |
+    <div id="card"><div class="sheet"><div class="meta"><span><span class="key"></span>Paused</span><span>{{role}}</span></div><div class="mname">{{muscle}}</div><div class="cue">{{cue}}</div></div></div>
+  end: |
+    <div id="card"><div class="sheet"><div class="meta"><span>Fig. 02 · Muscles worked</span><span>{{reps}} reps</span></div><div class="title">{{exercise}}</div><div class="list">{{items}}</div></div></div>
+  end_item: |
+    <div class="li"><span class="n">{{muscle}}</span><span class="r">{{role}}</span></div>
