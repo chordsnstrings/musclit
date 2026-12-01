@@ -101,6 +101,7 @@ CORNERS = ("top_left", "top_right", "bottom_left", "bottom_right")
 # Where style folders live. Previews of draft styles point this at packages/styles-draft (not live in the app).
 STYLES_DIR = os.environ.get("MUSCLIT_STYLES_DIR", "packages/styles")
 SECONDARY = 0.75  # secondary muscles are drawn at 75% of a primary's strength during playback
+INTRO_FRAMES = int(2.5 * FPS)  # the header introduces the exercise for the first 2.5 s, then shows only in pauses
 
 
 def load_peaks():
@@ -227,12 +228,20 @@ class Composer:
         xs = np.where(vis, P_all[..., 0], np.nan)
         self.body_box = (float(np.nanpercentile(np.nanmin(xs, 1), 5)), body_top,
                          float(np.nanpercentile(np.nanmax(xs, 1), 95)), body_bot)
-        h_h = imgs["header_1"].h
+        h_h, h_w = imgs["header_1"].h, imgs["header_1"].w
         if body_top - SAFE_TOP >= h_h:
             self.hy = SAFE_TOP
         elif (OH - SAFE_BOTTOM) - body_bot >= h_h:
             self.hy = int(body_bot) + 10
         self.log["header_y"] = int(self.hy)
+        # Intro header only if it never covers the head or hands in those frames (no flicker on and off).
+        hx0 = (OW - h_w) // 2 if self.hx == 0 and h_w < OW else self.hx
+        hh = [0, 15, 16, 17, 18, 19, 20]
+        n = min(INTRO_FRAMES, len(Ls))
+        pts, vis = P_all[:n, hh], Ls[:n, hh, 3] > 0.5
+        inside = (pts[..., 0] > hx0) & (pts[..., 0] < hx0 + h_w) & (pts[..., 1] > self.hy - 0.04 * OH) & \
+                 (pts[..., 1] < self.hy + h_h + 0.04 * OH) & vis
+        self.intro_header_ok = not bool(inside.any())
 
     def render_cards(self):
         self.set_cards(cardlib.render(self.style, self.card_snippets(), self.job / "cards" / self.style_id))
@@ -293,13 +302,16 @@ class Composer:
         taken = [box] if box is not None else []
         header = imgs.get(f"header_{rep}")
         hrect = None
-        if header is not None and mode != "end":
+        # The header (exercise + rep count) shows during pauses and for a short intro only, so normal playback leaves
+        # the person clear apart from the red overlay. In the intro it shows only if it stays off the head and hands.
+        show_header = mode == "hold" or (mode == "play" and f < INTRO_FRAMES and self.intro_header_ok)
+        if header is not None and show_header:
             hx, hy = self.hx, self.hy
             hxx = (OW - header.w) // 2 if hx == 0 and header.w < OW else hx
             hrect = (hxx, hy, hxx + header.w, hy + header.h)
             hh = [0, 15, 16, 17, 18, 19, 20]  # head and hands only
             pts = P_all[f, hh][Ls[f, hh, 3] > 0.5]
-            hand_or_head = mode == "hold" and np.any((pts[:, 0] > hrect[0]) & (pts[:, 0] < hrect[2]) &
+            hand_or_head = np.any((pts[:, 0] > hrect[0]) & (pts[:, 0] < hrect[2]) &
                                                      (pts[:, 1] > hrect[1] - 0.04 * OH) & (pts[:, 1] < hrect[3] + 0.04 * OH))
             if (box is not None and overlaps(hrect, box)) or hand_or_head:
                 log["header_hidden_frames"] += 1  # never cover the red area, its brackets, the head or the hands
