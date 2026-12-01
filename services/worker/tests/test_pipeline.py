@@ -134,3 +134,20 @@ def test_peaks_file_matches_the_catalogue():
         for mid, v in muscles.items():
             assert mid in listed, f"{ex}: {mid} isn't in the catalogue"
             assert 0.0 <= float(v["peak"]) <= 1.0, f"{ex}.{mid}"
+
+
+def test_reel_ready_email_is_branded_and_escaped():
+    import os
+    from datetime import datetime, timezone
+    from musclit_worker import email_template
+
+    subject, html, text = email_template.reel_ready("Lat <Pulldown>", "job-1", "https://x/p.jpg", "Clean Lab", 4,
+                                                    now=datetime(2026, 12, 1, tzinfo=timezone.utc))
+    assert subject == "Your Lat <Pulldown> Reel is ready"
+    assert "Lat &lt;Pulldown&gt;" in html and "<Pulldown>" not in html  # escaped in HTML
+    assert "/app/reels/job-1" in html and 'src="https://x/p.jpg"' in html and "8 December" in html
+    assert "Musclit<span" in html and "Open your Reel" in html and "8 December" in text
+    if os.environ.get("EMAIL_PREVIEW_DIR"):
+        poster = "file:///home/user/musclit/apps/web/public/samples/clean_lab.jpg"
+        _, preview, _ = email_template.reel_ready("Lat Pulldown", "job-1", poster, "Clean Lab", 4)
+        open(os.path.join(os.environ["EMAIL_PREVIEW_DIR"], "reel-ready.html"), "w").write(preview)

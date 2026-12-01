@@ -35,6 +35,7 @@ from botocore.config import Config
 from bullmq import Worker
 from psycopg.types.json import Jsonb
 
+from . import email_template
 from . import choices as ch
 from . import pipeline
 from .plan import DEFAULT_MODEL, FALLBACK_MODEL, Plan, ai_plan
@@ -171,7 +172,7 @@ def grab_frames(video, frames, work):
     cap.release()
 
 
-def send_email(to, subject, text):
+def send_email(to, subject, text, html_body=None):
     key = os.environ.get("RESEND_API_KEY")
     if not key:  # development: same dev mailbox folder as the web app (apps/web/src/lib/email.ts)
         box = Path(os.environ.get("TMPDIR", "/tmp")) / "musclit-devmail"
@@ -179,8 +180,13 @@ def send_email(to, subject, text):
         (box / f"{to.lower()}.reel.json").write_text(json.dumps({"email": to, "subject": subject, "text": text, "at": time.time()}))
         log.info("[dev mail] %s: %s", to, subject)
         return
-    body = json.dumps({"from": os.environ.get("EMAIL_FROM", "Musclit <hello@musclit.com>"), "to": [to],
-                       "subject": subject, "text": text}).encode()
+    msg = {"from": os.environ.get("EMAIL_FROM", "Musclit <hello@musclit.com>"), "to": [to], "subject": subject, "text": text}
+    if html_body:
+        msg["html"] = html_body
+    reply_to = os.environ.get("REPLY_TO_EMAIL") or os.environ.get("REFUND_EMAIL")
+    if reply_to:  # hello@ only sends; replies reach a real inbox
+        msg["reply_to"] = reply_to
+    body = json.dumps(msg).encode()
     req = urllib.request.Request("https://api.resend.com/emails", data=body, method="POST",
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                           "User-Agent": "musclit-worker/1.0"})  # Resend's edge rejects Python-urllib (error 1010)
@@ -321,10 +327,13 @@ def render_job(data):
            expires_at="+7d")
     log.info("render %s done in %ss", job_id, res["timing_s"]["total"])
     if u.get("email"):
-        app = os.environ.get("NEXT_PUBLIC_APP_URL", "http://localhost:3000").rstrip("/")
         try:
-            send_email(u["email"], "Your Reel is ready", f"Your {c['name']} Reel is ready to post.\n\nOpen it here: "
-                       f"{app}/app/reels/{job_id}\n\nIt's available for 7 days.")
+            # The Reel's own poster, signed for the 7 days the Reel is kept (D72).
+            poster_url = client.generate_presigned_url("get_object", ExpiresIn=7 * 24 * 3600,
+                                                       Params={"Bucket": bucket(), "Key": f"renders/{user_id}/{job_id}.jpg"}) if poster.exists() else None
+            style_name = load_yaml(f"packages/styles/{c['style']}/style.yaml").get("name", c["style"])
+            subject, html_body, text = email_template.reel_ready(c["name"], job_id, poster_url, style_name, res.get("reps_found"))
+            send_email(u["email"], subject, text, html_body)
         except Exception:
             log.exception("ready email failed for %s", job_id)
     return "done"

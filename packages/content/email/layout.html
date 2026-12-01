@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{subject}}</title>
+<!-- Musclit email layout (D72): one file shared by the web app (TypeScript) and the worker (Python). Tables and
+     inline styles so Gmail, Outlook and Apple Mail render it the same; the <style> block only adds dark mode and
+     small-screen tweaks where supported. Values in {{double braces}} are escaped; *_html values are trusted markup. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  @media (max-width: 600px) { .card { padding: 28px 22px !important; border-radius: 16px !important; } .title { font-size: 25px !important; } }
+  @media (prefers-color-scheme: dark) {
+    .page { background: #141414 !important; }
+    .card { background: #1d1d1b !important; border-color: #2e2e2c !important; }
+    .ink { color: #f7f6f2 !important; } .muted { color: #a8a49c !important; } .body { color: #d9d6cf !important; }
+    .rule { border-color: #2e2e2c !important; } .code { background: #141414 !important; border-color: #2e2e2c !important; color: #f7f6f2 !important; }
+    .btn { background: #f7f6f2 !important; } .btn a { color: #141414 !important; }
+  }
+</style>
+</head>
+<body class="page" style="margin:0;padding:0;background:#f7f6f2;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{{preheader}}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="page" style="background:#f7f6f2;">
+  <tr><td align="center" style="padding:36px 16px 48px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+      <tr><td style="padding:0 4px 20px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td class="ink" style="font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;font-weight:600;letter-spacing:-0.02em;color:#141414;">
+            <a href="{{app_url}}" style="color:inherit;text-decoration:none;">Musclit<span style="color:#ff2d2d;">.</span></a>
+          </td>
+          <td align="right" class="muted" style="font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#625f59;">{{eyebrow}}</td>
+        </tr></table>
+      </td></tr>
+      <tr><td class="card" style="background:#ffffff;border:1px solid #e5e3dd;border-radius:20px;padding:40px 36px;">
+        <h1 class="title ink" style="margin:0 0 20px;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-0.035em;color:#141414;">{{title}}</h1>
+        {{content_html}}
+        <p class="muted rule" style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e5e3dd;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.55;color:#625f59;" >{{note}}</p>
+      </td></tr>
+      <tr><td style="padding:22px 4px 0;">
+        <p class="muted" style="margin:0;font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;line-height:1.7;letter-spacing:0.08em;text-transform:uppercase;color:#625f59;">
+          Musclit · Muscle-map Reels for trainers<br>
+          <a href="{{app_url}}" style="color:#625f59;">musclit.com</a> &nbsp;·&nbsp; <a href="{{app_url}}/faq" style="color:#625f59;">Help</a> &nbsp;·&nbsp; <a href="{{app_url}}/privacy" style="color:#625f59;">Privacy</a>
+        </p>
+        <p class="muted" style="margin:10px 0 0;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.55;color:#8a867e;">You're getting this because you have a Musclit account. Never a watermark. Your footage, untouched.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

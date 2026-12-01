@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // Classic dynamic rendering: almost every screen is signed-in and interactive (D44 in docs/PLAN.md).
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
-  outputFileTracingIncludes: { "/**": ["../../packages/content/*.yaml", "../../packages/catalogue/*.yaml", "../../packages/styles/*/style.yaml"] },
+  outputFileTracingIncludes: { "/**": ["../../packages/content/*.yaml", "../../packages/content/email/*.html", "../../packages/catalogue/*.yaml", "../../packages/styles/*/style.yaml"] },
   transpilePackages: ["@musclit/db"],
   serverExternalPackages: ["bullmq", "ioredis", "pg"],
   turbopack: {

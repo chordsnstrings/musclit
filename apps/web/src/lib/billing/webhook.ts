@@ -2,7 +2,7 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db, schema as s } from "@musclit/db";
-import { sendEmail } from "../email";
+import { sendPaymentFailedEmail } from "../email";
 import { grantPurchase, refundPurchase } from "./ledger";
 import { PLANS, isKind } from "./plans";
 import { feeForPaymentIntent, feeInChargeCurrency, stripe } from "./stripe";
@@ -118,8 +118,7 @@ async function onPaymentFailed(inv: Stripe.Invoice): Promise<R> {
   if (!u && !ours(inv.parent?.subscription_details?.metadata)) return "ignored";
   if (subId) await db.update(s.subscriptions).set({ status: "past_due" }).where(eq(s.subscriptions.id, subId));
   if (u) {
-    await sendEmail(u.email, "Your Musclit payment didn't go through",
-      `We couldn't take this month's payment for your Musclit plan. Your unused Reels are safe.\n\nUpdate your card here: ${process.env.NEXT_PUBLIC_APP_URL ?? ""}/app/settings (Manage plan).`);
+    await sendPaymentFailedEmail(u.email);
   }
   return "ok";
 }
