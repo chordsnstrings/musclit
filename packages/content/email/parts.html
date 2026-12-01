@@ -22,3 +22,34 @@
   <div class="muted" style="font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#625f59;">{{label}}</div>
   <div class="ink" style="margin-top:4px;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#141414;">{{value}}</div>
 </td>
+<!-- stat -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;"><tr>
+  <td class="code" style="background:#f7f6f2;border:1px solid #e5e3dd;border-radius:14px;padding:22px 24px;">
+    <div class="ink" style="font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:52px;line-height:1;font-weight:600;letter-spacing:-0.045em;color:#141414;">{{value}}<span style="color:#ff2d2d;">.</span></div>
+    <div class="muted" style="margin-top:10px;font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#625f59;">{{label}}</div>
+  </td>
+</tr></table>
+<!-- steps -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">{{rows_html}}</table>
+<!-- step -->
+<tr>
+  <td class="rule" width="44" style="border-top:1px solid #e5e3dd;padding:14px 0;vertical-align:top;font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;letter-spacing:0.08em;color:#ff2d2d;">{{num}}</td>
+  <td class="rule" style="border-top:1px solid #e5e3dd;padding:12px 0;vertical-align:top;">
+    <div class="ink" style="font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;letter-spacing:-0.01em;color:#141414;">{{title}}</div>
+    <div class="muted" style="margin-top:3px;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#625f59;">{{text}}</div>
+  </td>
+</tr>
+<!-- receipt -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">{{rows_html}}</table>
+<!-- row -->
+<tr>
+  <td class="rule muted" style="border-top:1px solid #e5e3dd;padding:11px 0;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;color:#625f59;">{{label}}</td>
+  <td class="rule ink" align="right" style="border-top:1px solid #e5e3dd;padding:11px 0;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;font-weight:500;color:#141414;">{{value}}</td>
+</tr>
+<!-- total -->
+<tr>
+  <td class="rule ink" style="border-top:1px solid #141414;padding:12px 0 0;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#141414;">{{label}}</td>
+  <td class="rule ink" align="right" style="border-top:1px solid #141414;padding:12px 0 0;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#141414;">{{value}}</td>
+</tr>
+<!-- link -->
+<p class="body" style="margin:0 0 16px;font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#2e2e2c;"><a href="{{url}}" class="ink" style="color:#141414;text-decoration:underline;text-underline-offset:3px;">{{label}}</a></p>

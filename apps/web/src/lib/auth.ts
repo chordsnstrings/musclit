@@ -5,14 +5,24 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP, twoFactor } from "better-auth/plugins";
 import { db, schema } from "@musclit/db";
 import { recordSignupSource } from "./attribution";
-import { sendCodeEmail } from "./email";
+import { deliver, sendCodeEmail } from "./email";
+import { passwordChangedEmail, welcomeEmail } from "./emails";
 
 // Email + password, verified with 6-digit codes typed in the app (D27: iOS PWAs don't share logins with Safari,
 // so links alone strand users). Keep plugins/additionalFields in sync with packages/db/better-auth.gen.ts.
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  emailAndPassword: { enabled: true, requireEmailVerification: true, minPasswordLength: 8, autoSignIn: false },
-  emailVerification: { autoSignInAfterVerification: true },
+  emailAndPassword: {
+    enabled: true, requireEmailVerification: true, minPasswordLength: 8, autoSignIn: false,
+    onPasswordReset: async ({ user }) => { void deliver(user.email, passwordChangedEmail(), "password-changed"); },
+  },
+  emailVerification: {
+    autoSignInAfterVerification: true,
+    // Welcome once, when the sign-up code is accepted (this hook also runs for a change of email: no welcome then).
+    afterEmailVerification: async (user, request) => {
+      if (!request || new URL(request.url).pathname.endsWith("/verify-email")) void deliver(user.email, welcomeEmail(), "welcome");
+    },
+  },
   user: {
     additionalFields: {
       role: { type: "string", defaultValue: "user", input: false },

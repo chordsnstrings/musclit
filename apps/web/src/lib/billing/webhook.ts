@@ -2,8 +2,10 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db, schema as s } from "@musclit/db";
-import { sendPaymentFailedEmail } from "../email";
-import { grantPurchase, refundPurchase } from "./ledger";
+import { deliver } from "../email";
+import type { Email } from "../email-template";
+import { monthlyReelsEmail, paymentFailedEmail, planEndedEmail, planStartedEmail, reelsAddedEmail, refundEmail } from "../emails";
+import { grantPurchase, reelsLeft, refundPurchase } from "./ledger";
 import { PLANS, isKind } from "./plans";
 import { feeForPaymentIntent, feeInChargeCurrency, stripe } from "./stripe";
 
@@ -12,6 +14,8 @@ import { feeForPaymentIntent, feeInChargeCurrency, stripe } from "./stripe";
  * a duplicate is skipped, a failure is stored (and alerted) and Stripe retries it.
  */
 type R = "ok" | "ignored";
+// Emails wait until the event is recorded, so a Stripe retry never sends one twice; a failed send never fails the event.
+type Outbox = { to: string; email: () => Promise<Email>; name: string }[];
 const id = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : (x?.id ?? null));
 const date = (secs: number | null | undefined) => (secs ? new Date(secs * 1000) : null);
 
@@ -28,6 +32,15 @@ async function userForCustomer(customerId: string | null) {
   if (!customerId) return null;
   const [u] = await db.select({ id: s.user.id, email: s.user.email }).from(s.user).where(eq(s.user.stripeCustomerId, customerId));
   return u ?? null;
+}
+
+async function emailOf(userId: string) {
+  const [u] = await db.select({ email: s.user.email }).from(s.user).where(eq(s.user.id, userId));
+  return u?.email ?? null;
+}
+async function mail(out: Outbox, userId: string, name: string, email: () => Promise<Email>) {
+  const to = await emailOf(userId);
+  if (to) out.push({ to, email, name });
 }
 
 async function linkCustomer(userId: string, customerId: string | null) {
@@ -48,7 +61,7 @@ async function upsertSubscription(sub: { id: string; userId: string; status: "ac
   });
 }
 
-async function onCheckout(event: Stripe.Event, cs: Stripe.Checkout.Session): Promise<R> {
+async function onCheckout(event: Stripe.Event, cs: Stripe.Checkout.Session, out: Outbox): Promise<R> {
   const userId = cs.client_reference_id ?? cs.metadata?.userId;
   if (!(await knownUser(userId))) {
     if (ours(cs.metadata)) throw new Error(`checkout ${cs.id} has no Musclit user`);
@@ -73,10 +86,13 @@ async function onCheckout(event: Stripe.Event, cs: Stripe.Checkout.Session): Pro
     userId, kind, credits: PLANS[kind].credits, amountCents: cs.amount_total ?? 0, taxCents: cs.total_details?.amount_tax ?? 0, feeCents: fee?.fee ?? 0,
     stripeObjectId: cs.id, paymentIntentId: pi, chargeId: fee?.chargeId ?? null, paidAt: date(event.created) ?? new Date(), eventId: event.id,
   }));
+  await mail(out, userId, "reels-added", async () => reelsAddedEmail({
+    credits: PLANS[kind].credits, amountCents: cs.amount_total ?? 0, taxCents: cs.total_details?.amount_tax ?? 0, balance: await reelsLeft(userId),
+  }));
   return "ok";
 }
 
-async function onInvoicePaid(event: Stripe.Event, inv: Stripe.Invoice): Promise<R> {
+async function onInvoicePaid(event: Stripe.Event, inv: Stripe.Invoice, out: Outbox): Promise<R> {
   const details = inv.parent?.subscription_details;
   const subId = id(details?.subscription as string | { id: string } | null);
   if (!subId) return "ignored"; // only plan invoices grant Reels
@@ -93,12 +109,18 @@ async function onInvoicePaid(event: Stripe.Event, inv: Stripe.Invoice): Promise<
       userId, kind: "plan", credits: PLANS.plan.credits, amountCents: inv.amount_paid, taxCents: (inv.total_taxes ?? []).reduce((a, t) => a + t.amount, 0),
       feeCents: fee?.fee ?? 0, stripeObjectId: inv.id!, paymentIntentId: pi, chargeId: fee?.chargeId ?? null, paidAt: date(event.created) ?? new Date(), eventId: event.id,
     }));
+    const renewsOn = date(inv.lines?.data?.[0]?.period?.end);
+    const first = inv.billing_reason === "subscription_create";
+    await mail(out, userId, first ? "plan-started" : "monthly-reels", async () => {
+      const p = { amountCents: inv.amount_paid, balance: await reelsLeft(userId), renewsOn };
+      return first ? planStartedEmail(p) : monthlyReelsEmail(p);
+    });
   }
   await upsertSubscription({ id: subId, userId, status: "active", periodEnd: date(inv.period_end) });
   return "ok";
 }
 
-async function onSubscription(sub: Stripe.Subscription, deleted: boolean): Promise<R> {
+async function onSubscription(sub: Stripe.Subscription, deleted: boolean, out: Outbox): Promise<R> {
   const userId = sub.metadata?.userId ?? (await userForCustomer(id(sub.customer)))?.id;
   if (!userId || !(await knownUser(userId))) {
     if (ours(sub.metadata)) throw new Error(`subscription ${sub.id} has no Musclit user`);
@@ -109,21 +131,20 @@ async function onSubscription(sub: Stripe.Subscription, deleted: boolean): Promi
     id: sub.id, userId, status: deleted ? "canceled" : (SUB_STATUS[sub.status] ?? "active"), startedAt: date(sub.start_date),
     canceledAt: deleted ? (date(sub.ended_at) ?? new Date()) : date(sub.canceled_at), periodEnd: date(periodEnd),
   });
+  if (deleted) await mail(out, userId, "plan-ended", async () => planEndedEmail({ balance: await reelsLeft(userId) }));
   return "ok"; // unused Reels stay after a cancel: they never expire
 }
 
-async function onPaymentFailed(inv: Stripe.Invoice): Promise<R> {
+async function onPaymentFailed(inv: Stripe.Invoice, out: Outbox): Promise<R> {
   const subId = id(inv.parent?.subscription_details?.subscription as string | { id: string } | null);
   const u = await userForCustomer(id(inv.customer));
   if (!u && !ours(inv.parent?.subscription_details?.metadata)) return "ignored";
   if (subId) await db.update(s.subscriptions).set({ status: "past_due" }).where(eq(s.subscriptions.id, subId));
-  if (u) {
-    await sendPaymentFailedEmail(u.email);
-  }
+  if (u) out.push({ to: u.email, name: "payment-failed", email: async () => paymentFailedEmail() });
   return "ok";
 }
 
-async function onRefund(event: Stripe.Event, ch: Stripe.Charge): Promise<R> {
+async function onRefund(event: Stripe.Event, ch: Stripe.Charge, out: Outbox): Promise<R> {
   const pi = id(ch.payment_intent);
   const [p] = await db.select().from(s.purchases).where(pi ? eq(s.purchases.stripePaymentIntentId, pi) : eq(s.purchases.stripeChargeId, ch.id));
   if (!p) {
@@ -134,9 +155,10 @@ async function onRefund(event: Stripe.Event, ch: Stripe.Charge): Promise<R> {
   const amount = ch.amount_refunded - already;
   if (amount <= 0) return "ignored";
   const tax = p.amountCents ? Math.round((p.taxCents * amount) / p.amountCents) : 0;
-  await db.transaction((tx) => refundPurchase(tx, {
+  const removed = await db.transaction((tx) => refundPurchase(tx, {
     purchaseId: p.id, refundCents: amount, taxCents: tax, full: ch.refunded, stripeRefundId: `${ch.id}:${ch.amount_refunded}`, eventId: event.id, at: date(event.created) ?? new Date(),
   }));
+  await mail(out, p.userId, "refund", async () => refundEmail({ amountCents: amount, removed, balance: await reelsLeft(p.userId) }));
   return "ok";
 }
 
@@ -160,24 +182,26 @@ async function onChargeUpdated(ch: Stripe.Charge): Promise<R> {
 export async function handleStripeEvent(event: Stripe.Event): Promise<"ok" | "ignored" | "duplicate"> {
   const [prev] = await db.select().from(s.webhookEvents).where(eq(s.webhookEvents.id, event.id));
   if (prev && prev.status !== "failed") return "duplicate";
+  const out: Outbox = [];
   try {
     const o = event.data.object as unknown;
     let r: "ok" | "ignored";
     switch (event.type) {
       case "checkout.session.completed":
-      case "checkout.session.async_payment_succeeded": r = await onCheckout(event, o as Stripe.Checkout.Session); break;
-      case "invoice.paid": r = await onInvoicePaid(event, o as Stripe.Invoice); break;
+      case "checkout.session.async_payment_succeeded": r = await onCheckout(event, o as Stripe.Checkout.Session, out); break;
+      case "invoice.paid": r = await onInvoicePaid(event, o as Stripe.Invoice, out); break;
       case "customer.subscription.created":
-      case "customer.subscription.updated": r = await onSubscription(o as Stripe.Subscription, false); break;
-      case "customer.subscription.deleted": r = await onSubscription(o as Stripe.Subscription, true); break;
-      case "invoice.payment_failed": r = await onPaymentFailed(o as Stripe.Invoice); break;
-      case "charge.refunded": r = await onRefund(event, o as Stripe.Charge); break;
+      case "customer.subscription.updated": r = await onSubscription(o as Stripe.Subscription, false, out); break;
+      case "customer.subscription.deleted": r = await onSubscription(o as Stripe.Subscription, true, out); break;
+      case "invoice.payment_failed": r = await onPaymentFailed(o as Stripe.Invoice, out); break;
+      case "charge.refunded": r = await onRefund(event, o as Stripe.Charge, out); break;
       case "charge.updated":
       case "charge.succeeded": r = await onChargeUpdated(o as Stripe.Charge); break;
       default: r = "ignored";
     }
     await db.insert(s.webhookEvents).values({ id: event.id, type: event.type, status: r, payload: null })
       .onConflictDoUpdate({ target: s.webhookEvents.id, set: { status: r, error: null } });
+    for (const m of out) await m.email().then((e) => deliver(m.to, e, m.name)).catch((e) => console.error("[mail] webhook email failed", m.name, e));
     return r;
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);

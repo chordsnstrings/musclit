@@ -51,3 +51,15 @@ def reel_ready(name, job_id, poster_url=None, style=None, reps=None, kept_days=7
     note = f"We keep the video for {kept_days} days, until {until}, then delete it. Download it to keep it."
     text = f"{subject}.\n\n{lead}\n\nOpen it: {url}\n\n{note}\n\nMusclit · {app_url()}"
     return subject, render(subject, lead, "Reel ready", subject, content, note), text
+
+
+def reel_failed(name, job_id, refunded=True):
+    """The last render attempt failed: say sorry, say the Reel is back, offer a retry. Returns (subject, html, text)."""
+    url = f"{app_url()}/app/reels/{job_id}"
+    subject = f"We couldn't finish your {name} Reel"
+    lead = "Something went wrong on our side while making your Reel. It wasn't your clip, and our team has been told."
+    money = "Your Reel has been given back, so this one cost you nothing." if refunded else "You weren't charged for it."
+    content = part("paragraph", text=lead) + part("paragraph", text=money) + part("button", label="Try again", url=url)
+    note = "Your clip and your choices are saved, so trying again takes one tap. Still stuck? Reply to this email."
+    text = f"{subject}.\n\n{lead}\n{money}\n\nTry again: {url}\n\n{note}\n\nMusclit · {app_url()}"
+    return subject, render(subject, lead, "Reel not made", "We couldn't finish your Reel", content, note), text

@@ -150,4 +150,15 @@ def test_reel_ready_email_is_branded_and_escaped():
     if os.environ.get("EMAIL_PREVIEW_DIR"):
         poster = "file:///home/user/musclit/apps/web/public/samples/clean_lab.jpg"
         _, preview, _ = email_template.reel_ready("Lat Pulldown", "job-1", poster, "Clean Lab", 4)
-        open(os.path.join(os.environ["EMAIL_PREVIEW_DIR"], "reel-ready.html"), "w").write(preview)
+        open(os.path.join(os.environ["EMAIL_PREVIEW_DIR"], "07-reel-ready.html"), "w").write(preview)
+        _, failed, _ = email_template.reel_failed("Lat Pulldown", "job-1", True)
+        open(os.path.join(os.environ["EMAIL_PREVIEW_DIR"], "08-reel-failed.html"), "w").write(failed)
+
+
+def test_reel_failed_email_says_the_reel_is_back():
+    from musclit_worker import email_template
+
+    subject, html, text = email_template.reel_failed("Squat", "job-2", refunded=True)
+    assert subject == "We couldn't finish your Squat Reel"
+    assert "given back" in html and "Try again" in html and "/app/reels/job-2" in text
+    assert "charged for it" in email_template.reel_failed("Squat", "job-2", refunded=False)[1]

@@ -339,6 +339,19 @@ def render_job(data):
     return "done"
 
 
+def failed_email(data, refunded):
+    """Tell the trainer once the last render attempt fails: their Reel is back and they can try again (D72)."""
+    try:
+        u = user_info(data["userId"])
+        row = fetch_row(data["jobId"], ["choices"])
+        if u.get("email"):
+            name = ((row or {}).get("choices") or {}).get("name") or "exercise"
+            subject, html_body, text = email_template.reel_failed(name, data["jobId"], refunded)
+            send_email(u["email"], subject, text, html_body)
+    except Exception:
+        log.exception("failed-render email failed for %s", data.get("jobId"))
+
+
 # --- runner ---------------------------------------------------------------------------------------------------------
 JOBS = {"analyse": (analyse_job, "analysis_failed"), "preview": (preview_job, None), "render": (render_job, "render_failed")}
 
@@ -357,7 +370,8 @@ def processor(queue):
                 update(job.data["jobId"], status="failed" if last else ("analysing" if queue == "analyse" else "rendering"),
                        stage=None if last else "retrying", error_code=code, error_detail=detail)
                 if last and queue == "render":
-                    release_reel(job.data["jobId"])  # a failed render is never charged
+                    refunded = release_reel(job.data["jobId"])  # a failed render is never charged
+                    failed_email(job.data, refunded)
             raise
     return process
 
