@@ -117,22 +117,21 @@ def spaces(project_id, existing_app):
     return bucket, scoped
 
 
-def set_cors(bucket, scoped, origin):
-    """CORS needs a full-access key: use a temporary one (deleted again), like bucket creation."""
-    if not scoped:
-        return False
+def set_cors(bucket, origins):
+    """Browser uploads go straight to Spaces from these origins. CORS needs a full-access key: use a temporary one
+    (deleted again), like bucket creation. Runs on every deploy, so a new domain is picked up."""
     tmp = api("POST", "/spaces/keys", {"name": f"{bucket}-cors", "grants": [{"bucket": "", "permission": "fullaccess"}]})["key"]
     try:
-        return _put_cors(spaces_client(tmp["access_key"], tmp["secret_key"]), bucket, origin)
+        return _put_cors(spaces_client(tmp["access_key"], tmp["secret_key"]), bucket, origins)
     finally:
         api("DELETE", f"/spaces/keys/{tmp['access_key']}")
 
 
-def _put_cors(s3, bucket, origin):
+def _put_cors(s3, bucket, origins):
     for _ in range(24):
         try:
             s3.put_bucket_cors(Bucket=bucket, CORSConfiguration={"CORSRules": [
-                {"AllowedOrigins": [origin], "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["*"], "ExposeHeaders": ["ETag"], "MaxAgeSeconds": 3600}]})
+                {"AllowedOrigins": origins, "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["*"], "ExposeHeaders": ["ETag"], "MaxAgeSeconds": 3600}]})
             return True
         except Exception:
             time.sleep(5)
@@ -146,7 +145,7 @@ def env(key, value, secret=False, scope="RUN_AND_BUILD_TIME"):
     return e
 
 
-def app_spec(branch, bucket, scoped, existing):
+def app_spec(branch, bucket, scoped, existing, domain=None):
     old = {e["key"]: e for e in (existing or {}).get("spec", {}).get("envs", [])}
     keep = lambda k, make: old[k] if k in old else make()  # secrets: generated once, then kept (App Platform returns them encrypted)
     git = {"repo_clone_url": REPO, "branch": branch}
@@ -188,6 +187,10 @@ def app_spec(branch, bucket, scoped, existing):
             {"name": "pg", "engine": "PG", "production": True, "cluster_name": PG},
             {"name": "valkey", "engine": "VALKEY", "production": True, "cluster_name": VALKEY},
         ],
+        # The real domain (DNS hosted in DigitalOcean, zone in the Musclit project): App Platform adds the records and
+        # the HTTPS certificate. PRIMARY makes ${APP_URL} the domain; www redirects to it (apps/web next.config.ts).
+        **({"domains": [{"domain": domain, "type": "PRIMARY", "zone": domain},
+                        {"domain": f"www.{domain}", "type": "ALIAS", "zone": domain}]} if domain else {}),
     }
 
 
@@ -227,6 +230,7 @@ def firewall(db_id, app_id):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--branch", default="claude/wizardly-davinci-w4anlx")
+    a.add_argument("--domain", default="musclit.com", help="public domain (its DNS zone must be in DigitalOcean); '' for none")
     args = a.parse_args()
     proj = project()
     log(f"project {proj['name']} ({proj['id']})")
@@ -235,7 +239,7 @@ def main():
     existing = find_app()
     bucket, scoped = spaces(proj["id"], existing)
     pg, vk = wait_online(pg["id"], PG), wait_online(vk["id"], VALKEY)
-    spec = app_spec(args.branch, bucket, scoped, existing)
+    spec = app_spec(args.branch, bucket, scoped, existing, args.domain or None)
     if existing:
         log("updating the app")
         app = api("PUT", f"/apps/{existing['id']}", {"spec": spec})["app"]
@@ -255,8 +259,9 @@ def main():
     url = app.get("live_url") or app.get("default_ingress")
     for d in (pg, vk):
         firewall(d["id"], app["id"])
-    if set_cors(bucket, scoped, url):
-        log(f"bucket CORS set for {url}")
+    origins = sorted({u for u in (url, app.get("default_ingress"), *([f"https://{args.domain}", f"https://www.{args.domain}"] if args.domain else [])) if u})
+    if set_cors(bucket, origins):
+        log(f"bucket CORS set for {', '.join(origins)}")
     log(f"live: {url}")
     print(json.dumps({"app_id": app["id"], "url": url, "bucket": bucket, "project_id": proj["id"]}))
 

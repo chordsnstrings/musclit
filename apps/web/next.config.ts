@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
     root: path.join(__dirname, "../.."),
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  // www.<domain> → <domain> (App Platform serves both; one canonical host keeps sign-in cookies and SEO in one place).
+  async redirects() {
+    const host = new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").hostname;
+    if (host === "localhost" || host.startsWith("www.")) return [];
+    return [{ source: "/:path*", has: [{ type: "host" as const, value: `www.${host}` }], destination: `https://${host}/:path*`, permanent: true }];
+  },
   async headers() {
     return [
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
