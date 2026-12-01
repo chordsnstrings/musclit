@@ -21,6 +21,7 @@ import tempfile
 import time
 import traceback
 import urllib.parse
+import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -181,8 +182,12 @@ def send_email(to, subject, text):
     body = json.dumps({"from": os.environ.get("EMAIL_FROM", "Musclit <hello@musclit.com>"), "to": [to],
                        "subject": subject, "text": text}).encode()
     req = urllib.request.Request("https://api.resend.com/emails", data=body, method="POST",
-                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=20).read()
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                          "User-Agent": "musclit-worker/1.0"})  # Resend's edge rejects Python-urllib (error 1010)
+    try:
+        urllib.request.urlopen(req, timeout=20).read()
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Resend said {e.code}: {e.read()[:200]!r}") from None
 
 
 # --- analyse --------------------------------------------------------------------------------------------------------
