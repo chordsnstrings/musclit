@@ -163,7 +163,7 @@ def app_spec(branch, bucket, scoped, existing, domain=None):
         keep("BILLING_ENABLED", lambda: env("BILLING_ENABLED", "false", scope="RUN_TIME")),
         # Search engines stay out until the real domain is live (D62): set to "true" in App Platform, then redeploy.
         keep("SITE_INDEXABLE", lambda: env("SITE_INDEXABLE", "false")),
-        keep("EMAIL_FROM", lambda: env("EMAIL_FROM", "Musclit <onboarding@resend.dev>", scope="RUN_TIME")),
+        keep("EMAIL_FROM", lambda: env("EMAIL_FROM", f"Musclit <hello@{domain}>" if domain else "Musclit <onboarding@resend.dev>", scope="RUN_TIME")),
     ]
     # optional keys added later by hand in App Platform (Resend, Stripe, Claude) are carried over untouched
     for k in ("RESEND_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "STRIPE_TAX",
