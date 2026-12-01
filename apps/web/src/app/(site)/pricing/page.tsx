@@ -24,6 +24,8 @@ const FAQ = [
   { q: "What happens to unused Reels if I cancel the plan?", a: "They stay in your account and never expire. Cancelling only stops new monthly Reels." },
   { q: "Which Reels are used first?", a: "Monthly plan Reels are used before pack or single Reels, so nothing you bought separately is spent while plan Reels are waiting." },
   { q: "What if a Reel fails while it's being made?", a: "The Reel goes straight back to your account, automatically. You can try again or use it on another clip." },
+  { q: "What will my card statement show?", a: "Payments are taken by The Essential FZC LLC, the company behind Musclit, so that name appears on your statement, with MUSCLIT." },
+  { q: "Can I get a refund?", a: "A clip that fails the free check is never charged, and a Reel that fails while it's being made comes back automatically. Unused Reels can be refunded within 14 days, and a finished Reel with a clear fault is remade or refunded. See the refund policy for details." },
   { q: "Is there a free trial?", a: "There's no free tier, but the check is free: upload a clip, see whether it works and review the plan before you spend anything." },
 ];
 

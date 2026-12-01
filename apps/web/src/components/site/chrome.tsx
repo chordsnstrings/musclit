@@ -28,7 +28,7 @@ const FOOT: [string, [string, string][]][] = [
   ["Product", [["/how-it-works", "How it works"], ["/styles", "Styles"], ["/pricing", "Pricing"], ["/faq", "Questions"], ["/tools/body-map", "Free body-map maker"]]],
   ["For", [["/for/personal-trainers", "Personal trainers"], ["/for/gym-owners", "Gym owners"], ["/for/fitness-creators", "Fitness creators"]]],
   ["Learn", [["/exercises", "Exercises"], ["/muscles", "Muscles"], ["/guides", "Guides"], ["/compare", "Compare"]]],
-  ["Company", [["/terms", "Terms"], ["/privacy", "Privacy"], ["/credits", "Credits"], [`mailto:${SUPPORT_EMAIL}`, "Contact"]]],
+  ["Company", [["/terms", "Terms"], ["/privacy", "Privacy"], ["/refunds", "Refunds"], ["/credits", "Credits"], [`mailto:${SUPPORT_EMAIL}`, "Contact"]]],
 ];
 
 export function SiteFooter() {

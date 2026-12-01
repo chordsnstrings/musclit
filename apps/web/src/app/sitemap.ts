@@ -13,6 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/muscles", 0.6), ...Object.keys(hubs()).map((s) => page(`/muscles/${s}`, 0.6)),
     page("/guides", 0.6), ...Object.keys(guides()).map((s) => page(`/guides/${s}`, 0.6)),
     page("/compare", 0.6), ...Object.keys(comparisons()).map((s) => page(`/compare/${s}`, 0.6)),
-    page("/tools/body-map", 0.7), page("/credits", 0.2), page("/terms", 0.2), page("/privacy", 0.2),
+    page("/tools/body-map", 0.7), page("/credits", 0.2), page("/terms", 0.2), page("/privacy", 0.2), page("/refunds", 0.2),
   ];
 }
