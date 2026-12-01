@@ -10,6 +10,7 @@ test("billing: purchases, plan, refunds, idempotency and signatures", async ({ p
   test.setTimeout(120_000);
   await signUp(page);
   const uid = await currentUserId(page);
+  const run = Date.now(); // charge ids are unique in the database: one per run
   const db = new pg.Client({ connectionString: env("DATABASE_URL") });
   await db.connect();
   const one = async <T>(sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows[0] as T;
@@ -32,7 +33,7 @@ test("billing: purchases, plan, refunds, idempotency and signatures", async ({ p
     expect(lot.unit_revenue_micros).toBe(1_500_000); // $1.50 net per Reel
 
     // the exact Stripe fee arrives later with the charge's balance transaction
-    await sendStripe(page.request, "charge.updated", { id: "ch_test_batch", object: "charge", payment_intent: batch.payment_intent, balance_transaction: { id: "txn_test", fee: 441 } });
+    await sendStripe(page.request, "charge.updated", { id: `ch_test_batch_${run}`, object: "charge", payment_intent: batch.payment_intent, balance_transaction: { id: "txn_test", fee: 441 } });
     expect((await one<{ fee_cents: number }>("select fee_cents from purchases where stripe_object_id = $1", [batch.id])).fee_cents).toBe(441);
 
     // the monthly plan: checkout grants nothing (both events fire for month 1), the paid invoice grants 10
@@ -55,10 +56,10 @@ test("billing: purchases, plan, refunds, idempotency and signatures", async ({ p
     expect(await reelsLeft(page)).toBe(100);
 
     // a full refund of the plan invoice removes its 10 unused Reels; a $50 partial refund of the 90-pack removes 31 ($1.50 net each)
-    await sendStripe(page.request, "charge.refunded", { id: "ch_test_inv", object: "charge", payment_intent: invoice.payments.data[0].payment.payment_intent, amount_refunded: 1999, refunded: true });
+    await sendStripe(page.request, "charge.refunded", { id: `ch_test_inv_${run}`, object: "charge", payment_intent: invoice.payments.data[0].payment.payment_intent, amount_refunded: 1999, refunded: true });
     expect(await reelsLeft(page)).toBe(90);
-    await sendStripe(page.request, "charge.refunded", { id: "ch_test_batch", object: "charge", payment_intent: batch.payment_intent, amount_refunded: 5000, refunded: false });
-    const refund = await one<{ credits_removed: number; tax_cents: number }>("select credits_removed, tax_cents from refunds where stripe_refund_id = 'ch_test_batch:5000'");
+    await sendStripe(page.request, "charge.refunded", { id: `ch_test_batch_${run}`, object: "charge", payment_intent: batch.payment_intent, amount_refunded: 5000, refunded: false });
+    const refund = await one<{ credits_removed: number; tax_cents: number }>("select credits_removed, tax_cents from refunds where stripe_refund_id = $1", [`ch_test_batch_${run}:5000`]);
     expect(refund.tax_cents).toBe(238); // the VAT share of the refund
     expect(refund.credits_removed).toBe(Math.floor((5000 - 238) / 150)); // 31
     expect(await reelsLeft(page)).toBe(90 - 31);
@@ -67,6 +68,20 @@ test("billing: purchases, plan, refunds, idempotency and signatures", async ({ p
     const sum = await one<{ n: number }>("select coalesce(sum(delta), 0)::int as n from credit_events where user_id = $1", [uid]);
     expect(sum.n).toBe(await reelsLeft(page));
     expect((await one<{ n: number }>("select count(*)::int as n from webhook_events where status = 'failed' and id like 'evt_test_%' and payload->'data'->'object'->>'client_reference_id' = $1", [uid])).n).toBe(0);
+
+    // the Stripe account is shared: another business's events are ignored, never failed (no retries, no alerts)
+    const t = Date.now();
+    for (const [type, object] of [
+      ["checkout.session.completed", { id: `cs_test_other_${t}`, object: "checkout.session", mode: "payment", payment_status: "paid", client_reference_id: "someone-elses-user", metadata: { kind: "single" }, amount_total: 9900 }],
+      ["invoice.paid", { id: `in_test_other_${t}`, object: "invoice", customer: "cus_test_other", amount_paid: 9900, parent: { subscription_details: { subscription: "sub_test_other", metadata: {} } } }],
+      ["customer.subscription.updated", { id: `sub_test_other_${t}`, object: "subscription", customer: "cus_test_other", status: "active", metadata: {} }],
+      ["charge.refunded", { id: `ch_test_other_${t}`, object: "charge", payment_intent: `pi_test_other_${t}`, amount_refunded: 9900, refunded: true, metadata: {} }],
+    ] as [string, Record<string, unknown>][]) {
+      const r = await sendStripe(page.request, type, object);
+      expect(r.status(), type).toBe(200);
+      expect((await r.json()).result, type).toBe("ignored");
+    }
+    expect(await reelsLeft(page)).toBe(90 - 31); // nothing changed for our trainer
   } finally {
     await db.end();
   }

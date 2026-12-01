@@ -15,6 +15,15 @@ type R = "ok" | "ignored";
 const id = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : (x?.id ?? null));
 const date = (secs: number | null | undefined) => (secs ? new Date(secs * 1000) : null);
 
+// The Stripe account is shared with another business, and Stripe sends every account event to every endpoint.
+// Act only on Musclit's objects: tagged app=musclit at checkout, or belonging to a Musclit user; ignore the rest.
+const ours = (m?: Stripe.Metadata | null) => m?.app === "musclit";
+async function knownUser(userId: string | null | undefined) {
+  if (!userId) return false;
+  const [u] = await db.select({ id: s.user.id }).from(s.user).where(eq(s.user.id, userId));
+  return !!u;
+}
+
 async function userForCustomer(customerId: string | null) {
   if (!customerId) return null;
   const [u] = await db.select({ id: s.user.id, email: s.user.email }).from(s.user).where(eq(s.user.stripeCustomerId, customerId));
@@ -41,7 +50,11 @@ async function upsertSubscription(sub: { id: string; userId: string; status: "ac
 
 async function onCheckout(event: Stripe.Event, cs: Stripe.Checkout.Session): Promise<R> {
   const userId = cs.client_reference_id ?? cs.metadata?.userId;
-  if (!userId) throw new Error(`checkout ${cs.id} has no user`);
+  if (!(await knownUser(userId))) {
+    if (ours(cs.metadata)) throw new Error(`checkout ${cs.id} has no Musclit user`);
+    return "ignored"; // another business on the same Stripe account
+  }
+  if (!userId) return "ignored";
   await linkCustomer(userId, id(cs.customer));
   if (cs.mode === "subscription") {
     // the first month's Reels come with invoice.paid, never here (both fire for month 1)
@@ -68,7 +81,10 @@ async function onInvoicePaid(event: Stripe.Event, inv: Stripe.Invoice): Promise<
   const subId = id(details?.subscription as string | { id: string } | null);
   if (!subId) return "ignored"; // only plan invoices grant Reels
   const userId = details?.metadata?.userId ?? (await userForCustomer(id(inv.customer)))?.id;
-  if (!userId) throw new Error(`invoice ${inv.id} has no user`);
+  if (!userId || !(await knownUser(userId))) {
+    if (ours(details?.metadata)) throw new Error(`invoice ${inv.id} has no Musclit user`);
+    return "ignored";
+  }
   const [done] = await db.select({ id: s.purchases.id }).from(s.purchases).where(eq(s.purchases.stripeObjectId, inv.id!));
   if (!done) {
     const pi = id(inv.payments?.data?.[0]?.payment?.payment_intent as string | { id: string } | undefined);
@@ -84,7 +100,10 @@ async function onInvoicePaid(event: Stripe.Event, inv: Stripe.Invoice): Promise<
 
 async function onSubscription(sub: Stripe.Subscription, deleted: boolean): Promise<R> {
   const userId = sub.metadata?.userId ?? (await userForCustomer(id(sub.customer)))?.id;
-  if (!userId) throw new Error(`subscription ${sub.id} has no user`);
+  if (!userId || !(await knownUser(userId))) {
+    if (ours(sub.metadata)) throw new Error(`subscription ${sub.id} has no Musclit user`);
+    return "ignored";
+  }
   const periodEnd = (sub.items?.data?.[0] as { current_period_end?: number } | undefined)?.current_period_end;
   await upsertSubscription({
     id: sub.id, userId, status: deleted ? "canceled" : (SUB_STATUS[sub.status] ?? "active"), startedAt: date(sub.start_date),
@@ -96,6 +115,7 @@ async function onSubscription(sub: Stripe.Subscription, deleted: boolean): Promi
 async function onPaymentFailed(inv: Stripe.Invoice): Promise<R> {
   const subId = id(inv.parent?.subscription_details?.subscription as string | { id: string } | null);
   const u = await userForCustomer(id(inv.customer));
+  if (!u && !ours(inv.parent?.subscription_details?.metadata)) return "ignored";
   if (subId) await db.update(s.subscriptions).set({ status: "past_due" }).where(eq(s.subscriptions.id, subId));
   if (u) {
     await sendEmail(u.email, "Your Musclit payment didn't go through",
@@ -107,7 +127,10 @@ async function onPaymentFailed(inv: Stripe.Invoice): Promise<R> {
 async function onRefund(event: Stripe.Event, ch: Stripe.Charge): Promise<R> {
   const pi = id(ch.payment_intent);
   const [p] = await db.select().from(s.purchases).where(pi ? eq(s.purchases.stripePaymentIntentId, pi) : eq(s.purchases.stripeChargeId, ch.id));
-  if (!p) throw new Error(`refund for unknown charge ${ch.id}`);
+  if (!p) {
+    if (ours(ch.metadata)) throw new Error(`refund for unknown Musclit charge ${ch.id}`);
+    return "ignored";
+  }
   const [{ already }] = await db.select({ already: sql<number>`coalesce(sum(${s.refunds.amountCents}), 0)::int` }).from(s.refunds).where(eq(s.refunds.purchaseId, p.id));
   const amount = ch.amount_refunded - already;
   if (amount <= 0) return "ignored";

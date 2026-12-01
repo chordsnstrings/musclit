@@ -10,6 +10,8 @@ export async function POST(req: Request) {
   const customer = (user as { stripeCustomerId?: string | null }).stripeCustomerId;
   if (!s || !customer) return fail(404, "There's nothing to manage yet.");
   const app = (process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin).replace(/\/$/, "");
-  const portal = await s.billingPortal.sessions.create({ customer, return_url: `${app}/app/settings` });
+  // Musclit's own portal setup (the Stripe account is shared): STRIPE_PORTAL_CONFIGURATION, made by scripts/stripe-setup.mjs.
+  const configuration = process.env.STRIPE_PORTAL_CONFIGURATION || undefined;
+  const portal = await s.billingPortal.sessions.create({ customer, return_url: `${app}/app/settings`, ...(configuration ? { configuration } : {}) });
   return NextResponse.json({ url: portal.url });
 }

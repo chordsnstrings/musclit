@@ -28,9 +28,12 @@ export async function POST(req: Request) {
     mode: PLANS[kind].recurring ? "subscription" : "payment",
     line_items: [{ price: await priceId(kind), quantity: 1 }],
     client_reference_id: user.id,
-    metadata: { userId: user.id, kind },
+    // app: the Stripe account is shared with another business; the webhook only acts on objects tagged "musclit".
+    metadata: { app: "musclit", userId: user.id, kind },
     ...(customer ? { customer, ...(tax ? { customer_update: { address: "auto" as const } } : {}) } : { customer_email: user.email }),
-    ...(PLANS[kind].recurring ? { subscription_data: { metadata: { userId: user.id } } } : { customer_creation: "always" as const, payment_intent_data: { metadata: { userId: user.id, kind } } }),
+    ...(PLANS[kind].recurring
+      ? { subscription_data: { metadata: { app: "musclit", userId: user.id } } }
+      : { customer_creation: "always" as const, payment_intent_data: { metadata: { app: "musclit", userId: user.id, kind }, statement_descriptor_suffix: "MUSCLIT" } }),
     ...(tax ? { automatic_tax: { enabled: true } } : {}),
     return_url: `${app}/app/buy/done?session_id={CHECKOUT_SESSION_ID}&then=${encodeURIComponent(then)}`,
   });
