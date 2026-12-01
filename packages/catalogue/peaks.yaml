@@ -1,0 +1,79 @@
+# Where in each rep a muscle works hardest, for the overlay timing (D69). peak: 1 = the exercise's key point
+# (its pause_at extreme), 0 = the opposite end, in between = fraction of the way from the opposite end. Default 1.
+# Values are read off phase-resolved EMG or joint-kinetic studies (each opened, not cited from memory), then
+# rounded to one decimal. Where no timing evidence was found, peak stays 1.0 and `why` says so.
+
+deadlift:   # key point: lockout (top); 0 = bar on the floor
+  glutes: {peak: 0.2, why: "Gluteus maximus EMG was higher in the early, knee-bent part of the pull than near lockout.", source: "https://pubmed.ncbi.nlm.nih.gov/11932579/"}
+  hamstrings: {peak: 0.7, why: "Hamstring EMG was higher in the later, straighter-knee part of the pull, and highest at mid-pull in isometric holds.", source: "https://pubmed.ncbi.nlm.nih.gov/11932579/"}
+  erectors: {peak: 0.1, why: "Erector spinae activity is highest at lift-off, where the trunk is most inclined.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12225233/"}
+  quads: {peak: 0.1, why: "Quadriceps EMG peaks at lift-off and falls as the knees straighten.", source: "https://pubmed.ncbi.nlm.nih.gov/11932579/"}
+  traps: {peak: 0.8, why: "Upper trapezius EMG was higher near lockout (middle traps peaked earlier).", source: "https://pubmed.ncbi.nlm.nih.gov/11932579/"}
+  forearms: {peak: 1.0, why: "No study found on when grip effort peaks in the deadlift; default kept.", source: ""}
+
+squat:   # key point: bottom; 0 = standing
+  quads: {peak: 0.7, why: "In 1RM back squats vasti EMG plateaued 12-24 cm into a 54 cm ascent, then fell.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11057617/"}
+  glutes: {peak: 0.6, why: "Gluteus maximus EMG peaked about 18-24 cm into a 54 cm ascent, just past the sticking region.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11057617/"}
+  hamstrings: {peak: 0.6, why: "Hamstring EMG peaked with the other hip extensors, about 18-24 cm into a 54 cm ascent.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11057617/"}
+  erectors: {peak: 0.8, why: "Erector spinae EMG rose in the sticking region low in the ascent, then fell.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8392107/"}
+
+kettlebell_swing:   # key point: bell at the top (hips locked); 0 = bottom of the backswing
+  glutes: {peak: 0.2, why: "Glute EMG peaks in the acceleration phase just after the bottom, shortly after the hamstrings, and is low at the top.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/"}
+  hamstrings: {peak: 0.1, why: "Biceps femoris is the first muscle to peak, early in the acceleration out of the bottom.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/"}
+  erectors: {peak: 0.2, why: "Erector spinae activity peaks in the upward propulsion phase out of the hinge.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12756136/"}
+  forearms: {peak: 1.0, why: "No study found on when grip effort peaks in the swing; default kept.", source: ""}
+  front_delts: {peak: 0.3, why: "Anterior deltoid activity is highest in the upward propulsion phase, before the bell floats.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12756136/"}
+  quads: {peak: 1.0, why: "No phase-resolved quadriceps data found for the swing; default kept.", source: ""}
+
+kettlebell_snatch:   # key point: overhead lockout; 0 = bottom of the backswing
+  glutes: {peak: 0.1, why: "Ground force peaks at the bell's lowest point and lower-body work is done before mid-height; overhead is a rest point.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5374970/"}
+  front_delts: {peak: 1.0, why: "No snatch study found that times deltoid activity; default kept.", source: ""}
+  hamstrings: {peak: 0.1, why: "Peak ground force comes at the bell's lowest point as it passes the knees, where the hinge is loaded.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5374970/"}
+  traps: {peak: 1.0, why: "No snatch study found that times trapezius activity; default kept.", source: ""}
+  triceps: {peak: 1.0, why: "No snatch study found that times triceps activity; default kept.", source: ""}
+  forearms: {peak: 0.1, why: "Force on the bell peaks just after its lowest point (about 885 N) and is lowest overhead (about 222 N).", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5374970/"}
+
+overhead_press:   # key point: lockout overhead; 0 = bar at the shoulders
+  front_delts: {peak: 1.0, why: "Pressing to full elbow extension raised anterior deltoid EMG versus stopping lower, so the top part works hardest.", source: "https://pubmed.ncbi.nlm.nih.gov/20508462/"}
+  triceps: {peak: 1.0, why: "Triceps EMG rose when the press went to full lockout versus partial range.", source: "https://pubmed.ncbi.nlm.nih.gov/20508462/"}
+  traps: {peak: 1.0, why: "Upper trapezius EMG rose when the press went to full lockout versus partial range.", source: "https://pubmed.ncbi.nlm.nih.gov/20508462/"}
+  abs: {peak: 1.0, why: "No study found that times abdominal bracing within the press; default kept.", source: ""}
+
+clean_and_jerk:   # key point: jerk lockout overhead; 0 = bar on the floor
+  quads: {peak: 1.0, why: "No phase-resolved EMG found for the full lift, and the legs drive in several phases; default kept.", source: ""}
+  glutes: {peak: 1.0, why: "No phase-resolved EMG found for the full lift, and the hips drive in several phases; default kept.", source: ""}
+  front_delts: {peak: 1.0, why: "No study found that times deltoid activity in the jerk; default kept.", source: ""}
+  traps: {peak: 1.0, why: "No study found that times trapezius activity across the lift; default kept.", source: ""}
+  triceps: {peak: 1.0, why: "No study found that times triceps activity in the jerk; default kept.", source: ""}
+
+pull_up:   # key point: top (chin over the bar); 0 = dead hang
+  lats: {peak: 1.0, why: "Latissimus dorsi reaches peak activation late, completing the pull.", source: "https://pubmed.ncbi.nlm.nih.gov/21068680/"}
+  biceps: {peak: 1.0, why: "Biceps reach peak activation late, completing the pull.", source: "https://pubmed.ncbi.nlm.nih.gov/21068680/"}
+  rear_delts: {peak: 1.0, why: "No pull-up study found that times posterior deltoid activity; default kept.", source: ""}
+  traps: {peak: 0.1, why: "Lower trapezius peaks first, initiating the pull from the hang.", source: "https://pubmed.ncbi.nlm.nih.gov/21068680/"}
+
+lat_pulldown:   # key point: bar at the upper chest; 0 = arms extended overhead
+  lats: {peak: 1.0, why: "Latissimus dorsi activity rose as shoulder elevation fell from 120 to 60 degrees, so it peaks with the arms down.", source: "https://pubmed.ncbi.nlm.nih.gov/24064179/"}
+  biceps: {peak: 1.0, why: "No pulldown study found that times biceps activity (in the pull-up they peak late); default kept.", source: ""}
+  rear_delts: {peak: 1.0, why: "No pulldown study found that times posterior deltoid activity; default kept.", source: ""}
+  traps: {peak: 0.1, why: "Lower trapezius activity rose with shoulder elevation, so it peaks with the arms overhead at the start.", source: "https://pubmed.ncbi.nlm.nih.gov/24064179/"}
+
+push_up:   # key point: bottom (chest near the floor); 0 = arms straight
+  pecs: {peak: 1.0, why: "No push-up study found that times chest activity within the rep; default kept.", source: ""}
+  triceps: {peak: 1.0, why: "No push-up study found that times triceps activity within the rep; default kept.", source: ""}
+  front_delts: {peak: 1.0, why: "No push-up study found that times deltoid activity within the rep; default kept.", source: ""}
+  abs: {peak: 1.0, why: "No push-up study found that times abdominal activity within the rep; default kept.", source: ""}
+
+bench_press:   # key point: bar at the chest; 0 = lockout
+  pecs: {peak: 1.0, why: "Chest EMG is maximal from the start of the press off the chest, where the load's shoulder moment arm is largest.", source: "https://pubmed.ncbi.nlm.nih.gov/2779404/"}
+  triceps: {peak: 0.2, why: "Triceps EMG rises from the pre-sticking to the post-sticking region, the top part of the press.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9658160/"}
+  front_delts: {peak: 1.0, why: "Anterior deltoid EMG is maximal from the start of the press off the chest and stays level.", source: "https://pubmed.ncbi.nlm.nih.gov/2779404/"}
+
+lunge:   # key point: bottom (back knee low); 0 = standing
+  quads: {peak: 1.0, why: "Quadriceps-driven patellofemoral force rises with knee bend and peaks at the deepest point.", source: "https://pubmed.ncbi.nlm.nih.gov/18978453/"}
+  glutes: {peak: 1.0, why: "No lunge study found that times glute activity within the rep; default kept.", source: ""}
+  hamstrings: {peak: 1.0, why: "Hamstrings work mostly isometrically early in stance, but no study found times their peak; default kept.", source: ""}
+
+biceps_curl:   # key point: top (full elbow bend); 0 = arms straight
+  biceps: {peak: 1.0, why: "In the standing dumbbell curl biceps EMG rose to its highest in the last third of the lift.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3737788/"}
+  forearms: {peak: 1.0, why: "No curl study found that times forearm activity within the rep; default kept.", source: ""}

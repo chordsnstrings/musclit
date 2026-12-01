@@ -22,6 +22,8 @@ OW, OH, FPS = 1080, 1920, 30
 # right). Meta's Reels spec: keep the top 14%, bottom 35% and 6% each side free of text and logos. Our own guide
 # (packages/content/site/guides.yaml) tells trainers the same.
 SAFE_TOP, SAFE_BOTTOM, SAFE_SIDE = 270, 672, 65
+# Fallback band for a pause card only when nothing inside the safe zone avoids the red area (the no-cover rule wins).
+RELAX_TOP, RELAX_BOTTOM = 150, 360
 ROLE = {"primary": "Primary mover", "secondary": "Secondary", "assist": "Assisting"}
 
 
@@ -308,23 +310,30 @@ class Composer:
         if mode == "hold":
             card = imgs[f"muscle_{focus.id}"]
             x = (OW - card.w) // 2
-            ys_c = {"bottom": OH - SAFE_BOTTOM - card.h, "middle": (OH - card.h) // 2}
-            if hrect:
-                ys_c["below_header"] = hrect[3] + 24
-                ys_c["above_header"] = hrect[1] - 24 - card.h
-            best, best_score = None, None
-            for name, y in ys_c.items():
-                r = (x, y, x + card.w, y + card.h)
-                if y < SAFE_TOP or r[3] > OH - SAFE_BOTTOM + 2 or (box is not None and overlaps(r, box)) \
-                        or (hrect and overlaps(r, hrect)):
-                    continue
-                score = max(0, min(r[2], self.body_box[2]) - max(r[0], self.body_box[0])) * \
-                    max(0, min(r[3], self.body_box[3]) - max(r[1], self.body_box[1]))  # prefer free space
-                if best_score is None or score < best_score:
-                    best, best_score = (name, r), score
+            best = None
+            # Instagram's safe zone first; if every slot there would cover the red area, use a slightly relaxed band
+            # (still clear of the very top and the caption line) before ever breaking the no-cover rule.
+            for tier, (top, bottom) in enumerate(((SAFE_TOP, SAFE_BOTTOM), (RELAX_TOP, RELAX_BOTTOM))):
+                ys_c = {"bottom": OH - bottom - card.h, "middle": (OH - card.h) // 2, "top": top}
+                if hrect:
+                    ys_c["below_header"] = hrect[3] + 24
+                    ys_c["above_header"] = hrect[1] - 24 - card.h
+                best_score = None
+                for name, y in ys_c.items():
+                    r = (x, y, x + card.w, y + card.h)
+                    if y < top or r[3] > OH - bottom + 2 or (box is not None and overlaps(r, box)) \
+                            or (hrect and overlaps(r, hrect)):
+                        continue
+                    score = max(0, min(r[2], self.body_box[2]) - max(r[0], self.body_box[0])) * \
+                        max(0, min(r[3], self.body_box[3]) - max(r[1], self.body_box[1]))  # prefer free space
+                    if best_score is None or score < best_score:
+                        best, best_score = (name if tier == 0 else f"{name}_relaxed", r), score
+                if best is not None:
+                    break
             if best is None:
                 log["overlap_violations"] += 1
-                best = ("bottom", (x, ys_c["bottom"], x + card.w, ys_c["bottom"] + card.h))
+                y = OH - SAFE_BOTTOM - card.h
+                best = ("bottom", (x, y, x + card.w, y + card.h))
             log["card_slots"][focus.id] = best[0]
             card.paste(c, best[1][0], best[1][1])
             taken.append(best[1])
