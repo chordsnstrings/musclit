@@ -13,6 +13,15 @@ if (key.startsWith("sk_live_") || key.startsWith("rk_live_")) {
   if (!process.argv.includes("--live")) { console.error("This is a live key. Run with --live only when you mean to change the live account."); process.exit(1); }
 }
 const stripe = new Stripe(key);
+// Ask Stripe which mode the key really is: a proxy can swap the key on the way (cloud sessions inject the live key for
+// api.stripe.com), so the prefix of STRIPE_SECRET_KEY alone proves nothing.
+const { data: probe } = await stripe.products.list({ limit: 1 });
+const livemode = probe[0]?.livemode ?? (await stripe.balance.retrieve()).livemode;
+if (livemode && !process.argv.includes("--live")) {
+  console.error("Stripe says this request is in LIVE mode (the key may have been replaced by a proxy). Nothing was changed. Run with --live only when you mean to change the live account.");
+  process.exit(1);
+}
+console.log(`Stripe mode: ${livemode ? "LIVE" : "test"}`);
 const TAX_CODE = "txcd_10000000"; // general electronically supplied services
 
 async function product(name, description) {
