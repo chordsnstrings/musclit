@@ -166,7 +166,7 @@ def app_spec(branch, bucket, scoped, existing, domain=None):
         keep("EMAIL_FROM", lambda: env("EMAIL_FROM", f"Musclit <hello@{domain}>" if domain else "Musclit <onboarding@resend.dev>", scope="RUN_TIME")),
     ]
     # optional keys added later by hand in App Platform (Resend, Stripe, Claude) are carried over untouched
-    for k in ("RESEND_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "STRIPE_TAX", "STRIPE_PORTAL_CONFIGURATION",
+    for k in ("RESEND_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_TAX", "STRIPE_PORTAL_CONFIGURATION", "ADMIN_EMAILS",
               "MUSCLIT_ANTHROPIC_API_KEY", "ALERT_EMAIL"):
         if k in old:
             envs.append(old[k])

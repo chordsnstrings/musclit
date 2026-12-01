@@ -21,7 +21,9 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
     kind, name: PLANS[kind].name, blurb: PLANS[kind].blurb, price: usd(PLANS[kind].priceCents),
     each: kind === "plan" ? "a month" : kind === "batch" ? "$1.50 each" : "per Reel",
   }));
-  const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? null;
+  // Read at request time (STRIPE_PUBLISHABLE_KEY), so a deploy that reuses an older build still has it;
+  // NEXT_PUBLIC_* would be frozen into the build.
+  const pk = process.env.STRIPE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || null;
   return (
     <Screen back={back} eyebrow={`Reels left: ${left}`} title="Buy Reels">
       <BuyReels options={options} then={back} publishableKey={pk} ready={!!pk && !!stripe()} hasPlan={!!plan} />
