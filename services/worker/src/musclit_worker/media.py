@@ -28,11 +28,20 @@ def probe(path):
             "hdr": v.get("color_transfer") in ("smpte2084", "arib-std-b67")}
 
 
-def normalize(src, dst, t0=0.0, t1=None, crop=None, wait=True):
-    """30 fps CFR H.264, height capped at 1920, AAC 48 kHz. crop=(w,h,x,y) is for fixture prep only.
-    wait=False returns the running process so pose tracking can run alongside it.
-    TODO(prod): tone-map HDR (HLG/PQ) to BT.709 when probe()['hdr']."""
-    vf = []
+# Phones (iPhone by default) record HDR (HLG or PQ). Converted without tone-mapping it looks grey and washed out on
+# Instagram, so HDR is mapped to standard-range BT.709: a format conversion that keeps the look, not a filter.
+TONEMAP_HDR = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
+               "zscale=t=bt709:m=bt709:r=tv")
+# Tag every file we write as BT.709 so players and Instagram don't guess the colours.
+BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+
+
+def normalize(src, dst, t0=0.0, t1=None, crop=None, wait=True, hdr=None):
+    """30 fps CFR H.264, height capped at 1920, AAC 48 kHz, BT.709 (HDR tone-mapped). crop=(w,h,x,y) is for fixture
+    prep only. wait=False returns the running process so pose tracking can run alongside it."""
+    if hdr is None:
+        hdr = probe(src)["hdr"]
+    vf = [TONEMAP_HDR] if hdr else []
     if crop:
         vf.append("crop=%d:%d:%d:%d" % crop)
     # fit the 1080x1920 Reel frame here (up or down), so the render loop never resizes
@@ -41,7 +50,7 @@ def normalize(src, dst, t0=0.0, t1=None, crop=None, wait=True):
     if t1:
         cmd += ["-to", f"{t1:.3f}"]
     # -g 30: a keyframe every second, so the preview step can grab exact frames quickly
-    cmd += ["-i", src, "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "superfast", "-crf", "19", "-g", "30",
+    cmd += ["-i", src, "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "superfast", "-crf", "19", "-g", "30", *BT709,
             "-c:a", "aac", "-b:a", "160k", "-ar", str(SR), "-ac", "2", dst]
     if not wait:
         return subprocess.Popen(cmd)

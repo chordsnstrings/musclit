@@ -11,14 +11,17 @@ import yaml
 
 from . import cards as cardlib
 from .geometry import overlay_alpha
-from .media import SR, read_audio
+from .media import BT709, SR, read_audio
 from .plan import Plan
 from .reps import choose_pauses, find_reps, rep_level, signals, strength
 from .templates import LEG_MUSCLES, lead_sides, polygons, view_key
 
 REPO = Path(__file__).resolve().parents[4]
 OW, OH, FPS = 1080, 1920, 30
-SAFE_TOP, SAFE_BOTTOM = 150, 330  # keep cards clear of Instagram's own UI
+# Instagram draws its own UI over every Reel (top bar; caption, profile and audio at the bottom; buttons down the
+# right). Meta's Reels spec: keep the top 14%, bottom 35% and 6% each side free of text and logos. Our own guide
+# (packages/content/site/guides.yaml) tells trainers the same.
+SAFE_TOP, SAFE_BOTTOM, SAFE_SIDE = 270, 672, 65
 ROLE = {"primary": "Primary mover", "secondary": "Secondary", "assist": "Assisting"}
 
 
@@ -57,6 +60,14 @@ def draw_brackets(canvas, box, color, thick, frac):
     for (x, y, dx, dy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
         cv2.line(canvas, (x, y), (x + dx * ln, y), c, thick, cv2.LINE_AA)
         cv2.line(canvas, (x, y), (x, y + dy * ln), c, thick, cv2.LINE_AA)
+
+
+def fit_safe(bgra):
+    """Scale a card down (never up) so it fits inside Instagram's safe zone: 6% clear each side, and between the
+    top 14% and the bottom 35% for tall cards like the end summary."""
+    h, w = bgra.shape[:2]
+    s = min(1.0, (OW - 2 * SAFE_SIDE) / w, (OH - SAFE_TOP - SAFE_BOTTOM) / h)
+    return bgra if s >= 0.999 else cv2.resize(bgra, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
 
 
 class Card:
@@ -124,7 +135,8 @@ def load_logo(path):
 
 
 def logo_rect(logo, corner):
-    x = LOGO_MARGIN if corner.endswith("left") else OW - LOGO_MARGIN - logo.w
+    m = max(LOGO_MARGIN, SAFE_SIDE)
+    x = m if corner.endswith("left") else OW - m - logo.w
     y = SAFE_TOP if corner.startswith("top") else OH - SAFE_BOTTOM - logo.h
     return (x, y, x + logo.w, y + logo.h)
 
@@ -201,9 +213,10 @@ class Composer:
 
     def set_cards(self, bgra):
         """bgra: {name: image} from cards.render / render_many. Also fixes the header position once per clip."""
-        self.imgs = imgs = {k: Card(v) for k, v in bgra.items()}
+        self.imgs = imgs = {k: Card(fit_safe(v)) for k, v in bgra.items()}
         Ls, P_all = self.Ls, self.P_all
-        self.hx, self.hy = self.style["slots"]["header"]["x"], self.style["slots"]["header"]["y"]
+        hx, hy = self.style["slots"]["header"]["x"], self.style["slots"]["header"]["y"]
+        self.hx, self.hy = (0 if hx == 0 else max(hx, SAFE_SIDE)), max(hy, SAFE_TOP)  # inside Instagram's safe zone
         # Free space around the whole body (hands, held weights, feet), measured once per clip so cards don't jump.
         vis = Ls[..., 3] > 0.5
         ys = np.where(vis, P_all[..., 1], np.nan)
@@ -317,7 +330,7 @@ class Composer:
             taken.append(best[1])
         if mode == "end":
             card = imgs["end"]
-            r = ((OW - card.w) // 2, max(SAFE_TOP, (OH - card.h) // 2))
+            r = ((OW - card.w) // 2, SAFE_TOP + max(0, (OH - SAFE_TOP - SAFE_BOTTOM - card.h) // 2))  # centred in the safe band
             card.paste(c, *r)
             taken.append((r[0], r[1], r[0] + card.w, r[1] + card.h))
         if self.logo is not None:  # the logo never covers the red area, brackets or a card: it steps aside that frame
@@ -361,8 +374,8 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast", logo_path
     hold_n, end_n = int(style["hold_s"] * FPS), int(style["end_s"] * FPS)
     tmp_video = job / f"_{style_id}_video.mp4"
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OW}x{OH}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", preset, "-crf", "20",
-                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp_video)], stdin=subprocess.PIPE)
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", preset, "-crf", "18",
+                            "-profile:v", "high", "-pix_fmt", "yuv420p", *BT709, "-movflags", "+faststart", str(tmp_video)], stdin=subprocess.PIPE)
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(job / "normalized.mp4"), "-f", "rawvideo",
                             "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE, bufsize=W * H * 3 * 2)
     fsize = W * H * 3

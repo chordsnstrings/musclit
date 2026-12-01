@@ -29,7 +29,7 @@ def analyse(video, outdir, model="full", fps=15, on_stage=lambda stage, pct: Non
     meta = media.probe(video)
     on_stage("tracking", 15)
     norm = str(out / "normalized.mp4")
-    norm_proc = media.normalize(video, norm, wait=False)  # runs alongside pose tracking
+    norm_proc = media.normalize(video, norm, wait=False, hdr=meta["hdr"])  # runs alongside pose tracking
     L_s, st, tiles = pose.track(video, str(MODELS / f"pose_landmarker_{model}.task"), meta, sample_fps=fps)
     t_pose = time.time() - t0
     if norm_proc.wait() != 0:
