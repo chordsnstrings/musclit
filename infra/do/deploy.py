@@ -209,6 +209,14 @@ def wait_deploy(app_id, dep_id):
         log(f"deployment {phase} ({done} steps done)")
         if phase == "ACTIVE":
             return d
+        if phase in ("CANCELED", "SUPERSEDED"):
+            # App Platform starts its own deployment when the spec changes or a domain becomes ready; follow the newest.
+            newer = [x for x in api("GET", f"/apps/{app_id}/deployments?per_page=5")["deployments"]
+                     if x["created_at"] > d["created_at"] and x["phase"] not in ("CANCELED", "SUPERSEDED")]
+            if newer:
+                dep_id = newer[0]["id"]
+                log(f"deployment {phase}: following the newer one ({newer[0].get('cause', '')})")
+                continue
         if phase in ("ERROR", "CANCELED", "SUPERSEDED"):
             for comp in ("web", "worker"):
                 logs = api("GET", f"/apps/{app_id}/deployments/{dep_id}/components/{comp}/logs?type=BUILD&follow=false", ok=(200, 400, 404))
