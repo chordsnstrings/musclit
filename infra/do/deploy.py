@@ -11,6 +11,8 @@ Creates or reuses, all in the DO project "Musclit" (other projects and resources
 """
 import argparse
 import json
+from pathlib import Path
+import subprocess
 import os
 import secrets
 import sys
@@ -235,7 +237,18 @@ def firewall(db_id, app_id):
     log("database firewall: only the app may connect")
 
 
+def preflight():
+    """Fail fast on what would break the cloud build ten minutes in: a pnpm lockfile out of step with a package.json
+    (services/worker/cards is part of the pnpm workspace, so npm installs there need `pnpm install --lockfile-only`)."""
+    root = Path(__file__).resolve().parents[2]
+    r = subprocess.run(["pnpm", "install", "--frozen-lockfile", "--lockfile-only"], cwd=root, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit("pnpm-lock.yaml is out of date: run `pnpm install --lockfile-only`, commit, and deploy again.\n"
+                         + (r.stdout + r.stderr)[-600:])
+
+
 def main():
+    preflight()
     a = argparse.ArgumentParser()
     a.add_argument("--branch", default="claude/wizardly-davinci-w4anlx")
     a.add_argument("--domain", default="musclit.com", help="public domain (its DNS zone must be in DigitalOcean); '' for none")

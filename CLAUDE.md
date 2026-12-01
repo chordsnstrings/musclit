@@ -105,7 +105,7 @@ Weeks 1–2: core pipeline (productise the worker, 20 templates, rep and pause d
 - SVG logos must be rasterised to PNG at upload, because ffmpeg compositing expects a raster image.
 
 ## Dev notes
-- Worker: `services/worker` (uv, Python 3.12). Run with `.venv/bin/musclit prep|analyse|plan|render`. Needs `apt-get install libegl1 libgles2`, the MediaPipe `.task` models in `models/`, and `npm i` in `cards/`. Fixtures and outputs are gitignored.
+- Worker: `services/worker` (uv, Python 3.12). Run with `.venv/bin/musclit prep|analyse|plan|render`. Needs `apt-get install libegl1 libgles2`, the MediaPipe `.task` models in `models/`, and `npm i` in `cards/` (it's also in the pnpm workspace: after changing its dependencies run `pnpm install --lockfile-only` at the root, or the web build fails; `deploy.py` checks this first). Fixtures and outputs are gitignored.
 - Filming guide (dos and don'ts): `packages/content/filming-guide.yaml` is the single source. Every quality-check/review code maps to a rule in `qc.RULES` (enforced by `services/worker/tests/test_guide.py`). Pre-payment verdict: `musclit review OUTDIR`.
 - Guide media: diagrams and per-exercise cards come from `scripts/media/build_guide.py`; photos from `scripts/media/{guide_photos,pxhere,unsplash}.py`. Sources and licences: `docs/media-sources.md`. Unsplash needs `UNSPLASH_ACCESS_KEY` (env only, never commit). Every exercise has a `filming` spec in the catalogue (exact angle).
 - The Claude key for the worker is `MUSCLIT_ANTHROPIC_API_KEY` (never `ANTHROPIC_API_KEY`). Test results: `docs/spike-results.md`.
