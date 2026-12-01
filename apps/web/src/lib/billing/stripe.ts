@@ -29,6 +29,15 @@ export async function priceId(kind: Kind): Promise<string> {
 }
 
 /** The exact Stripe fee for a payment, from its balance transaction (null when it isn't available yet). */
+/**
+ * Stripe's fee in the charge's currency (US cents). The balance transaction is in the account's settlement currency
+ * (AED for this account), so scale by the charge amount over the settled amount when they differ.
+ */
+export function feeInChargeCurrency(charge: Pick<Stripe.Charge, "amount" | "currency">, bt: Pick<Stripe.BalanceTransaction, "fee" | "amount" | "currency">) {
+  if (bt.currency === charge.currency || !bt.amount) return bt.fee;
+  return Math.round((bt.fee * charge.amount) / bt.amount);
+}
+
 export async function feeForPaymentIntent(paymentIntentId: string | null | undefined): Promise<{ fee: number; chargeId: string } | null> {
   const s = stripe();
   if (!s || !paymentIntentId) return null;
@@ -36,7 +45,7 @@ export async function feeForPaymentIntent(paymentIntentId: string | null | undef
     const pi = await s.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge.balance_transaction"] });
     const charge = pi.latest_charge as Stripe.Charge | null;
     const bt = charge?.balance_transaction as Stripe.BalanceTransaction | null;
-    return charge && bt && typeof bt === "object" ? { fee: bt.fee, chargeId: charge.id } : null;
+    return charge && bt && typeof bt === "object" ? { fee: feeInChargeCurrency(charge, bt), chargeId: charge.id } : null;
   } catch {
     return null; // filled in later from charge.updated
   }

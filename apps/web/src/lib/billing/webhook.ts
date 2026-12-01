@@ -5,7 +5,7 @@ import { db, schema as s } from "@musclit/db";
 import { sendEmail } from "../email";
 import { grantPurchase, refundPurchase } from "./ledger";
 import { PLANS, isKind } from "./plans";
-import { feeForPaymentIntent, stripe } from "./stripe";
+import { feeForPaymentIntent, feeInChargeCurrency, stripe } from "./stripe";
 
 /*
  * Stripe webhooks are the only source of truth for Reels (docs/PLAN.md §8). Every event is recorded in webhook_events;
@@ -147,9 +147,9 @@ async function onChargeUpdated(ch: Stripe.Charge): Promise<R> {
   if (!pi || !ch.balance_transaction) return "ignored";
   const [p] = await db.select().from(s.purchases).where(eq(s.purchases.stripePaymentIntentId, pi));
   if (!p || p.feeCents > 0) return "ignored";
-  let fee: number | null = null;
-  if (typeof ch.balance_transaction === "object") fee = ch.balance_transaction.fee;
-  else fee = (await stripe()?.balanceTransactions.retrieve(ch.balance_transaction).catch(() => null))?.fee ?? null;
+  const bt = typeof ch.balance_transaction === "object" ? ch.balance_transaction
+    : await stripe()?.balanceTransactions.retrieve(ch.balance_transaction).catch(() => null);
+  const fee = bt ? feeInChargeCurrency(ch, bt) : null;
   if (fee === null) return "ignored";
   await db.transaction(async (tx) => {
     await tx.update(s.purchases).set({ feeCents: fee, stripeChargeId: ch.id }).where(eq(s.purchases.id, p.id));
