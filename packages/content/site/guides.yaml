@@ -418,7 +418,7 @@ how-to-make-muscle-overlay-videos:
       body: |
         **The manual way** gives you full control. You choose every shape, colour, font and timing, and if you already have an editor it costs nothing extra. The trade-off is time: every rep and every muscle needs its own keyframes, and you start again with every new clip.
 
-        **The automatic way** uses pose tracking to find your body in every frame and draws the overlay for you. Musclit, for example, tracks muscle overlays to the body, adds freeze-frame pauses at rep bottoms and cards with cues, and gives you a 1080 × 1920 MP4 in one of 8 styles, with a suggested caption and hashtags and no watermark. It takes about 2 minutes and costs $2 per Reel, with a free quality check before you pay.
+        **The automatic way** uses pose tracking to find your body in every frame and draws the overlay for you. Musclit, for example, tracks muscle overlays to the body, adds freeze-frame pauses at rep bottoms and cards with cues, and gives you a 1080 × 1920 MP4 in one of 16 styles, with a suggested caption and hashtags and no watermark. It takes about 2 minutes and costs $2 per Reel, with a free quality check before you pay.
 
         The automatic way has limits too. It needs a clear clip from the right angle, with your whole body in view and good light, and you get less control over each detail than when you place every keyframe yourself. You should still watch the result before you post.
 

@@ -22,11 +22,25 @@ const LICENCE_NAMES: Record<string, string> = {
   "CC0-1.0": "CC0 1.0", "PDM-1.0": "Public Domain Mark 1.0", "PD-USGov": "Public domain (US government work)",
   "Unsplash-License": "Unsplash License", "Pexels-License": "Pexels License", "Mixkit-Free": "Mixkit Stock Video Free License", "CC-BY-4.0": "CC BY 4.0", "CC-BY-2.0": "CC BY 2.0",
 };
+// The site's fonts plus every font a Reel style can use (services/worker/cards: @fontsource packages). Authors as in
+// each font's OFL licence file. All SIL Open Font License 1.1 (CLAUDE.md: OFL only).
 const FONTS = [
-  ["Geist and Geist Mono", "Vercel", "SIL Open Font License 1.1"],
-  ["Inter", "Rasmus Andersson", "SIL Open Font License 1.1"],
-  ["Space Grotesk", "Florian Karsten", "SIL Open Font License 1.1"],
-];
+  ["Geist and Geist Mono", "Vercel"],
+  ["Inter", "The Inter Project Authors (Rasmus Andersson)"],
+  ["Space Grotesk", "The Space Grotesk Project Authors (Florian Karsten)"],
+  ["Barlow Condensed", "The Barlow Project Authors (Jeremy Tribby)"],
+  ["Bebas Neue", "The Bebas Neue Project Authors (Dharma Type)"],
+  ["Caveat", "The Caveat Project Authors (Impallari Type)"],
+  ["Cormorant Garamond", "The Cormorant Project Authors (Catharsis Fonts)"],
+  ["Courier Prime", "The Courier Prime Project Authors (Quote-Unquote Apps)"],
+  ["DM Serif Display", "Adobe Systems Incorporated and Google LLC"],
+  ["Fraunces", "The Fraunces Project Authors (Undercase Type)"],
+  ["JetBrains Mono", "The JetBrains Mono Project Authors (JetBrains)"],
+  ["Jost", "The Jost Project Authors (indestructible type*)"],
+  ["Marcellus", "Brian J. Bonislawsky (Astigmatic)"],
+  ["Montserrat", "The Montserrat Project Authors (Julieta Ulanovsky)"],
+  ["Nunito", "The Nunito Project Authors (Vernon Adams)"],
+].map(([n, by]) => [n, by, "SIL Open Font License 1.1"]);
 
 export default function Credits() {
   const all = rows();

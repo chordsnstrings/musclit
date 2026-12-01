@@ -45,7 +45,7 @@ musclit-vs-capcut:
       musclit: "1080×1920 MP4"
       other: "Up to 4K at 60 fps for subscribers"
     - feature: "Creative control"
-      musclit: "One format with 8 styles"
+      musclit: "One format with 16 styles"
       other: "Full editor with templates, effects, fonts, music and stickers"
     - feature: "Your footage"
       musclit: "Never altered: no filters or colour changes"
@@ -58,7 +58,7 @@ musclit-vs-capcut:
         **CapCut** is a general video editor from ByteDance. It has templates, effects, music and AI tools, including auto-editing that turns clips into highlight videos. Its desktop app has camera tracking that can follow a face, body or hand. It doesn't list a feature that draws muscle overlays for you.
     - heading: "Making a muscle-overlay Reel"
       body: |
-        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 16 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
 
         In CapCut, you build the same effect yourself. You find each rep bottom, add the pauses, draw or import muscle shapes, keep them on the body as it moves, then add the cards. How long that takes depends on your skill and the clip.
     - heading: "What it costs"
@@ -127,7 +127,7 @@ musclit-vs-canva:
       musclit: "$2 a Reel, $1.50 each in a pack of 90, or 10 a month for $19.99"
       other: "Free plan; US App Store lists Pro at $14.99 to $18 a month"
     - feature: "Templates"
-      musclit: "8 styles made for exercise Reels"
+      musclit: "16 styles made for exercise Reels"
       other: "Large template library for many kinds of design"
     - feature: "Media library"
       musclit: "Your own clip"
@@ -140,7 +140,7 @@ musclit-vs-canva:
         **Canva** is a design app for posters, flyers, social posts and video. It has a large library of photos, videos, graphics, audio and fonts, a video editor with a timeline, and photo tools such as a one-tap background remover. Its listing doesn't mention a feature that draws muscle overlays on a moving body.
     - heading: "Making a muscle-overlay Reel"
       body: |
-        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, and the Reel is ready in about 2 minutes.
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 16 styles to use. A free automatic quality check runs first, and the Reel is ready in about 2 minutes.
 
         In Canva, you add muscle shapes or graphics on top of your clip, find the rep bottoms and add any pauses and cards yourself. The listing we checked doesn't mention tracking graphics to a moving body, so plan to position them yourself.
     - heading: "What it costs"
@@ -219,7 +219,7 @@ musclit-vs-inshot:
         **InShot** is a general video editor for iPhone and Android. It has keyframes, auto captions, AI tools such as cutout and voice enhance, a music library, stickers and text, and a tracking tool. It doesn't list a feature that draws muscle overlays for you.
     - heading: "Making a muscle-overlay Reel"
       body: |
-        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 16 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
 
         In InShot, you build it yourself: find each rep bottom, add the pauses, add muscle shapes as stickers or graphics, keep them in place as the body moves, then add text cards. How long that takes depends on your skill and the clip.
     - heading: "What it costs"
@@ -305,7 +305,7 @@ musclit-vs-instagram-edits:
         **Edits** is a video editor from Instagram. It has an in-app camera, green screen, cutouts, automatic captions, trending audio for reels, AI animation for still images and a dashboard of how your reels perform. You sign in with an Instagram account. It doesn't list a feature that draws muscle overlays.
     - heading: "Making a muscle-overlay Reel"
       body: |
-        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 16 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
 
         In Edits, you'd add any muscle graphics, pauses and cards yourself, using its overlays, stickers and text. How long that takes depends on your skill and the clip.
     - heading: "What it costs"
@@ -474,7 +474,7 @@ musclit-vs-vn:
         **VN** is a general video editor for iPhone, Android, Mac and Windows. It has a multi-track timeline, keyframes, masks, keyframe-animated text and stickers, auto captions and templates for Reels. It doesn't list a feature that draws muscle overlays for you.
     - heading: "Making a muscle-overlay Reel"
       body: |
-        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 8 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
+        In Musclit, you pick the exercise, upload your clip and review the plan: which muscles show, where the pauses go, and which of the 16 styles to use. A free automatic quality check runs first, so a clip that won't work isn't charged. The Reel is ready in about 2 minutes.
 
         In VN, you build it yourself: find each rep bottom, add the pauses, add muscle shapes, animate them with keyframes so they stay on the body, then add text cards. How long that takes depends on your skill and the clip.
     - heading: "What it costs"

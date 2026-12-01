@@ -44,7 +44,7 @@ test("sign up, add a logo, upload, check and choose, make the Reel", async ({ pa
   await expect(page.getByRole("heading", { name: "Check and choose" })).toBeVisible({ timeout: 180_000 });
   const preview = page.getByTestId("preview");
   await expect(preview).toBeVisible();
-  await expect(page.getByRole("radio", { name: /Scoreboard/ })).toBeVisible(); // all 8 styles offered
+  await expect(page.getByRole("radio", { name: /Scoreboard/ })).toBeVisible(); // every style offered
   await expect(page.getByRole("switch", { name: /Show my logo/ })).toHaveAttribute("aria-checked", "true");
   const before = await preview.getAttribute("src");
   await page.getByRole("radio", { name: /Bold Sport/ }).click();

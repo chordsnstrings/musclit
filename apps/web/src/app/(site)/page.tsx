@@ -18,10 +18,10 @@ export const metadata = {
   title: { absolute: "Musclit: muscle-map Reels from your gym clips" },
 };
 
-const FACTS: [string, string][] = [["Size", "1080 × 1920"], ["Styles", "8"], ["Made in", "~2 min"], ["Price", "$2 a Reel"]];
 
 export default function Home() {
   const all = styles();
+  const FACTS: [string, string][] = [["Size", "1080 × 1920"], ["Styles", String(all.length)], ["Made in", "~2 min"], ["Price", "$2 a Reel"]];
   const exs = siteExercises();
   return (
     <>
@@ -100,7 +100,7 @@ export default function Home() {
       </Block>
 
       {/* Styles */}
-      <Block label="Styles" title="Eight looks. All the same price." intro="Pick one per Reel and see a live preview frame before you pay. Every style keeps the muscles clear: no card ever covers the red.">
+      <Block label="Styles" title={`${all.length} looks. All the same price.`} intro="Pick one per Reel and see a live preview frame before you pay. Every style keeps the muscles clear: no card ever covers the red.">
         <StyleStrip styles={all} />
         <p className="mt-6"><Link href="/styles" className="font-medium underline decoration-line-2 underline-offset-4 hover:decoration-ink">Compare the styles →</Link></p>
       </Block>

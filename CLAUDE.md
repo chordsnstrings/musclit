@@ -28,15 +28,15 @@ A web app that turns a raw gym clip into a 1080×1920 Instagram Reel with tracke
 |---|---|---|
 | Input | 1 exercise per clip, ≤60 s, 1 person | Multi-exercise clips, several people |
 | Detection | AI names the exercise, muscles and pauses; user can edit | Custom exercise library per coach |
-| Overlays | 8 styles (muscle overlays, cards, end summary) | Front/side maps, 3D anatomy |
+| Overlays | 16 styles (muscle overlays, cards, end summary) | Front/side maps, 3D anatomy |
 | Branding | Never a watermark; optional logo (PNG/SVG), choose a corner, toggle per video | Own colours and fonts |
 | Output | 1080×1920 MP4 + caption + hashtags | 1:1, 16:9, direct posting to IG/TikTok |
 | Billing | Stripe: single, 90-video batch, monthly plan | (none: consumer only) |
 | Language | English | Arabic, others |
 
-## Design styles (8, all the same price)
+## Design styles (16, all the same price)
 Each style is a **config file** (colours, fonts, card layout, overlay colour, pause marker), so adding one needs no code changes.
-Archive · Clean Lab · Bold Sport · Dark Minimal · Body Map · Form Coach · Caption Pop · Scoreboard.
+Archive · Clean Lab · Bold Sport · Dark Minimal · Body Map · Form Coach · Caption Pop · Scoreboard, plus the translucent, thin set (D71): Arkiv · Hairline · Luxe · Blush Studio · Sage Pilates · Coral Line · Blueprint · Field Notes. Draft new styles in `packages/styles-draft/` and preview with `MUSCLIT_STYLES_DIR=packages/styles-draft`; moving a folder into `packages/styles/` makes it live.
 Hard rules for every style:
 - Card text is always plain English ("Paused", not "Paus"; "Back", not "Rygg").
 - **Footage is never altered**: no change to contrast, colour, brightness, blur or framing, even during pauses. Styles only add layers on top. Header text drawn on footage gets a soft shadow.

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-/** The 8 styles on one real photo, cross-fading every few seconds. Tap to pause (and tap again to carry on). */
+/** Every style on one real photo, cross-fading every few seconds. Tap to pause (and tap again to carry on). */
 export function StyleShowcase({ styles }: { styles: { id: string; name: string }[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);

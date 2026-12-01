@@ -115,7 +115,7 @@ export function CheckAndChoose({ data }: { data: ChooseData }) {
         <p className="col-span-4 text-center text-sm text-muted">How a pause will look in <b className="font-medium text-ink">{styleName}</b>. Your footage itself is never changed.</p>
       </section>
 
-      <Section n={++n} label="Style" hint="Swipe for all 8. Same price.">
+      <Section n={++n} label="Style" hint={`Swipe for all ${data.styles.length}. Same price.`}>
         <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2" role="radiogroup" aria-label="Style">
           {data.styles.map((s) => {
             const on = c.style === s.id;

@@ -3,8 +3,10 @@ import { Label } from "@/components/ui";
 import { styles } from "@/lib/content";
 import { ld, pageMeta } from "@/lib/site/seo";
 
+const N = styles().length;
+
 export const metadata = pageMeta({
-  title: "Eight Reel styles, all the same price",
+  title: `${N} Reel styles, all the same price`,
   description: "Archive, Clean Lab, Bold Sport, Dark Minimal, Body Map, Form Coach, Caption Pop and Scoreboard. Every Musclit style keeps the muscles clear and your footage untouched.",
   path: "/styles",
 });
@@ -21,8 +23,8 @@ export default function Styles() {
   return (
     <>
       <JsonLd data={ld.crumbs([["Home", "/"], ["Styles", "/styles"]])} />
-      <PageHead label="Styles" title="Eight looks. Pick one per Reel."
-        lead="All eight cost the same and work with every exercise. Before you pay, you see a live preview frame of your own clip in the style you pick." />
+      <PageHead label="Styles" title={`${N} looks. Pick one per Reel.`}
+        lead={`All ${N} cost the same and work with every exercise. Before you pay, you see a live preview frame of your own clip in the style you pick.`} />
       <section className="pb-16">
         <ul className="stagger mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-4 gap-y-10 px-5 md:grid-cols-4 md:px-8">
           {all.map((s, i) => (
@@ -42,7 +44,7 @@ export default function Styles() {
           {RULES.map(([t, d]) => <div key={t} className="border-t border-line pt-4"><dt className="font-semibold">{t}</dt><dd className="mt-1 text-sm leading-relaxed text-muted">{d}</dd></div>)}
         </dl>
       </Block>
-      <CtaBand from="styles-bottom" title="See your own clip in all eight." text="Upload a set, get the free check, and flip between styles on a live preview before you pay." />
+      <CtaBand from="styles-bottom" title={`See your own clip in all ${N}.`} text="Upload a set, get the free check, and flip between styles on a live preview before you pay." />
     </>
   );
 }

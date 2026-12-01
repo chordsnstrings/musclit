@@ -73,7 +73,7 @@ export const PERSONAS: Persona[] = [
     pains: [
       ["A content plan nobody has time for", "Paying an editor for every clip adds up fast; doing it in-house means nights in an editing app."],
       ["A feed that all looks the same", "Workout clips without teaching don't give people a reason to follow or visit."],
-      ["Brand consistency", "Eight styles and your logo keep every Reel looking like yours."],
+      ["Brand consistency", "16 styles and your logo keep every Reel looking like yours."],
     ],
     uses: [
       ["Exercise of the week", "One lift, one Reel, the muscles explained."],
@@ -95,7 +95,7 @@ export const PERSONAS: Persona[] = [
     pains: [
       ["The look takes hours by hand", "Rotoscoping muscles and timing freeze frames in an editor is slow, fiddly work."],
       ["Posting rhythm suffers", "When one Reel takes an evening, you post less."],
-      ["Templates look like templates", "Eight styles, all built for 1080×1920, keep it clean and readable."],
+      ["Templates look like templates", "16 styles, all built for 1080×1920, keep it clean and readable."],
     ],
     uses: [
       ["Exercise explainers", "What a lift works, shown on your own body."],
