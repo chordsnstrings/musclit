@@ -84,3 +84,21 @@ def test_lead_leg_follows_the_front_ankle_not_the_near_side():
     assert lead_sides(P, 1, "R", torso) == ["L", "L", "L", "L", "L", "R"]  # before the first step: the first clear lead
     assert lead_sides(P, -1, "R", torso) == ["R", "R", "R", "R", "R", "L"]  # facing left flips which ankle is forward
     assert lead_sides(np.zeros((3, 33, 2)), 1, "R", np.full(3, 400.0)) == ["R", "R", "R"]  # feet never split: near side
+
+
+def test_overlay_lights_up_only_near_each_reps_key_point():
+    """Playback overlay strength: full at the key point (where the Reel pauses), off at the other end of the rep."""
+    import numpy as np
+    from musclit_worker.reps import activation, find_reps
+
+    t = np.arange(0, 300)  # 10 s at 30 fps, 4 squats: hip_y peaks (bottom) every 2.5 s
+    hip_y = 0.55 + 0.1 * np.sin(2 * np.pi * t / 75 - np.pi / 2)
+    peaks = find_reps(hip_y, "max")
+    a = activation(hip_y, "max", peaks)
+    assert len(peaks) == 4 and all(a[p] == 1.0 for p in peaks)
+    valleys = [p + 37 for p in peaks[:-1]]  # standing tall between reps
+    assert all(a[v] < 0.02 for v in valleys)
+    halfway = [p + 18 for p in peaks[:-1]]  # mid-way up: fading out, not full
+    assert all(0.0 <= a[h] < 0.5 for h in halfway)
+    assert a[:5].max() < 0.02  # before the first rep: off
+    assert (activation(hip_y, "max", []) == 1).all()  # no reps found: stays on, as before

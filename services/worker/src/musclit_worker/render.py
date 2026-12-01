@@ -12,7 +12,7 @@ from . import cards as cardlib
 from .geometry import overlay_alpha
 from .media import SR, read_audio
 from .plan import Plan
-from .reps import choose_pauses, find_reps, signals
+from .reps import activation, choose_pauses, find_reps, signals
 from .templates import LEG_MUSCLES, lead_sides, polygons, view_key
 
 REPO = Path(__file__).resolve().parents[4]
@@ -146,6 +146,8 @@ class Composer:
         self.lead = lead_sides(P_all, self.facing, self.near, self.torso) if view == "side" and ex.get("lead_leg") else None
         peaks, valid, self.pauses = pause_options(Ls, ok, ex, plan.pause_frames)
         self.peaks = np.array(peaks, int)
+        # Overlay strength during playback: full only near each rep's key point, where the muscle works hardest.
+        self.act = activation(signals(Ls)[ex["rep_signal"]], ex["pause_at"], peaks)
         self.reps_total = max(1, len(peaks))
         order = {"primary": 0, "secondary": 1, "assist": 2}
         self.picks = picks = sorted(plan.muscles, key=lambda m: order[m.role])
@@ -225,14 +227,15 @@ class Composer:
         c = self.base(frame)
         rep = int(np.clip(np.searchsorted(self.peaks, f, side="right"), 1, self.reps_total))
         box = None
-        if mode in ("play", "hold") and self.amul[f] > 0.01:  # overlays off where the body faces the camera (D33)
+        act = self.act[f] if mode == "play" else 1.0  # pauses always show the muscle at full strength
+        if mode in ("play", "hold") and self.amul[f] > 0.01 and act > 0.02:  # off where the body faces the camera (D33)
             ids = [m.id for m in self.play] if mode == "play" else [focus.id]
             per = self.muscle_polys(f, ids)
             polys = [p for ps in per for p in ps]
-            alpha = ov["alpha_play" if mode == "play" else "alpha_focus"] * self.amul[f]
+            alpha = ov["alpha_play" if mode == "play" else "alpha_focus"] * self.amul[f] * act
             draw_overlay(c, polys, alpha, _bgr(ov["color"]), ov["feather"] * self.torso[f])
             bpolys = per[0] if per else []  # brackets frame one muscle
-            if bpolys and self.amul[f] > 0.5:
+            if bpolys and self.amul[f] > 0.5 and act > 0.5:
                 box = self.box_of(bpolys, f)
                 if mode == "play":
                     self.ema["box"] = box if self.ema["box"] is None else 0.65 * self.ema["box"] + 0.35 * box
