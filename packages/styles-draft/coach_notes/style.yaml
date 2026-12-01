@@ -1,0 +1,39 @@
+id: coach_notes
+name: Coach Notes
+blurb: Handwritten notes on sticky paper
+fonts: [caveat-500, caveat-700]
+overlay: {color: [255, 45, 45], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [255, 255, 255], thickness: 5, length: 0.22, margin: 0.05}
+hold_s: 2.0
+end_s: 2.8
+pad_color: [244, 236, 200]
+slots:
+  header: {x: 0, y: 140}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { width: 900px; box-sizing: border-box; padding: 24px 28px 28px; font-family: Caveat, cursive; color: #1d2a4f; }
+  .note { position: relative; background: #fff0a3; padding: 26px 40px 22px; transform: rotate(-1.3deg); border-radius: 2px 2px 22px 2px;
+    box-shadow: 0 10px 22px rgba(0,0,0,.28), inset 0 -22px 34px rgba(200,165,40,.14); }
+  .tape { position: absolute; top: -16px; left: 50%; width: 180px; height: 38px; margin-left: -90px; background: rgba(255,255,255,.58); transform: rotate(2.5deg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .small { font-weight: 500; font-size: 38px; line-height: 1.1; color: #34457a; }
+  .circ { flex: none; font-weight: 700; font-size: 38px; line-height: 1.1; color: #2346b0; border: 3px solid #2346b0; border-radius: 50%; padding: 4px 22px 2px; transform: rotate(-4deg); }
+  .title { text-wrap: balance; font-weight: 700; font-size: 86px; line-height: .98; margin-top: 2px; }
+  .hl { background: linear-gradient(transparent 56%, rgba(255,160,70,.55) 56%, rgba(255,160,70,.55) 90%, transparent 90%); padding: 0 8px; margin-left: -8px; }
+  .mname { font-weight: 700; font-size: 68px; line-height: 1.0; margin-top: 2px; }
+  .cue { text-wrap: balance; font-weight: 500; font-size: 43px; line-height: 1.06; margin-top: 4px; }
+  .list { margin-top: 10px; }
+  .li { display: flex; align-items: center; gap: 20px; padding: 4px 0; }
+  .li .bx { flex: none; position: relative; width: 34px; height: 34px; border: 3px solid #1d2a4f; border-radius: 5px; transform: rotate(-5deg); }
+  .li .bx::after { content: ''; position: absolute; left: 9px; top: -10px; width: 14px; height: 30px; border: solid #2346b0; border-width: 0 5px 5px 0; transform: rotate(40deg); }
+  .li .n { font-weight: 700; font-size: 56px; line-height: 1.1; }
+  .li .r { margin-left: auto; font-weight: 500; font-size: 38px; color: #34457a; }
+cards:
+  header: |
+    <div id="card"><div class="note"><span class="tape"></span><div class="row"><span class="small">{{group}} day</span><span class="small">rep {{rep}} of {{reps}}</span></div><div class="title"><span class="hl">{{exercise}}</span></div></div></div>
+  muscle: |
+    <div id="card"><div class="note"><div class="row"><span class="small">{{role}}</span><span class="circ">Paused</span></div><div class="mname"><span class="hl">{{muscle}}</span></div><div class="cue">“{{cue}}”</div></div></div>
+  end: |
+    <div id="card"><div class="note"><span class="tape"></span><div class="row"><span class="small">Muscles worked</span><span class="small">{{reps}} reps</span></div><div class="title"><span class="hl">{{exercise}}</span></div><div class="list">{{items}}</div></div></div>
+  end_item: |
+    <div class="li"><span class="bx"></span><span class="n">{{muscle}}</span><span class="r">{{role}}</span></div>

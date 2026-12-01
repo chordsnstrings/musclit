@@ -1,0 +1,36 @@
+id: luxe
+name: Luxe
+blurb: Espresso and gold, refined serif
+fonts: [cormorant-600, cormorant-italic-500, jost-400, jost-500]
+overlay: {color: [255, 45, 45], alpha_focus: 0.66, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [222, 196, 142], thickness: 4, length: 0.20, margin: 0.05}
+hold_s: 1.9
+end_s: 2.8
+pad_color: [27, 21, 17]
+slots:
+  header: {x: 0, y: 150}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { width: 860px; box-sizing: border-box; font-family: Jost, sans-serif; color: #f4ede1; text-align: center; }
+  .frame { position: relative; background: rgba(27,21,17,.94); padding: 32px 56px 34px; box-shadow: 0 14px 34px rgba(0,0,0,.38); }
+  .frame::before { content: ''; position: absolute; inset: 12px; border: 1.5px solid rgba(214,186,130,.55); pointer-events: none; }
+  .lab { display: flex; justify-content: center; align-items: center; gap: 22px; font-weight: 500; font-size: 21px; letter-spacing: .34em; text-transform: uppercase; color: #d6ba82; }
+  .lab span { margin-right: -.34em; }
+  .lab i { width: 56px; height: 1.5px; background: rgba(214,186,130,.7); }
+  .title { text-wrap: balance; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 78px; line-height: 1.0; margin-top: 10px; letter-spacing: .01em; }
+  .rep { font-weight: 400; font-size: 22px; letter-spacing: .3em; text-transform: uppercase; color: rgba(244,237,225,.74); margin: 12px -.3em 0 0; }
+  .mname { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 66px; line-height: 1.0; margin-top: 10px; }
+  .cue { text-wrap: balance; font-family: 'Cormorant Garamond Italic', serif; font-weight: 500; font-size: 39px; line-height: 1.18; color: rgba(244,237,225,.86); margin-top: 6px; }
+  .list { margin-top: 22px; text-align: left; }
+  .li { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 6px 10px; border-top: 1px solid rgba(214,186,130,.38); }
+  .li .n { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 46px; }
+  .li .r { font-weight: 500; font-size: 19px; letter-spacing: .28em; text-transform: uppercase; color: #d6ba82; }
+cards:
+  header: |
+    <div id="card"><div class="frame"><div class="lab"><i></i><span>{{group}}</span><i></i></div><div class="title">{{exercise}}</div><div class="rep">Rep {{rep}} of {{reps}}</div></div></div>
+  muscle: |
+    <div id="card"><div class="frame"><div class="lab"><i></i><span>Paused · {{role}}</span><i></i></div><div class="mname">{{muscle}}</div><div class="cue">{{cue}}</div></div></div>
+  end: |
+    <div id="card"><div class="frame"><div class="lab"><i></i><span>Muscles worked</span><i></i></div><div class="title">{{exercise}}</div><div class="rep">{{reps}} reps</div><div class="list">{{items}}</div></div></div>
+  end_item: |
+    <div class="li"><span class="n">{{muscle}}</span><span class="r">{{role}}</span></div>

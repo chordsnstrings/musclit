@@ -1,0 +1,35 @@
+id: blush
+name: Blush Studio
+blurb: Soft blush cards, gentle serif
+fonts: [fraunces-600, fraunces-italic-400, jost-400, jost-500]
+overlay: {color: [255, 45, 45], alpha_focus: 0.68, alpha_play: 0.50, feather: 0.035}
+brackets: {color: [255, 238, 234], thickness: 5, length: 0.22, margin: 0.05}
+hold_s: 1.8
+end_s: 2.6
+pad_color: [246, 228, 223]
+slots:
+  header: {x: 0, y: 150}
+  muscle: [bottom, upper, middle]
+css: |
+  #card { width: 920px; box-sizing: border-box; font-family: Jost, sans-serif; color: #4a2433; }
+  .box { background: #f9e8e3; border-radius: 40px; padding: 28px 40px 32px; box-shadow: 0 10px 30px rgba(74,36,51,.30); }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 22px; letter-spacing: .22em; text-transform: uppercase; color: #b0607a; }
+  .eyebrow::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #e2a3b2; }
+  .pill { font-weight: 500; font-size: 22px; letter-spacing: .06em; color: #fbeae6; background: #6b3048; border-radius: 99px; padding: 7px 22px 8px; }
+  .title { text-wrap: balance; font-family: Fraunces, serif; font-weight: 600; font-size: 68px; line-height: 1.04; margin-top: 8px; letter-spacing: -.015em; }
+  .mname { font-family: 'Fraunces Italic', serif; font-weight: 400; font-size: 62px; line-height: 1.04; margin-top: 8px; letter-spacing: -.01em; }
+  .cue { text-wrap: balance; font-weight: 400; font-size: 32px; line-height: 1.3; color: #6e4453; margin-top: 6px; }
+  .list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .li { display: flex; justify-content: space-between; align-items: center; background: #f2d8d2; border-radius: 24px; padding: 12px 24px 14px; }
+  .li .n { font-family: 'Fraunces Italic', serif; font-size: 42px; }
+  .li .r { font-weight: 500; font-size: 19px; letter-spacing: .2em; text-transform: uppercase; color: #a05570; }
+cards:
+  header: |
+    <div id="card"><div class="box"><div class="row"><div class="eyebrow">{{group}}</div><div class="pill">Rep {{rep}} of {{reps}}</div></div><div class="title">{{exercise}}</div></div></div>
+  muscle: |
+    <div id="card"><div class="box"><div class="row"><div class="eyebrow">{{role}}</div><div class="pill">Paused</div></div><div class="mname">{{muscle}}</div><div class="cue">{{cue}}</div></div></div>
+  end: |
+    <div id="card"><div class="box"><div class="row"><div class="eyebrow">Muscles worked</div><div class="pill">{{reps}} reps</div></div><div class="title">{{exercise}}</div><div class="list">{{items}}</div></div></div>
+  end_item: |
+    <div class="li"><span class="n">{{muscle}}</span><span class="r">{{role}}</span></div>
