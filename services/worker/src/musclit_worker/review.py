@@ -3,6 +3,7 @@
 Combines the free quality check, the exercise plan and the wrong-angle guard. "fail" means we can't make a good
 Reel from this clip (never charged); "warn" means it will work but could be cleaner (the trainer decides).
 """
+from .plan import exercise_of
 from .qc import RULES
 from .templates import view_key
 
@@ -15,11 +16,15 @@ def review(analysis, plan, catalogue, templates, geo, picked=None):
     def add(level, code, msg):
         checks.append({"level": level, "code": code, "message": msg, "rule": RULES[code]})
 
-    ex = catalogue["exercises"].get(plan.exercise_id)
+    # Any exercise works: the catalogue's tuned entry, or the AI's description of one it doesn't list (D74).
+    known = plan.exercise_id in catalogue["exercises"]
+    described = plan.exercise is not None and plan.exercise_id != "unknown" and bool(plan.muscles)
+    ex = exercise_of(catalogue, plan) if plan.is_fitness_clip and (known or described) else None
     if not plan.is_fitness_clip:
         add("fail", "not_fitness", "This doesn't look like an exercise video.")
     elif ex is None:
-        add("fail", "unsupported_exercise", "We don't support this exercise yet. We've noted it so we can add it.")
+        add("fail", "unsupported_exercise", "We couldn't tell which exercise this is. Film one exercise, side-on, with "
+            "your whole body in view, and upload it again.")
     if picked and ex is not None and picked != plan.exercise_id and picked in catalogue["exercises"]:
         add("warn", "picked_mismatch", f"You chose {catalogue['exercises'][picked]['name']}, but this looks like "
             f"{ex['name']}. Check the exercise before you continue.")

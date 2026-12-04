@@ -12,6 +12,22 @@ def signals(L):
             "top_wrist_y": np.minimum(y[:, 15], y[:, 16])}  # one-arm lifts: follow the working arm
 
 
+def rep_curve(L, ex, min_share=0.35):
+    """The curve that marks reps for this exercise. Catalogue exercises use their tuned curve. For an AI-described
+    exercise (D74), if the chosen curve barely moves next to the body point that moves most (under min_share of its
+    travel) or shows no reps, the most-moving curve is used instead, so the Reel still pauses on real reps."""
+    sig = signals(L)
+    s = sig.get(ex["rep_signal"], sig["wrist_y"])
+    if not ex.get("custom"):
+        return s
+    spread = {k: float(np.nanpercentile(v, 95) - np.nanpercentile(v, 5)) for k, v in sig.items()}
+    best = max((k for k in spread if k != "top_wrist_y"), key=spread.get)
+    mine = spread.get(ex["rep_signal"], spread["wrist_y"])
+    if mine < min_share * spread[best] or not len(find_reps(s, ex["pause_at"])):
+        return sig[best]
+    return s
+
+
 def find_reps(sig, pause_at, fps=30.0, valid=None):
     """Frames of the 'pause' extreme of each rep (e.g. lockout or bottom). Frames where valid is False
     (foreshortened, overlay off) are never chosen."""

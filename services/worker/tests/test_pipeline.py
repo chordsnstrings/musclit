@@ -162,3 +162,45 @@ def test_reel_failed_email_says_the_reel_is_back():
     assert subject == "We couldn't finish your Squat Reel"
     assert "given back" in html and "Try again" in html and "/app/reels/job-2" in text
     assert "charged for it" in email_template.reel_failed("Squat", "job-2", refunded=False)[1]
+
+
+def _custom_plan(**exercise):
+    from musclit_worker.plan import Plan
+    spec = {"group": "Back", "rep_signal": "wrist_y", "pause_at": "min", "best_view": "side", "one_arm": False,
+            "split_stance": False, "muscle_peaks": [{"id": "lats", "peak": 1.4}]}
+    return Plan.model_validate({"is_fitness_clip": True, "exercise_id": "other", "display_name": "Pendlay Row",
+                                "camera_angle": "side_left", "confidence": 0.8, "pause_frames": [],
+                                "muscles": [{"id": "lats", "role": "primary", "cue": "Elbows back"}], "caption": "",
+                                "hashtags": [], "exercise": {**spec, **exercise}})
+
+
+def test_any_exercise_the_ai_describes_is_rendered_not_rejected():
+    """D74: an exercise outside the catalogue uses the AI's description instead of failing the review."""
+    from musclit_worker.plan import exercise_of, schema
+    from musclit_worker.review import review
+
+    cat, tpl = load_yaml("packages/catalogue/catalogue.yaml"), load_yaml("packages/catalogue/templates.yaml")
+    assert "other" in schema(cat)["properties"]["exercise_id"]["enum"]
+    ex = exercise_of(cat, _custom_plan(rep_signal="made_up", group="Nonsense"))
+    assert ex["custom"] and ex["rep_signal"] == "wrist_y" and ex["group"] == "Training"
+    assert ex["peaks"]["lats"]["peak"] == 1.0  # clamped to 0..1
+    geo = {"view": "side", "camera_angle": "side_left", "foreshortened_share": 0.0}
+    analysis = {"qc": {"checks": []}}
+    r = review(analysis, _custom_plan(), cat, tpl, geo)
+    assert r["verdict"] == "pass", r
+    unknown = _custom_plan().model_copy(update={"exercise_id": "unknown"})
+    assert [c["code"] for c in review(analysis, unknown, cat, tpl, geo)["checks"]] == ["unsupported_exercise"]
+
+
+def test_rep_curve_falls_back_to_the_body_point_that_moves():
+    import numpy as np
+    from musclit_worker.reps import find_reps, rep_curve
+
+    t = np.arange(240) / 30
+    L = np.full((240, 33, 4), 0.5)
+    L[:, [15, 16], 1] = 0.5 + 0.12 * np.sin(2 * np.pi * t / 2)[:, None]  # hands go up and down: 4 reps
+    L[:, [25, 26], 1] = 0.7 + 0.002 * np.random.default_rng(1).standard_normal((240, 2))  # knees still (noise)
+    knees = {"rep_signal": "knee_y", "pause_at": "min", "custom": True}
+    hands = (L[:, 15, 1] + L[:, 16, 1]) / 2
+    assert np.allclose(rep_curve(L, knees), hands) and len(find_reps(hands, "min")) >= 4
+    assert np.allclose(rep_curve(L, {**knees, "custom": False}), L[:, 25, 1] / 2 + L[:, 26, 1] / 2)  # catalogue: tuned curve kept

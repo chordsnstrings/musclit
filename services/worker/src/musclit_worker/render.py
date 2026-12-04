@@ -12,8 +12,8 @@ import yaml
 from . import cards as cardlib
 from .geometry import overlay_alpha
 from .media import BT709, SR, read_audio
-from .plan import Plan
-from .reps import choose_pauses, find_reps, rep_level, signals, strength
+from .plan import Plan, exercise_of  # noqa: F401 (exercise_of is re-exported for queue_worker)
+from .reps import choose_pauses, find_reps, rep_curve, rep_level, signals, strength
 from .templates import LEG_MUSCLES, lead_sides, polygons, view_key
 
 REPO = Path(__file__).resolve().parents[4]
@@ -112,16 +112,12 @@ def load_peaks():
         return {}
 
 
-def exercise_of(cat, plan):
-    return cat["exercises"].get(plan.exercise_id, {"name": plan.display_name, "group": "Training",
-                                                   "rep_signal": "wrist_y", "pause_at": "min", "views": []})
-
 
 def pause_options(Ls, ok, ex, ai_pauses=()):
     """Rep extremes the trainer can pause on (valid overlay, not in the first or last half second: a clip that starts
     mid-rep would open on a freeze, and the end card follows the last) and the default pauses."""
     N = len(Ls)
-    peaks = find_reps(signals(Ls)[ex["rep_signal"]], ex["pause_at"])
+    peaks = find_reps(rep_curve(Ls, ex), ex["pause_at"])
     valid = [int(p) for p in peaks if ok[p] and p < N - FPS // 2]
     valid = [p for p in valid if p >= FPS // 2] or valid
     return [int(p) for p in peaks], valid, choose_pauses(list(ai_pauses), valid)
@@ -179,8 +175,10 @@ class Composer:
         self.peaks = np.array(peaks, int)
         # Overlay timing during playback (D68, D69): each muscle is lit around the point of the rep where it works
         # hardest (packages/catalogue/peaks.yaml; default: the key point), and off for the rest of the rep.
-        self.level = rep_level(signals(Ls)[ex["rep_signal"]], ex["pause_at"], peaks)
-        self.peak_of = {mid: float(v.get("peak", 1.0)) for mid, v in (load_peaks().get(plan.exercise_id) or {}).items()}
+        self.level = rep_level(rep_curve(Ls, ex), ex["pause_at"], peaks)
+        # catalogue exercises: researched peaks (peaks.yaml); AI-described ones: the AI's estimate (D74)
+        peak_src = load_peaks().get(plan.exercise_id) or ex.get("peaks") or {}
+        self.peak_of = {mid: float(v.get("peak", 1.0)) for mid, v in peak_src.items()}
         self.reps_total = max(1, len(peaks))
         order = {"primary": 0, "secondary": 1, "assist": 2}
         self.picks = picks = sorted(plan.muscles, key=lambda m: order[m.role])

@@ -7,9 +7,9 @@ import cv2
 import numpy as np
 
 from . import geometry, media, pose, qc, sheet
-from .plan import Plan
+from .plan import Plan, exercise_of
 from .render import load_yaml
-from .reps import choose_pauses, find_reps, signals
+from .reps import choose_pauses, find_reps, rep_curve, signals
 from .review import review
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
@@ -77,8 +77,8 @@ def review_job(outdir, analysis, plan, picked=None):
     """Pre-payment verdict (pass / warn / fail) with plain-English checks mapped to filming-guide rules."""
     cat = load_yaml("packages/catalogue/catalogue.yaml")
     geo = dict(analysis["geometry"])
-    ex = cat["exercises"].get(plan.exercise_id)
-    if ex and (ex.get("filming") or {}).get("one_arm"):
+    ex = exercise_of(cat, plan)
+    if (ex.get("filming") or {}).get("one_arm"):
         Ls = np.load(Path(outdir) / "landmarks.npz")["smooth"]
-        geo["far_arm_share"] = geometry.far_arm_share(Ls, find_reps(signals(Ls)[ex["rep_signal"]], ex["pause_at"]))
+        geo["far_arm_share"] = geometry.far_arm_share(Ls, find_reps(rep_curve(Ls, ex), ex["pause_at"]))
     return review(analysis, plan, cat, load_yaml("packages/catalogue/templates.yaml"), geo, picked=picked)
