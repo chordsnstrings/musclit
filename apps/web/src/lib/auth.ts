@@ -33,6 +33,9 @@ export const auth = betterAuth({
     },
   },
   rateLimit: { enabled: true, window: 60, max: 30, storage: "memory" },
+  // Login limits are per visitor. Behind App Platform, x-forwarded-for holds a chain of addresses (Better Auth won't
+  // pick one), so everyone shared one bucket; DO's edge puts the visitor's own address in do-connecting-ip.
+  advanced: { ipAddress: { ipAddressHeaders: ["do-connecting-ip", "x-forwarded-for"] } },
   databaseHooks: {
     // Where the trainer first came from (marketing pages' first-party cookie), for /admin/funnel (D62).
     user: { create: { after: async (u, ctx) => { await recordSignupSource(u.id, ctx?.headers?.get("cookie") ?? ctx?.request?.headers.get("cookie")); } } },
