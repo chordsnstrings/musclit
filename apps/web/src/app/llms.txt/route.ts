@@ -1,4 +1,5 @@
 import { PLANS } from "@/lib/billing/plans";
+import { exercises } from "@/lib/content";
 import { comparisons, guides, hubs, siteExercises } from "@/lib/site/content";
 import { PERSONAS } from "@/lib/site/copy";
 import { abs } from "@/lib/site/seo";
@@ -15,7 +16,7 @@ export function GET() {
 
 - Pricing: ${p("single")} per Reel; ${p("batch")} for 90 Reels ($1.50 each); ${p("plan")} a month for 10 Reels. Reels never expire. No free tier, but a free automatic quality check runs before you pay, and you pay only after reviewing the plan.
 - Never a watermark; optional own logo. Footage is never altered (no filters, colour or blur changes).
-- Limits: one exercise and one person per clip, up to 60 seconds and 200 MB (MP4 or MOV). 12 exercises at launch. English only. You download the MP4 and post it yourself.
+- Limits: one exercise and one person per clip, up to 60 seconds and 200 MB (MP4 or MOV). ${exercises().length} exercises at launch. English only. You download the MP4 and post it yourself.
 - It's a web app (installable PWA) for iPhone and Android; filming uses the phone's own camera app.
 
 ## Product

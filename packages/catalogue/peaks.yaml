@@ -77,3 +77,17 @@ lunge:   # key point: bottom (back knee low); 0 = standing
 biceps_curl:   # key point: top (full elbow bend); 0 = arms straight
   biceps: {peak: 1.0, why: "In the standing dumbbell curl biceps EMG rose to its highest in the last third of the lift.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3737788/"}
   forearms: {peak: 1.0, why: "No curl study found that times forearm activity within the rep; default kept.", source: ""}
+
+barbell_row:   # key point: bar pulled to the stomach (top of the pull); 0 = arms straight, bar hanging
+  lats: {peak: 1.0, why: "Lat EMG was higher in top-half partial rows (chest-supported) than in bottom-half or full rows, and higher pulling than lowering in the bent-over row.", source: "https://pubmed.ncbi.nlm.nih.gov/40513198/"}
+  traps: {peak: 0.3, why: "Middle trapezius EMG was lower in top-half partial rows (chest-supported) than in bottom-half rows, so it peaks somewhere in the lower half; 0.3 is the middle of that half.", source: "https://pubmed.ncbi.nlm.nih.gov/40513198/"}
+  rear_delts: {peak: 1.0, why: "Partial-range rows showed no rear delt difference between the top and bottom halves; no timing found, default kept.", source: ""}
+  biceps: {peak: 1.0, why: "Partial-range rows showed no biceps difference between the top and bottom halves; no timing found, default kept.", source: ""}
+  erectors: {peak: 1.0, why: "No row study found that times erector activity (they hold the hinge steady throughout); default kept.", source: ""}
+  forearms: {peak: 1.0, why: "No study found on when grip effort peaks in the row; default kept.", source: ""}
+
+romanian_deadlift:   # key point: bottom stretch (most hinged, bar near mid-shin); 0 = standing tall at lockout
+  hamstrings: {peak: 0.7, why: "Biceps femoris EMG peaked about a third of the way into the ascent (hip still bent about 75 degrees) and was lower on the way down.", source: "https://doi.org/10.47206/ijsc.v5i1.370"}
+  glutes: {peak: 0.5, why: "Gluteus maximus EMG peaked around the middle of the ascent and was low on the way down.", source: "https://doi.org/10.47206/ijsc.v5i1.370"}
+  erectors: {peak: 0.9, why: "Erector spinae EMG was highest in the first quarter of the ascent, just out of the bottom, then fell toward lockout.", source: "https://doi.org/10.47206/ijsc.v5i1.370"}
+  forearms: {peak: 1.0, why: "No study found on when grip effort peaks in the RDL; default kept.", source: ""}

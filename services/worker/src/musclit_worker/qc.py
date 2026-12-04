@@ -56,8 +56,13 @@ def check(meta, L, stats):
     V = L[valid]
     inside = lambda j: (V[:, j, 0] > 0.01) & (V[:, j, 0] < 0.99) & (V[:, j, 1] > 0.01) & (V[:, j, 1] < 0.99)
     head = (V[:, 0, 3] > 0.5) & inside(0)
-    feet = (V[:, 27, 3] > 0.5) & (V[:, 28, 3] > 0.5) & inside(27) & inside(28)
+    # Both feet in the frame. Side-on, the far ankle hides behind the near leg and a plate can cover the near one,
+    # so a hidden foot still counts as in frame, as long as a foot is clearly seen for most of the video.
+    feet = inside(27) & inside(28)
     framed = (head & feet).mean()
+    feet_seen = ((V[:, 27, 3] > 0.5) | (V[:, 28, 3] > 0.5)).mean()
+    if feet_seen < 0.5:
+        framed = min(framed, feet_seen)
     msg = "Your whole body needs to be in the video, head to feet. Step back a little."
     if framed < LIMITS["framing_fail"]:
         add("fail", "framing", msg, framed)

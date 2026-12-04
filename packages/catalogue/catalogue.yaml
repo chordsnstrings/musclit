@@ -241,3 +241,41 @@ exercises:
     muscles:
       - {id: biceps, role: primary, cue: Squeeze at the top, elbows still}
       - {id: forearms, role: secondary, cue: Wrists straight}
+  barbell_row:
+    name: Barbell Row
+    group: Back
+    views: [side]
+    rep_signal: wrist_y
+    pause_at: min
+    filming:
+      view: side
+      height: hip
+      distance_m: "2.5-3"
+      tip: Side-on, so your flat back and the bar's path to your stomach are both clear. Not from the front.
+      photo: null
+      dont_photo: null
+    muscles:
+      - {id: lats, role: primary, cue: Pull the elbows back to the hips}
+      - {id: traps, role: secondary, cue: Squeeze the shoulder blades together}
+      - {id: rear_delts, role: secondary, cue: Elbows travel past the body}
+      - {id: biceps, role: assist, cue: Bar to the belly button}
+      - {id: erectors, role: assist, cue: Hold the hinge, back flat}
+      - {id: forearms, role: assist, cue: Grip hard}
+  romanian_deadlift:
+    name: Romanian Deadlift
+    group: Legs
+    views: [side]
+    rep_signal: shoulder_y
+    pause_at: max
+    filming:
+      view: side
+      height: hip
+      distance_m: "2.5-3"
+      tip: Side-on, so the hips pushing back and the bar sliding down your legs are both clear.
+      photo: null
+      dont_photo: null
+    muscles:
+      - {id: hamstrings, role: primary, cue: Push the hips back and feel the stretch}
+      - {id: glutes, role: primary, cue: Drive the hips forward to stand}
+      - {id: erectors, role: secondary, cue: Back flat, chest proud}
+      - {id: forearms, role: assist, cue: Bar stays close to the legs}

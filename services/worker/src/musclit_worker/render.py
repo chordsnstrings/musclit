@@ -118,10 +118,12 @@ def exercise_of(cat, plan):
 
 
 def pause_options(Ls, ok, ex, ai_pauses=()):
-    """Rep extremes the trainer can pause on (valid overlay, not in the last half second) and the default pauses."""
+    """Rep extremes the trainer can pause on (valid overlay, not in the first or last half second: a clip that starts
+    mid-rep would open on a freeze, and the end card follows the last) and the default pauses."""
     N = len(Ls)
     peaks = find_reps(signals(Ls)[ex["rep_signal"]], ex["pause_at"])
     valid = [int(p) for p in peaks if ok[p] and p < N - FPS // 2]
+    valid = [p for p in valid if p >= FPS // 2] or valid
     return [int(p) for p in peaks], valid, choose_pauses(list(ai_pauses), valid)
 
 
