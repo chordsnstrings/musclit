@@ -283,14 +283,16 @@ else:
     yv = uv[:, [15, 16], 1].mean(1) if args.pulse == "wrist_up" else uv[:, [23, 24], 1].mean(1)
     lo, hi = np.percentile(yv, 5), np.percentile(yv, 95)
     curve = np.clip((hi - yv) / (hi - lo + 1e-6), 0, 1)
+    if args.pulse == "hip_down":
+        curve = 1 - curve
 lv = lambda k: {m: round(float(v * (0.55 + 0.45 * curve[k])), 3) for m, v in levels.items()}
 sc = args.scale
 w, h = int(W0 * sc) // 2 * 2, int(H0 * sc) // 2 * 2
 Ks = [K[0, 0] * sc, K[1, 1] * sc, K[0, 2] * sc, K[1, 2] * sc]
-jobs = [{"name": "overlay", "views": [{"mode": "overlay", "frame": k, "levels": lv(k)} for k in range(T)]},
-        {"name": "ghost", "views": [{"mode": "ghost", "frame": k, "levels": lv(k)} for k in range(T)]},
+jobs = [{"name": "overlay", "views": [{"mode": "overlay", "frame": k, "t": k / fps, "holo": 0.14, "levels": lv(k)} for k in range(T)]},
+        {"name": "ghost", "views": [{"mode": "holo", "frame": k, "t": k / fps, "holo": 0.9, "levels": lv(k)} for k in range(T)]},
         {"name": "replay3d", "width": 720, "height": 1280, "views": [
-            {"mode": "clay", "frame": k, "levels": lv(k), "bg": 0xf4f1ec, "opacity": 0.8,
+            {"mode": "replay", "frame": k, "t": k / fps, "holo": 1.0, "levels": lv(k),
              "orbit": {"yaw": -2 * np.pi * k / T, "pitch": 0.12, "dist": 4.6, "fov": 30,
                        "target": (np.array(frames_out[k]["hip"]) + 0.12 * np.array(UP)).round(4).tolist(), "up": UP}}
             for k in range(T)]}]

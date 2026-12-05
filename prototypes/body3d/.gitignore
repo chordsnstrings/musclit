@@ -3,5 +3,9 @@ out/
 node_modules/
 package-lock.json
 body_*.json
+body_*.bin
 anim*.json
 *.npz
+fonts
+clips_*.txt
+*.log

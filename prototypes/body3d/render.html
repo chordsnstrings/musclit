@@ -5,145 +5,256 @@
 <body><script type="module">
 import * as THREE from "three";
 
-let upVec = null, shadow, body, anim, renderer, scene, geo, occl, ghost, clay, muscleMesh, rest, maskAttr, nV, opts;
-const RED = new THREE.Color("#e3262b");
+// Futuristic look (prototype): glowing soft-edged muscles with a light hex texture and a scan sweep,
+// a hologram body made of contour rings, and a dark 3D replay with a grid floor and a small HUD.
+let meta, anim, opts, renderer, scene, geo, nV, rest, maskAttr, masks = {}, skinIndex, skinWeight;
+let occl, holo, muscle, floor, bgTex, rtM, rtA, rtB, blurMat, compMat, quadScene, quadCam, quad, hud, hudCtx;
+let minY = 0, maxY = 1;
+const NAMES = { lats: "Lats", traps: "Traps", rear_delts: "Rear delts", front_delts: "Front delts", biceps: "Biceps", triceps: "Triceps",
+  forearms: "Forearms", pecs: "Chest", abs: "Abs", erectors: "Lower back", glutes: "Glutes", quads: "Quads", hamstrings: "Hamstrings", calves: "Calves" };
+
+const common = `
+  attribute vec3 rest; attribute vec3 rnormal; varying vec3 vN; varying vec3 vV; varying vec3 vRest; varying vec3 vRN;`;
+const commonV = `
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vRest = rest; vRN = rnormal;
+  gl_Position = projectionMatrix * mv;`;
 
 const muscleMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: true,
-  uniforms: { color: { value: RED }, opacity: { value: 0.7 }, solid: { value: 0 } },
-  vertexShader: `
-    attribute float mask; varying float vMask; varying vec3 vN; varying vec3 vV;
-    void main(){ vMask = mask; vec4 mv = modelViewMatrix * vec4(position,1.0);
-      vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  uniforms: { opacity: { value: 0.72 }, scanY: { value: 0 }, scanOn: { value: 1 }, hexOn: { value: 1 } },
+  vertexShader: `attribute float mask; varying float vMask; ${common} void main(){ vMask = mask; ${commonV} }`,
   fragmentShader: `
-    uniform vec3 color; uniform float opacity; uniform float solid; varying float vMask; varying vec3 vN; varying vec3 vV;
-    void main(){
-      float m = smoothstep(0.02, 1.0, vMask);
-      if (m < 0.004) discard;
+    uniform float opacity, scanY, scanOn, hexOn; varying float vMask; varying vec3 vN, vV, vRest, vRN;
+    float hexEdge(vec2 p) {
+      const vec2 r = vec2(1.0, 1.7320508); vec2 hh = r * 0.5;
+      vec2 a = mod(p, r) - hh, b = mod(p - hh, r) - hh;
+      vec2 g = dot(a, a) < dot(b, b) ? a : b; vec2 q = abs(g);
+      return 0.5 - max(dot(q, vec2(0.5, 0.8660254)), q.x);
+    }
+    float hexLine(vec2 p) { float d = hexEdge(p); float w = fwidth(p.x) * 1.2; return 1.0 - smoothstep(w * 0.5, w * 1.6, d); }
+    void main() {
+      float v = smoothstep(0.02, 1.0, vMask);
+      if (v < 0.004) discard;
       vec3 n = normalize(vN); float facing = clamp(dot(n, normalize(vV)), 0.0, 1.0);
-      // light from above-front: rounded, 3D read without an outline
-      vec3 L = normalize(vec3(0.25, 0.7, 0.65));
-      float diff = clamp(dot(n, L), 0.0, 1.0);
-      vec3 c = color * (0.78 + 0.32 * diff) + vec3(0.10, 0.04, 0.04) * pow(facing, 6.0);
-      float a = opacity * m * mix(0.72, 1.0, facing);
-      gl_FragColor = vec4(c, mix(a, m, solid));
+      vec3 w = pow(abs(vRN), vec3(4.0)); w /= (w.x + w.y + w.z);
+      vec3 p = vRest / 0.013;
+      float hx = hexOn * (hexLine(p.yz) * w.x + hexLine(p.xz) * w.y + hexLine(p.xy) * w.z);
+      float scan = scanOn * exp(-pow((vRest.y - scanY) / 0.035, 2.0));
+      vec3 red = vec3(1.0, 0.13, 0.16), hot = vec3(1.0, 0.62, 0.52);
+      vec3 c = mix(red, hot, pow(v, 4.0) * 0.3);
+      c += vec3(1.0, 0.45, 0.42) * hx * 0.28 * v + vec3(1.0, 0.85, 0.8) * scan * 0.55;
+      float a = opacity * v * mix(0.72, 1.0, facing) * (1.0 - 0.18 * hx) + scan * 0.3 * v;
+      gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));
     }`,
 });
 
-window.setup = async (bodyUrl, animUrl, o) => {
-  opts = o;
-  body = await (await fetch(bodyUrl)).json();
-  anim = animUrl ? await (await fetch(animUrl)).json() : null;
-  nV = body.positions.length / 3;
-  rest = new Float32Array(body.positions);
+const holoMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: true, depthFunc: THREE.LessEqualDepth,
+  polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  uniforms: { strength: { value: 1 }, scanY: { value: 0 }, fill: { value: 0.05 }, tint: { value: new THREE.Color(0.62, 0.9, 1.0) } },
+  vertexShader: `${common} void main(){ ${commonV} }`,
+  fragmentShader: `
+    uniform float strength, scanY, fill; uniform vec3 tint; varying vec3 vN, vV, vRest, vRN;
+    void main() {
+      float f = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 2.2);
+      float y = vRest.y / 0.022; float d = abs(fract(y + 0.5) - 0.5); float wy = fwidth(y);
+      float ring = 1.0 - smoothstep(wy * 0.6, wy * 1.6, d);
+      float scan = exp(-pow((vRest.y - scanY) / 0.05, 2.0));
+      float a = strength * (fill + 0.5 * f + ring * (0.12 + 0.45 * f) + scan * (0.25 + 0.3 * ring));
+      gl_FragColor = vec4(tint + scan * 0.25, clamp(a, 0.0, 1.0));
+    }`,
+});
+
+const floorMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    varying vec2 vP;
+    float line(float x) { float d = abs(fract(x + 0.5) - 0.5); float fw = fwidth(x); return 1.0 - smoothstep(fw * 0.5, fw * 1.5, d); }
+    void main() {
+      float r = length(vP), ang = atan(vP.y, vP.x);
+      float rings = line(r / 0.25), spokes = line(ang / (3.14159265 / 12.0)) * smoothstep(0.15, 0.4, r);
+      float fade = exp(-r * r / 2.2), glow = exp(-r * r / 0.12);
+      vec3 c = vec3(0.45, 0.85, 1.0) * (rings * 0.7 + spokes * 0.35) * fade + vec3(1.0, 0.2, 0.22) * glow * 0.35;
+      float a = clamp((rings * 0.55 + spokes * 0.25) * fade + glow * 0.3, 0.0, 1.0);
+      gl_FragColor = vec4(c, a);
+    }`,
+});
+
+async function loadBody(name) {
+  meta = await (await fetch(`/${name}.meta.json`)).json();
+  const buf = await (await fetch(`/${name}.bin`)).arrayBuffer();
+  const T = { float32: Float32Array, uint32: Uint32Array, uint8: Uint8Array };
+  const arr = (k) => { const a = meta.arrays[k]; return new T[a.type](buf, a.offset, a.length); };
+  nV = meta.vertices; rest = arr("positions");
   geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(rest), 3));
-  geo.setIndex(body.index);
-  maskAttr = new THREE.BufferAttribute(new Float32Array(nV), 1);
-  geo.setAttribute("mask", maskAttr);
-  geo.computeVertexNormals();
-  const W = o.width, H = o.height;
+  geo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(arr("normals")), 3));
+  geo.setAttribute("rest", new THREE.BufferAttribute(rest, 3));
+  geo.setAttribute("rnormal", new THREE.BufferAttribute(arr("normals"), 3));
+  geo.setIndex(new THREE.BufferAttribute(arr("index"), 1));
+  maskAttr = new THREE.BufferAttribute(new Float32Array(nV), 1); geo.setAttribute("mask", maskAttr);
+  skinIndex = arr("skinIndex"); skinWeight = arr("skinWeight");
+  for (const m of meta.muscles) masks[m] = arr(`mask:${m}`);
+  minY = Infinity; maxY = -Infinity;
+  for (let i = 1; i < rest.length; i += 3) { minY = Math.min(minY, rest[i]); maxY = Math.max(maxY, rest[i]); }
+}
+
+function makeTargets(W, H) {
+  const o = { type: THREE.HalfFloatType };
+  rtM = new THREE.WebGLRenderTarget(W, H, o);
+  rtA = new THREE.WebGLRenderTarget(W >> 1, H >> 1, o); rtB = new THREE.WebGLRenderTarget(W >> 1, H >> 1, o);
+  hud.width = W; hud.height = H;
+}
+
+window.setup = async (bodyName, animUrl, o) => {
+  opts = o;
+  await loadBody(bodyName);
+  anim = animUrl ? await (await fetch(animUrl)).json() : null;
+  for (const [fam, w, file] of [["Space Grotesk", 500, "space-grotesk/files/space-grotesk-latin-500-normal.woff2"],
+                                ["Space Grotesk", 700, "space-grotesk/files/space-grotesk-latin-700-normal.woff2"],
+                                ["JetBrains Mono", 500, "jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2"]]) {
+    const f = new FontFace(fam, `url(/fonts/${file})`, { weight: String(w) }); await f.load(); document.fonts.add(f);
+  }
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1); renderer.setSize(W, H);
-  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(1); renderer.setSize(o.width, o.height); renderer.autoClear = false;
   document.body.appendChild(renderer.domElement);
+  hud = document.createElement("canvas"); hudCtx = hud.getContext("2d");
+  makeTargets(o.width, o.height);
   scene = new THREE.Scene();
   occl = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
-  ghost = new THREE.Mesh(geo, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - clamp(dot(normalize(vN), normalize(vV)),0.0,1.0); gl_FragColor = vec4(vec3(0.85,0.92,1.0), 0.06 + 0.45*pow(f,2.5)); }`,
-  }));
-  clay = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xd9d4cc, roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
-  muscleMesh = new THREE.Mesh(geo, muscleMat);
-  occl.renderOrder = 0; clay.renderOrder = 0; ghost.renderOrder = 1; muscleMesh.renderOrder = 2;
-  for (const m of [occl, ghost, clay, muscleMesh]) { m.frustumCulled = false; scene.add(m); }
-  // soft contact shadow for the 3D replay
-  const sc = document.createElement("canvas"); sc.width = sc.height = 256;
-  const g2 = sc.getContext("2d"); const grd = g2.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grd.addColorStop(0, "rgba(40,30,20,0.42)"); grd.addColorStop(0.5, "rgba(40,30,20,0.16)"); grd.addColorStop(1, "rgba(40,30,20,0)");
-  g2.fillStyle = grd; g2.fillRect(0, 0, 256, 256);
-  shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-  shadow.renderOrder = -1; scene.add(shadow);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8580, 1.6));
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(1.5, 3, 3); scene.add(key);
+  holo = new THREE.Mesh(geo, holoMat); muscle = new THREE.Mesh(geo, muscleMat);
+  floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), floorMat);
+  occl.renderOrder = 0; floor.renderOrder = -1; holo.renderOrder = 1; muscle.renderOrder = 2;
+  for (const m of [occl, holo, muscle, floor]) { m.frustumCulled = false; scene.add(m); }
+  const bc = document.createElement("canvas"); bc.width = 64; bc.height = 128; const g = bc.getContext("2d");
+  const grd = g.createRadialGradient(32, 70, 4, 32, 70, 90); grd.addColorStop(0, "#14223a"); grd.addColorStop(0.55, "#080d18"); grd.addColorStop(1, "#03050a");
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 128); bgTex = new THREE.CanvasTexture(bc); bgTex.colorSpace = THREE.SRGBColorSpace;
+  quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quadScene = new THREE.Scene();
+  blurMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv;
+      void main(){ vec4 s = vec4(0.0); float wt[7]; wt[0]=0.1964; wt[1]=0.1746; wt[2]=0.1210; wt[3]=0.0656; wt[4]=0.0280; wt[5]=0.0093; wt[6]=0.0024;
+        s += texture2D(tex, vUv) * wt[0];
+        for (int i = 1; i < 7; i++) { s += texture2D(tex, vUv + dir * float(i)) * wt[i]; s += texture2D(tex, vUv - dir * float(i)) * wt[i]; }
+        gl_FragColor = s; }` });
+  compMat = new THREE.ShaderMaterial({ uniforms: { sharp: { value: null }, glow: { value: null }, k: { value: 1.4 } }, transparent: true, depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `uniform sampler2D sharp, glow; uniform float k; varying vec2 vUv;
+      void main(){ vec4 m = texture2D(sharp, vUv), b = texture2D(glow, vUv) * k;
+        gl_FragColor = vec4(m.rgb + b.rgb * (1.0 - m.a * 0.5), clamp(m.a + b.a * (1.0 - m.a), 0.0, 1.0)); }` });
+  quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blurMat); quad.frustumCulled = false; quadScene.add(quad);
   return { nV, frames: anim ? anim.frames.length : 0 };
 };
 
 function setMask(levels) {
   const a = maskAttr.array; a.fill(0);
   for (const [name, lvl] of Object.entries(levels)) {
-    const m = body.mask[name]; if (!m || lvl <= 0) continue;
+    const m = masks[name]; if (!m || lvl <= 0) continue;
     for (let i = 0; i < nV; i++) { const v = (m[i] / 255) * lvl; if (v > a[i]) a[i] = v; }
   }
   maskAttr.needsUpdate = true;
 }
 
-function skin(mats) {  // mats: per posed bone, 12 numbers (3x4 row-major), mapping rest -> camera space (OpenCV axes)
-  const p = geo.attributes.position.array, si = body.skinIndex, sw = body.skinWeight;
+function skin(mats) {
+  const p = geo.attributes.position.array;
   for (let i = 0; i < nV; i++) {
     const x = rest[3 * i], y = rest[3 * i + 1], z = rest[3 * i + 2];
     let ox = 0, oy = 0, oz = 0;
     for (let k = 0; k < 4; k++) {
-      const w = sw[4 * i + k]; if (w === 0) continue;
-      const M = mats[si[4 * i + k]];
+      const w = skinWeight[4 * i + k]; if (w === 0) continue;
+      const M = mats[skinIndex[4 * i + k]];
       ox += w * (M[0] * x + M[1] * y + M[2] * z + M[3]);
       oy += w * (M[4] * x + M[5] * y + M[6] * z + M[7]);
       oz += w * (M[8] * x + M[9] * y + M[10] * z + M[11]);
     }
-    p[3 * i] = ox; p[3 * i + 1] = -oy; p[3 * i + 2] = -oz;  // OpenCV -> GL camera axes
+    p[3 * i] = ox; p[3 * i + 1] = -oy; p[3 * i + 2] = -oz;
   }
   geo.attributes.position.needsUpdate = true;
   geo.computeVertexNormals();
 }
 
 function videoCamera(K, W, H) {
-  const cam = new THREE.PerspectiveCamera();
-  const n = 0.05, f = 50, [fx, fy, cx, cy] = K;
+  const cam = new THREE.PerspectiveCamera(); const n = 0.05, f = 50, [fx, fy, cx, cy] = K;
   cam.projectionMatrix.set(2 * fx / W, 0, 1 - 2 * cx / W, 0, 0, 2 * fy / H, 2 * cy / H - 1, 0, 0, 0, -(f + n) / (f - n), -2 * f * n / (f - n), 0, 0, -1, 0);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   return cam;
 }
 
-// view: {mode: "overlay"|"ghost"|"clay", frame, levels, orbit?: {yaw, pitch, dist, target}}
+function placeFloor(up) {
+  const p = geo.attributes.position.array; let minH = Infinity; const c = new THREE.Vector3(); let n = 0;
+  const h = (i) => p[3 * i] * up.x + p[3 * i + 1] * up.y + p[3 * i + 2] * up.z;
+  for (let i = 0; i < nV; i += 11) minH = Math.min(minH, h(i));
+  for (let i = 0; i < nV; i += 11) if (h(i) < minH + 0.05) { c.x += p[3 * i]; c.y += p[3 * i + 1]; c.z += p[3 * i + 2]; n++; }
+  c.divideScalar(n); c.addScaledVector(up, minH - c.dot(up));
+  floor.position.copy(c); floor.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up);
+}
+
+function drawHud(view) {
+  const W = opts.width, H = opts.height, s = W / 720, ctx = hudCtx;
+  ctx.clearRect(0, 0, W, H); ctx.drawImage(renderer.domElement, 0, 0);
+  const cyan = "rgba(150,225,255,0.9)", dim = "rgba(150,225,255,0.4)";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = cyan; ctx.font = `700 ${22 * s}px "Space Grotesk"`; ctx.letterSpacing = `${6 * s}px`;
+  ctx.fillText("MUSCLIT 3D", 40 * s, 44 * s);
+  ctx.letterSpacing = "0px"; ctx.font = `500 ${20 * s}px "JetBrains Mono"`; ctx.fillStyle = dim;
+  const deg = Math.round(((view.orbit.yaw * 180 / Math.PI) % 360 + 360) % 360);
+  ctx.fillText(`Angle ${deg}°`, 40 * s, 80 * s);
+  const pulse = 0.5 + 0.5 * Math.sin((view.t || 0) * 6);
+  ctx.fillStyle = `rgba(255,50,60,${0.5 + 0.5 * pulse})`; ctx.beginPath(); ctx.arc(W - 100 * s, 56 * s, 7 * s, 0, 7); ctx.fill();
+  ctx.fillStyle = cyan; ctx.font = `700 ${18 * s}px "Space Grotesk"`; ctx.letterSpacing = `${4 * s}px`; ctx.fillText("LIVE", W - 86 * s, 46 * s);
+  ctx.letterSpacing = "0px";
+  const rows = Object.entries(view.levels || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  let y = H - (rows.length * 58 + 80) * s;
+  ctx.fillStyle = dim; ctx.font = `500 ${16 * s}px "JetBrains Mono"`; ctx.fillText("Working now", 40 * s, y); y += 34 * s;
+  for (const [m, v] of rows) {
+    ctx.fillStyle = cyan; ctx.font = `500 ${22 * s}px "Space Grotesk"`; ctx.fillText(NAMES[m] || m, 40 * s, y);
+    ctx.font = `500 ${18 * s}px "JetBrains Mono"`; ctx.textAlign = "right"; ctx.fillText(`${Math.round(v * 100)}%`, 330 * s, y + 3 * s); ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(150,225,255,0.18)"; ctx.fillRect(40 * s, y + 32 * s, 290 * s, 3 * s);
+    ctx.fillStyle = "rgba(255,60,70,0.95)"; ctx.fillRect(40 * s, y + 32 * s, 290 * s * v, 3 * s);
+    y += 58 * s;
+  }
+  return hud.toDataURL("image/png");
+}
+
+// view: {mode: "overlay" | "holo" | "replay", frame, levels, t, holo, orbit?}
 window.renderFrame = (view) => {
-  const W = opts.width, H = opts.height;
-  let cam;
+  const W = opts.width, H = opts.height, t = view.t ?? 0;
   if (anim && view.frame != null) skin(anim.frames[view.frame].m);
   setMask(view.levels || {});
-  shadow.visible = view.mode === "clay";
-  if (shadow.visible) {
-    const up = view.orbit && view.orbit.up ? new THREE.Vector3(...view.orbit.up).normalize() : new THREE.Vector3(0, 1, 0);
-    const p = geo.attributes.position.array; let minH = Infinity; const c = new THREE.Vector3(); let n = 0;
-    const h = (i) => p[3 * i] * up.x + p[3 * i + 1] * up.y + p[3 * i + 2] * up.z;
-    for (let i = 0; i < nV; i += 7) minH = Math.min(minH, h(i));
-    for (let i = 0; i < nV; i += 7) if (h(i) < minH + 0.05) { c.x += p[3 * i]; c.y += p[3 * i + 1]; c.z += p[3 * i + 2]; n++; }
-    c.divideScalar(n); c.addScaledVector(up, minH + 0.002 - c.dot(up));
-    shadow.position.copy(c); shadow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up);
-  }
-  occl.visible = view.mode !== "clay"; ghost.visible = view.mode === "ghost"; clay.visible = view.mode === "clay";
-  muscleMat.uniforms.solid.value = view.mode === "clay" ? 0.35 : 0;
-  muscleMat.uniforms.opacity.value = view.opacity ?? 0.7;
+  const scanY = minY - 0.2 + (maxY - minY + 0.4) * ((t / 2.4) % 1);
+  muscleMat.uniforms.scanY.value = scanY; holoMat.uniforms.scanY.value = scanY;
+  let cam, up = new THREE.Vector3(0, 1, 0);
   if (view.orbit) {
     const o = view.orbit; cam = new THREE.PerspectiveCamera(o.fov || 30, W / H, 0.05, 50);
-    const t = new THREE.Vector3(...o.target);
-    if (o.up) {
-      const up = new THREE.Vector3(...o.up).normalize();
-      const f0 = t.clone().negate(); f0.addScaledVector(up, -f0.dot(up)).normalize();  // towards the phone, level
-      const right = new THREE.Vector3().crossVectors(up, f0);
-      const dir = f0.multiplyScalar(Math.cos(o.yaw)).addScaledVector(right, Math.sin(o.yaw)).multiplyScalar(Math.cos(o.pitch)).addScaledVector(up, Math.sin(o.pitch));
-      cam.position.copy(t).addScaledVector(dir, o.dist); cam.up.copy(up);
-      upVec = up;
-    } else {
-      cam.position.set(t.x + o.dist * Math.sin(o.yaw) * Math.cos(o.pitch), t.y + o.dist * Math.sin(o.pitch), t.z + o.dist * Math.cos(o.yaw) * Math.cos(o.pitch));
-      upVec = new THREE.Vector3(0, 1, 0);
-    }
-    cam.lookAt(t);
+    const tg = new THREE.Vector3(...o.target); up = new THREE.Vector3(...(o.up || [0, 1, 0])).normalize();
+    const f0 = o.front ? new THREE.Vector3(...o.front) : tg.clone().negate(); f0.addScaledVector(up, -f0.dot(up)).normalize();
+    const right = new THREE.Vector3().crossVectors(up, f0);
+    const dir = f0.multiplyScalar(Math.cos(o.yaw)).addScaledVector(right, Math.sin(o.yaw)).multiplyScalar(Math.cos(o.pitch)).addScaledVector(up, Math.sin(o.pitch));
+    cam.position.copy(tg).addScaledVector(dir, o.dist); cam.up.copy(up); cam.lookAt(tg);
   } else cam = videoCamera(anim.K, W, H);
-  renderer.setClearColor(view.bg ?? 0x000000, view.bg != null ? 1 : 0);
+  const replay = view.mode === "replay";
+  holo.visible = false; floor.visible = false; occl.visible = true; muscle.visible = true; scene.background = null;
+  renderer.setRenderTarget(rtM); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
+  const px = (W / 720) * 1.6;
+  quad.material = blurMat; blurMat.uniforms.tex.value = rtM.texture; blurMat.uniforms.dir.value.set(px / (W >> 1), 0);
+  renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(quadScene, quadCam);
+  blurMat.uniforms.tex.value = rtA.texture; blurMat.uniforms.dir.value.set(0, px / (H >> 1));
+  renderer.setRenderTarget(rtB); renderer.clear(); renderer.render(quadScene, quadCam);
+  renderer.setRenderTarget(null);
+  scene.background = replay ? bgTex : null; renderer.setClearColor(0x000000, 0);
+  renderer.clear();
+  muscle.visible = false;
+  holo.visible = (view.holo || 0) > 0; holoMat.uniforms.strength.value = view.holo || 0; holoMat.uniforms.fill.value = replay ? 0.1 : 0.03;
+  floor.visible = replay; if (replay) placeFloor(up);
   renderer.render(scene, cam);
-  return renderer.domElement.toDataURL("image/png");
+  scene.background = null;
+  quad.material = compMat; compMat.uniforms.sharp.value = rtM.texture; compMat.uniforms.glow.value = rtB.texture;
+  compMat.uniforms.k.value = replay ? 1.35 : 1.05;
+  renderer.render(quadScene, quadCam);
+  return replay ? drawHud(view) : renderer.domElement.toDataURL("image/png");
 };
-window.resize = (w, h) => { opts.width = w; opts.height = h; renderer.setSize(w, h); };
-window.centre = () => { geo.computeBoundingBox(); const c = new THREE.Vector3(); geo.boundingBox.getCenter(c); return [c.x, c.y, c.z]; };
+window.resize = (w, h) => { opts.width = w; opts.height = h; renderer.setSize(w, h); makeTargets(w, h); };
 </script></body></html>
