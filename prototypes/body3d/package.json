@@ -1,0 +1,6 @@
+{
+  "name": "body3d-prototype",
+  "private": true,
+  "description": "3D body overlay prototype (not part of the platform yet)",
+  "dependencies": { "three": "0.170.0" }
+}
