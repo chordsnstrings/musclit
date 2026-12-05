@@ -9,6 +9,8 @@ The orbit is a rigid turn of the real camera about the vertical axis through the
 line up exactly with the footage. The footage itself is never altered: everything is a layer on top of it.
 """
 import json
+import math
+import os
 import subprocess
 import tempfile
 import threading
@@ -44,6 +46,30 @@ _IN_FRAME = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
 
 nrm = lambda v: v / (np.linalg.norm(v) + 1e-9)  # noqa: E731
 orth = lambda v, a: nrm(v - (v @ a) * a)  # noqa: E731
+
+
+def cores() -> int:
+    """CPUs this process may really use: the affinity mask, capped by a cgroup v2 quota (App Platform's 1 vCPU worker
+    reports the host's cores to Node, and four software-WebGL pages on one core only add memory)."""
+    n = len(os.sched_getaffinity(0))
+    try:
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        if quota != "max":
+            n = min(n, max(1, math.ceil(int(quota) / int(period))))
+    except (OSError, ValueError):
+        pass
+    return max(1, n)
+
+
+def memory_gb() -> float:
+    """This container's memory limit (cgroup v2), or the machine's memory when there is none."""
+    try:
+        v = Path("/sys/fs/cgroup/memory.max").read_text().strip()
+        if v != "max":
+            return int(v) / 2**30
+    except (OSError, ValueError):
+        pass
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
 
 
 def available():
@@ -590,7 +616,7 @@ class Spin:
         with tempfile.TemporaryDirectory() as td:
             base = Path(td) / "base.png"  # the frozen frame on the Reel canvas, lossless
             cv2.imwrite(str(base), base_of(still), [cv2.IMWRITE_PNG_COMPRESSION, 1])
-            job = {"width": OW, "height": OH, "body": str(ASSETS / f"body_{body}"), "base": str(base), "colors": colors(style),
+            job = {"width": OW, "height": OH, "pages": cores(), "body": str(ASSETS / f"body_{body}"), "base": str(base), "colors": colors(style),
                    "pose": {"m": ft["m"], "up": ft["up"], "levels": lv},
                    "views": [{k_: v[k_] for k_ in ("proj", "cam", "holo", "bg", "floor", "mus", "t", "wipe")} for v in vs]}
             (Path(td) / "job.json").write_text(json.dumps(job))

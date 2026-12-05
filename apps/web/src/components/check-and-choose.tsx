@@ -197,7 +197,7 @@ export function CheckAndChoose({ data }: { data: ChooseData }) {
           <Switch on={c.sound} onChange={(sound) => set({ sound })} label="Keep the sound" hint="Your original audio, evened out" />
           {data.spinFrames.length > 0 && (
             <Switch on={!!c.spin} onChange={(spin) => set({ spin })} label="3D spin"
-              hint={c.spin && !c.pauses.some((f) => data.spinFrames.includes(f)) ? "Pick a pause where your whole body is in shot" : "Freezes a rep and circles it in 3D"} />
+              hint={c.spin && !c.pauses.some((f) => data.spinFrames.includes(f)) ? "Pick a pause where your whole body is in shot" : "Freezes a rep and circles it in 3D. Takes about a minute longer"} />
           )}
         </div>
       </Section>

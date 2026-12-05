@@ -11,6 +11,7 @@
     .venv/bin/musclit-queue
 """
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -18,6 +19,7 @@ import shutil
 import signal
 import ssl
 import tempfile
+import threading
 import time
 import traceback
 import urllib.parse
@@ -221,10 +223,10 @@ def choice_options(client, user_id, job_id, work, plan, analysis):
     valid = valid[:MAX_REP_FRAMES]
     pauses = [p for p in pauses if p in valid] or valid[:1]
     u = user_info(user_id)
-    # 3D turn-around (D79): offered when the whole body is in shot at one of the rep frames; on by default if it is
-    # at one of the default pauses
+    # 3D turn-around (D79): offered when the whole body is in shot at one of the rep frames; off until the trainer
+    # turns it on
     spin = body3d.available() and any(body3d.ok_at(Ls, v) for v in valid)
-    c = ch.defaults(plan, pauses, bool(u.get("logo_key")), spin and body3d.pick_frame(Ls, pauses) is not None)
+    c = ch.defaults(plan, pauses, bool(u.get("logo_key")))
     f = ch.preview_frame(c, valid, len(Ls))
     grab_frames(work / "normalized.mp4", sorted(set(valid) | {f}), work)
     frame = cv2.imread(str(work / "frames" / f"{f}.jpg"))
@@ -239,7 +241,17 @@ def choice_options(client, user_id, job_id, work, plan, analysis):
             "spin": [v for v in valid if body3d.ok_at(Ls, v)] if spin else []}
 
 
+# A 3D-spin render peaks at about 1.1 GB (headless Chromium). On a small worker it and an analysis take turns, so the
+# two never run out of memory together (on one vCPU, running both at once is no faster anyway).
+HEAVY = threading.Lock() if body3d.memory_gb() < 3 else contextlib.nullcontext()
+
+
 def analyse_job(data):
+    with HEAVY:
+        return _analyse(data)
+
+
+def _analyse(data):
     job_id, user_id, key, picked = data["jobId"], data["userId"], data["inputKey"], data.get("exerciseId")
     client = s3()
     c0, t0 = pipeline.cpu_s(), time.time()
@@ -315,9 +327,10 @@ def render_job(data):
     plan = ch.apply(Plan.model_validate(row["plan"]), c)
     c0 = pipeline.cpu_s()
     out = work / f"reel_{c['style']}.mp4"
-    res = render(work, plan, c["style"], out, logo_path=logo_file(client, u.get("logo_key")) if c["logo"] else None,
-                 logo_corner=u.get("logo_corner", "top_right"), sound=c["sound"], spin=c.get("spin", False),
-                 on_progress=progress)
+    with HEAVY if c.get("spin") else contextlib.nullcontext():
+        res = render(work, plan, c["style"], out, logo_path=logo_file(client, u.get("logo_key")) if c["logo"] else None,
+                     logo_corner=u.get("logo_corner", "top_right"), sound=c["sound"], spin=c.get("spin", False),
+                     on_progress=progress)
     update(job_id, stage="saving", progress=93)
     key = f"renders/{user_id}/{job_id}.mp4"
     client.upload_file(str(out), bucket(), key, ExtraArgs={"ContentType": "video/mp4"})

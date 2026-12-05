@@ -23,8 +23,7 @@ describe("validate choices", () => {
     const withSpin = { ...reps, spin: [90] };
     expect(validate({ ...base, spin: true }, plan, withSpin, true)).toMatchObject({ ok: true, choices: { spin: true } });
     expect(validate({ ...base, spin: true }, plan, reps, true)).toMatchObject({ ok: true, choices: { spin: false } });
-    expect(defaults(plan, withSpin, false).spin).toBe(true); // a default pause (90) shows the whole body
-    expect(defaults(plan, { ...reps, spin: [150] }, false).spin).toBe(false);
+    expect(defaults(plan, withSpin, false).spin).toBe(false); // offered, but off until the trainer turns it on
   });
   it("rejects muscles, pauses and styles that aren't offered", () => {
     expect(validate({ ...base, muscles: ["quads"] }, plan, reps, true).ok).toBe(false);

@@ -14,11 +14,8 @@ export const MAX_PAUSES = 3;
 
 export function defaults(plan: Plan, reps: Reps | undefined, hasLogo: boolean): Choices {
   return { name: plan.display_name, muscles: plan.muscles.map((m) => m.id), pauses: reps?.pauses ?? [],
-    style: styles()[0]?.id ?? "clean_lab", logo: hasLogo, sound: true, spin: spinAt(reps?.pauses ?? [], reps) };
+    style: styles()[0]?.id ?? "clean_lab", logo: hasLogo, sound: true, spin: false }; // 3D spin: the trainer opts in (D79)
 }
-
-/** The 3D turn-around can follow one of these pauses (the worker uses the first). */
-export const spinAt = (pauses: number[], reps: Reps | undefined) => pauses.some((f) => reps?.spin?.includes(f));
 
 export function previewFrame(c: Choices, reps: Reps | undefined) {
   return c.pauses[0] ?? reps?.valid[0] ?? Math.floor((reps?.frames ?? 2) / 2);

@@ -72,7 +72,7 @@ export default async function ReelPage({ params }: { params: Promise<{ id: strin
 
   return (
     <Screen back="/app" eyebrow={job.choices?.name ?? ex?.name ?? "Your Reel"} title="Your Reel">
-      <ReelStatus id={job.id} redo={redo} ruleInfo={ruleInfo} canRetry={job.status === "failed" && !!job.choices}
+      <ReelStatus id={job.id} redo={redo} ruleInfo={ruleInfo} canRetry={job.status === "failed" && !!job.choices} spin={!!job.choices?.spin}
         initial={{ status: job.status, stage: job.stage, progress: job.progress, review: job.review, errorCode: job.errorCode }} />
     </Screen>
   );

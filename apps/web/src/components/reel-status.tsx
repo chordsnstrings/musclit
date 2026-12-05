@@ -11,8 +11,8 @@ type State = { status: JobStatus; stage: string | null; progress: number; review
 type RuleInfo = Record<string, { title: string; photo: string | null; step: string }>;
 
 /** Checking / making / failed / needs a new video. Polls while working; refreshes the page when the state changes. */
-export function ReelStatus({ id, initial, ruleInfo, redo, canRetry }: {
-  id: string; initial: State; ruleInfo: RuleInfo; redo: string; canRetry: boolean;
+export function ReelStatus({ id, initial, ruleInfo, redo, canRetry, spin = false }: {
+  id: string; initial: State; ruleInfo: RuleInfo; redo: string; canRetry: boolean; spin?: boolean;
 }) {
   const router = useRouter();
   const [s, setS] = useState(initial);
@@ -61,7 +61,7 @@ export function ReelStatus({ id, initial, ruleInfo, redo, canRetry }: {
         </ol>
         <p className="mt-6 text-sm leading-relaxed text-muted">
           {s.status === "queued" ? "In the queue. " : ""}
-          {making ? "This takes about 2 minutes. You can leave: we'll email you when it's ready."
+          {making ? `This takes about ${spin ? "3 minutes with the 3D spin" : "2 minutes"}. You can leave: we'll email you when it's ready.`
             : "This usually takes under a minute. You can leave this screen; we'll keep going."}
         </p>
       </div>
