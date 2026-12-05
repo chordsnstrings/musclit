@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 import yaml
 
+from . import body3d
 from . import cards as cardlib
 from .geometry import overlay_alpha
 from .media import BT709, SR, read_audio
@@ -362,6 +363,42 @@ class Composer:
                 self.logo.paste(c, lr[0], lr[1])
         return c
 
+    def spin_frames(self, frame, f, held, views, imgs):
+        """The 3D turn-around after the pause at f (D79): hand-over from the paused frame, the 3D frames with the style's
+        header card while the camera turns (only where it stays off the body), the logo as usual, then hand-over to
+        playback. The 3D frames already hold the frozen footage underneath."""
+        rep = int(np.clip(np.searchsorted(self.peaks, f, side="right"), 1, self.reps_total))
+        header, play = self.imgs.get(f"header_{rep}"), None
+        for k, (v, img) in enumerate(zip(views, imgs)):
+            pad = 0.04 * OH
+            box = (v["box"][0] - pad, v["box"][1] - pad, v["box"][2] + pad, v["box"][3] + pad)
+            taken = [box]
+            a = v.get("card", 0.0)
+            if header is not None and a > 0:
+                hxx = (OW - header.w) // 2 if self.hx == 0 and header.w < OW else self.hx
+                hrect = (hxx, self.hy, hxx + header.w, self.hy + header.h)
+                if overlaps(hrect, box):
+                    self.log["header_hidden_frames"] += 1
+                else:
+                    with_card = img.copy()
+                    header.paste(with_card, hxx, self.hy)
+                    img = with_card if a >= 1 else cv2.addWeighted(img, 1 - a, with_card, a, 0)
+                    taken.append(hrect)
+            if self.logo is not None:
+                lr = logo_rect(self.logo, self.logo_corner)
+                if any(overlaps(lr, t) for t in taken):
+                    self.log["logo_hidden_frames"] += 1
+                else:
+                    self.logo.paste(img, lr[0], lr[1])
+            if v["mix"] < 1:
+                if k < body3d.BUILD:
+                    other = held
+                else:
+                    play = self.compose(frame, f, "play") if play is None else play
+                    other = play
+                img = cv2.addWeighted(other, 1 - v["mix"], img, v["mix"], 0)
+            yield img
+
     def hold_frame(self, frame, f):
         """The paused look at frame f with the first focus muscle (the style preview)."""
         return self.compose(frame, f, "hold", self.focus_seq[0]) if self.focus_seq else self.compose(frame, f, "play")
@@ -383,7 +420,7 @@ def preview(job_dir, plan: Plan, style_ids, frame_bgr, f, out_dir, logo_path=Non
 
 
 def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast", logo_path=None, logo_corner="top_right",
-           sound=True, on_progress=lambda frac: None):
+           sound=True, spin=False, on_progress=lambda frac: None):
     t_start = time.time()
     comp = Composer(job_dir, plan, style_id, logo_path, logo_corner)
     job, N, W, H, style = comp.job, comp.N, comp.W, comp.H, comp.style
@@ -393,6 +430,16 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast", logo_path
     focus_seq, pauses, compose = comp.focus_seq, comp.pauses, comp.compose
 
     hold_n, end_n = int(style["hold_s"] * FPS), int(style["end_s"] * FPS)
+    # 3D turn-around (D79): fitted and drawn in the background while the rest renders
+    spin_f = body3d.pick_frame(comp.Ls, pauses) if spin and focus_seq and body3d.available() else None
+    sp = body3d.Spin(job / "normalized.mp4", spin_f, W, H, N, plan.body, body3d.levels(plan), style,
+                     (comp.ow / W, comp.ox, comp.oy, OW, OH), comp.base,
+                     sym=(not (comp.ex.get("filming") or {}).get("one_arm"), not comp.ex.get("lead_leg"))) if spin_f is not None else None
+    spin_log = {"asked": bool(spin), "frame": spin_f, "shown": False}
+    w3d = 3 * body3d.N_FRAMES if sp is not None else 0  # a 3D frame costs about three normal ones
+
+    def done_frac(f):
+        return (f + (3 * len(sp.frames) if sp is not None else 0)) / (N + w3d)
     tmp_video = job / f"_{style_id}_video.mp4"
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OW}x{OH}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", preset, "-crf", "18",
@@ -419,8 +466,15 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast", logo_path
             for k in range(hold_n):
                 enc.stdin.write(held.data)
                 src_map.append(max(0, f - hold_n + k))
+            got = sp.result(lambda: on_progress(done_frac(f))) if sp is not None and f == spin_f else None
+            if got:
+                span = max(15, min(f, body3d.N_FRAMES))  # the sound loops over the moments before the pause
+                for k, img in enumerate(comp.spin_frames(frame, f, held, *got)):
+                    enc.stdin.write(np.ascontiguousarray(img).data)
+                    src_map.append(max(0, f - span + k % span))
+                spin_log["shown"] = True
         if f % 30 == 0:
-            on_progress(f / N)
+            on_progress(done_frac(f))
     dec.stdout.close()
     dec.wait()
     endf = compose(last, last_f, "end")
@@ -468,5 +522,5 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast", logo_path
             "focus": [m.id for m in focus_seq], "no_template_for_view": comp.skipped, "view": comp.view,
             "geometry": {"near": comp.near, "facing": comp.facing}, "overlay_off_share": round(float(1 - comp.ok.mean()), 3),
             "angle_recommended": comp.view in comp.ex.get("views", [comp.view]), "has_audio": audio is not None,
-            "logo": comp.logo is not None, "preset": preset, **comp.log,
+            "logo": comp.logo is not None, "preset": preset, **comp.log, "spin": {**spin_log, **(sp.info if sp else {})},
             "timing_s": {"cards": round(t_cards, 1), "video": round(t_video, 1), "total": round(time.time() - t_start, 1)}}

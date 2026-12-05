@@ -69,7 +69,9 @@ export default function Credits() {
             {FONTS.map(([n, by, l]) => <li key={n} className="grid gap-1 py-3 sm:grid-cols-12 sm:gap-4"><span className="sm:col-span-4">{n}</span><span className="sm:col-span-4">{by}</span><span className="text-muted sm:col-span-4">{l}</span></li>)}
           </ul>
           <Label className="mt-12">Software</Label>
-          <p className="mt-3 text-sm leading-relaxed text-muted">Pose tracking uses Google&apos;s MediaPipe Pose Landmarker model (Apache License 2.0).</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">Pose tracking uses Google&apos;s MediaPipe Pose Landmarker model (Apache License 2.0).
+            The 3D body in the 3D spin is built from the MakeHuman base mesh, skeleton and body shapes by the MakeHuman Community (CC0 1.0),
+            with muscle regions drawn by Musclit, and is drawn with three.js (MIT License).</p>
         </div>
       </section>
     </>

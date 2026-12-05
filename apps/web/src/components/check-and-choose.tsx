@@ -15,6 +15,7 @@ export type ChooseData = {
   allReps: number[];
   styles: { id: string; name: string; blurb: string; preview: string }[];
   hasLogo: boolean;
+  spinFrames: number[]; // rep frames the 3D turn-around can follow (D79)
   billing: boolean;
   reelsLeft: number;
   warnings: { code: string; message: string; title: string | null; photo: string | null }[];
@@ -194,6 +195,10 @@ export function CheckAndChoose({ data }: { data: ChooseData }) {
             ? <Switch on={c.logo} onChange={(logo) => set({ logo })} label="Show my logo" hint="Change it in Settings" />
             : <Link href="/app/settings" className="press flex items-center justify-between py-3.5"><span className="font-medium">Add your logo</span><span className="text-sm text-muted">Settings →</span></Link>}
           <Switch on={c.sound} onChange={(sound) => set({ sound })} label="Keep the sound" hint="Your original audio, evened out" />
+          {data.spinFrames.length > 0 && (
+            <Switch on={!!c.spin} onChange={(spin) => set({ spin })} label="3D spin"
+              hint={c.spin && !c.pauses.some((f) => data.spinFrames.includes(f)) ? "Pick a pause where your whole body is in shot" : "Freezes a rep and circles it in 3D"} />
+          )}
         </div>
       </Section>
 

@@ -35,7 +35,7 @@ from botocore.config import Config
 from bullmq import Worker
 from psycopg.types.json import Jsonb
 
-from . import email_template
+from . import body3d, email_template
 from . import choices as ch
 from . import pipeline
 from .plan import DEFAULT_MODEL, FALLBACK_MODEL, Plan, ai_plan
@@ -221,7 +221,10 @@ def choice_options(client, user_id, job_id, work, plan, analysis):
     valid = valid[:MAX_REP_FRAMES]
     pauses = [p for p in pauses if p in valid] or valid[:1]
     u = user_info(user_id)
-    c = ch.defaults(plan, pauses, bool(u.get("logo_key")))
+    # 3D turn-around (D79): offered when the whole body is in shot at one of the rep frames; on by default if it is
+    # at one of the default pauses
+    spin = body3d.available() and any(body3d.ok_at(Ls, v) for v in valid)
+    c = ch.defaults(plan, pauses, bool(u.get("logo_key")), spin and body3d.pick_frame(Ls, pauses) is not None)
     f = ch.preview_frame(c, valid, len(Ls))
     grab_frames(work / "normalized.mp4", sorted(set(valid) | {f}), work)
     frame = cv2.imread(str(work / "frames" / f"{f}.jpg"))
@@ -232,7 +235,8 @@ def choice_options(client, user_id, job_id, work, plan, analysis):
     for sub in ("frames", "reps"):
         for p in (work / sub).glob("*.jpg"):
             client.upload_file(str(p), bucket(), f"work/{user_id}/{job_id}/{sub}/{p.name}")
-    return {"all": all_, "valid": valid, "pauses": pauses, "frames": analysis["frames"]}
+    return {"all": all_, "valid": valid, "pauses": pauses, "frames": analysis["frames"],
+            "spin": [v for v in valid if body3d.ok_at(Ls, v)] if spin else []}
 
 
 def analyse_job(data):
@@ -312,14 +316,15 @@ def render_job(data):
     c0 = pipeline.cpu_s()
     out = work / f"reel_{c['style']}.mp4"
     res = render(work, plan, c["style"], out, logo_path=logo_file(client, u.get("logo_key")) if c["logo"] else None,
-                 logo_corner=u.get("logo_corner", "top_right"), sound=c["sound"], on_progress=progress)
+                 logo_corner=u.get("logo_corner", "top_right"), sound=c["sound"], spin=c.get("spin", False),
+                 on_progress=progress)
     update(job_id, stage="saving", progress=93)
     key = f"renders/{user_id}/{job_id}.mp4"
     client.upload_file(str(out), bucket(), key, ExtraArgs={"ContentType": "video/mp4"})
     poster = out.with_suffix(".preview.jpg")
     if poster.exists():
         client.upload_file(str(poster), bucket(), f"renders/{user_id}/{job_id}.jpg", ExtraArgs={"ContentType": "image/jpeg"})
-    summary = {k: res[k] for k in ("style", "seconds_out", "reps_found", "pauses", "focus", "has_audio", "logo",
+    summary = {k: res[k] for k in ("style", "seconds_out", "reps_found", "pauses", "focus", "has_audio", "logo", "spin",
                                     "overlap_violations", "header_hidden_frames", "logo_hidden_frames", "timing_s")}
     record_usage(job_id, user_id, render_cpu_s=pipeline.cpu_s() - c0, render_seconds=res["timing_s"]["total"],
                  output_bytes=out.stat().st_size)

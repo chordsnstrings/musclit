@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Choices } from "@musclit/db/schema";
-import { previewKey, validate } from "./choices";
+import { defaults, previewKey, validate } from "./choices";
 
 const plan = { display_name: "Lat Pulldown", muscles: [
   { id: "lats", role: "primary", cue: "" }, { id: "biceps", role: "secondary", cue: "" }, { id: "traps", role: "assist", cue: "" }] };
@@ -17,7 +17,14 @@ describe("previewKey", () => {
 describe("validate choices", () => {
   it("accepts good choices and normalises order", () => {
     const v = validate({ ...base, muscles: ["biceps", "lats"], pauses: [90, 30] }, plan, reps, true);
-    expect(v).toEqual({ ok: true, choices: { ...base, muscles: ["lats", "biceps"], pauses: [30, 90] } });
+    expect(v).toEqual({ ok: true, choices: { ...base, muscles: ["lats", "biceps"], pauses: [30, 90], spin: false } });
+  });
+  it("keeps the 3D spin only when the analysis offered it (D79)", () => {
+    const withSpin = { ...reps, spin: [90] };
+    expect(validate({ ...base, spin: true }, plan, withSpin, true)).toMatchObject({ ok: true, choices: { spin: true } });
+    expect(validate({ ...base, spin: true }, plan, reps, true)).toMatchObject({ ok: true, choices: { spin: false } });
+    expect(defaults(plan, withSpin, false).spin).toBe(true); // a default pause (90) shows the whole body
+    expect(defaults(plan, { ...reps, spin: [150] }, false).spin).toBe(false);
   });
   it("rejects muscles, pauses and styles that aren't offered", () => {
     expect(validate({ ...base, muscles: ["quads"] }, plan, reps, true).ok).toBe(false);

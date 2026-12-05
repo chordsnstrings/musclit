@@ -1,0 +1,223 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><script type="module">
+// 3D turn-around (D79), driven by spin.cjs. The frozen footage frame is the backdrop; on top go a style-coloured
+// backdrop (fades in and out), a grid floor, the body as a hologram of thin contour rings, and the working muscles as
+// soft-edged glowing red regions (hidden behind the body). The camera is given per frame by the worker.
+import * as THREE from "three";
+
+let W, H, renderer, scene, geo, nV, rest, maskAttr, masks = {}, skinIndex, skinWeight;
+let occl, holo, muscle, floor, rtM, rtA, rtB, blurMat, compMat, quadScene, quadCam, quad, baseMat, bgMat, cam, glowK = 1.3;
+let minY = 0, maxY = 1;
+const v3 = (a) => new THREE.Vector3(...a), col = (a) => new THREE.Color(a[0] / 255, a[1] / 255, a[2] / 255);
+
+const common = `attribute vec3 rest; attribute vec3 rnormal; varying vec3 vN; varying vec3 vV; varying vec3 vRest; varying vec3 vRN;`;
+const commonV = `vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vRest = rest; vRN = rnormal; gl_Position = projectionMatrix * mv;`;
+
+const muscleMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: true,
+  uniforms: { opacity: { value: 0.72 }, scanY: { value: 0 }, red: { value: new THREE.Color() }, hot: { value: new THREE.Color() } },
+  vertexShader: `attribute float mask; varying float vMask; ${common} void main(){ vMask = mask; ${commonV} }`,
+  fragmentShader: `
+    uniform float opacity, scanY; uniform vec3 red, hot; varying float vMask; varying vec3 vN, vV, vRest, vRN;
+    float hexEdge(vec2 p) {
+      const vec2 r = vec2(1.0, 1.7320508); vec2 hh = r * 0.5;
+      vec2 a = mod(p, r) - hh, b = mod(p - hh, r) - hh;
+      vec2 g = dot(a, a) < dot(b, b) ? a : b; vec2 q = abs(g);
+      return 0.5 - max(dot(q, vec2(0.5, 0.8660254)), q.x);
+    }
+    float hexLine(vec2 p) { float d = hexEdge(p); float w = fwidth(p.x) * 1.2; return 1.0 - smoothstep(w * 0.5, w * 1.6, d); }
+    void main() {
+      float v = smoothstep(0.02, 1.0, vMask);
+      if (v < 0.004) discard;
+      float facing = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0);
+      vec3 w = pow(abs(vRN), vec3(4.0)); w /= (w.x + w.y + w.z);
+      vec3 p = vRest / 0.013;
+      float hx = hexLine(p.yz) * w.x + hexLine(p.xz) * w.y + hexLine(p.xy) * w.z;
+      float scan = exp(-pow((vRest.y - scanY) / 0.035, 2.0));
+      vec3 c = mix(red, hot, pow(v, 4.0) * 0.3) + hot * hx * 0.22 * v + vec3(1.0, 0.85, 0.8) * scan * 0.5;
+      float a = opacity * v * mix(0.72, 1.0, facing) * (1.0 - 0.18 * hx) + scan * 0.3 * v;
+      gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));
+    }`,
+});
+
+const holoMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: true, depthFunc: THREE.LessEqualDepth,
+  polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  uniforms: { strength: { value: 1 }, scanY: { value: 0 }, fill: { value: 0.05 }, tint: { value: new THREE.Color() } },
+  vertexShader: `${common} void main(){ ${commonV} }`,
+  fragmentShader: `
+    uniform float strength, scanY, fill; uniform vec3 tint; varying vec3 vN, vV, vRest, vRN;
+    void main() {
+      float f = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 2.2);
+      float y = vRest.y / 0.022; float d = abs(fract(y + 0.5) - 0.5); float wy = fwidth(y);
+      float ring = (1.0 - smoothstep(wy * 0.6, wy * 1.6, d)) * (1.0 - smoothstep(0.25, 0.55, wy));  // fade where rings bunch up
+      float scan = exp(-pow((vRest.y - scanY) / 0.05, 2.0));
+      float a = strength * (fill + 0.5 * f + ring * (0.12 + 0.45 * f) + scan * (0.25 + 0.3 * ring));
+      gl_FragColor = vec4(tint, clamp(a, 0.0, 1.0));
+    }`,
+});
+
+const floorMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { opacity: { value: 0 }, line: { value: new THREE.Color() } },
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform float opacity; uniform vec3 line; varying vec2 vP;
+    float ln(float x) { float d = abs(fract(x + 0.5) - 0.5); float fw = fwidth(x); return 1.0 - smoothstep(fw * 0.5, fw * 1.5, d); }
+    void main() {
+      float r = length(vP), ang = atan(vP.y, vP.x);
+      float rings = ln(r / 0.25), spokes = ln(ang / (3.14159265 / 12.0)) * smoothstep(0.15, 0.4, r);
+      float fade = exp(-r * r / 2.2), glow = exp(-r * r / 0.12);
+      float al = (rings * 0.55 + spokes * 0.25) * fade, ag = glow * 0.1;  // red is kept for muscles only
+      float a = clamp(al + ag, 0.0, 1.0);
+      gl_FragColor = vec4(line, a * opacity);
+    }`,
+});
+
+const screenV = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+async function loadBody() {
+  const meta = await (await fetch("/body.meta.json")).json();
+  const buf = await (await fetch("/body.bin")).arrayBuffer();
+  const T = { float32: Float32Array, uint32: Uint32Array, uint8: Uint8Array };
+  const arr = (k) => { const a = meta.arrays[k]; return new T[a.type](buf, a.offset, a.length); };
+  nV = meta.vertices; rest = arr("positions");
+  geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(rest), 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(arr("normals")), 3));
+  geo.setAttribute("rest", new THREE.BufferAttribute(rest, 3));
+  geo.setAttribute("rnormal", new THREE.BufferAttribute(arr("normals"), 3));
+  geo.setIndex(new THREE.BufferAttribute(arr("index"), 1));
+  maskAttr = new THREE.BufferAttribute(new Float32Array(nV), 1); geo.setAttribute("mask", maskAttr);
+  skinIndex = arr("skinIndex"); skinWeight = arr("skinWeight");
+  for (const m of meta.muscles) masks[m] = arr(`mask:${m}`);
+  minY = Infinity; maxY = -Infinity;
+  for (let i = 1; i < rest.length; i += 3) { minY = Math.min(minY, rest[i]); maxY = Math.max(maxY, rest[i]); }
+  return meta;
+}
+
+function setMask(levels) {
+  const a = maskAttr.array; a.fill(0);
+  for (const [name, lvl] of Object.entries(levels)) {
+    const m = masks[name]; if (!m || lvl <= 0) continue;
+    for (let i = 0; i < nV; i++) { const v = (m[i] / 255) * lvl; if (v > a[i]) a[i] = v; }
+  }
+  maskAttr.needsUpdate = true;
+}
+
+// Bone matrices map rest positions into the real camera's OpenCV frame; the scene works in that camera's GL frame.
+function skin(mats) {
+  const p = geo.attributes.position.array;
+  for (let i = 0; i < nV; i++) {
+    const x = rest[3 * i], y = rest[3 * i + 1], z = rest[3 * i + 2];
+    let ox = 0, oy = 0, oz = 0;
+    for (let k = 0; k < 4; k++) {
+      const w = skinWeight[4 * i + k]; if (w === 0) continue;
+      const M = mats[skinIndex[4 * i + k]];
+      ox += w * (M[0] * x + M[1] * y + M[2] * z + M[3]);
+      oy += w * (M[4] * x + M[5] * y + M[6] * z + M[7]);
+      oz += w * (M[8] * x + M[9] * y + M[10] * z + M[11]);
+    }
+    p[3 * i] = ox; p[3 * i + 1] = -oy; p[3 * i + 2] = -oz;
+  }
+  geo.attributes.position.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
+function placeFloor(up) {
+  const p = geo.attributes.position.array; let minH = Infinity; const c = new THREE.Vector3(); let n = 0;
+  const h = (i) => p[3 * i] * up.x + p[3 * i + 1] * up.y + p[3 * i + 2] * up.z;
+  for (let i = 0; i < nV; i += 11) minH = Math.min(minH, h(i));
+  for (let i = 0; i < nV; i += 11) if (h(i) < minH + 0.05) { c.x += p[3 * i]; c.y += p[3 * i + 1]; c.z += p[3 * i + 2]; n++; }
+  c.divideScalar(n); c.addScaledVector(up, minH - c.dot(up));
+  floor.position.copy(c); floor.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up);
+}
+
+// job: {width, height, colors: {line, muscle, hot, bgIn, bgOut, glow}, pose: {m, up, levels}}
+window.setup = async (job) => {
+  W = job.width; H = job.height;
+  await loadBody();
+  // No multisampling: the contour rings and floor lines antialias themselves in the shader, and software WebGL is
+  // about 25% faster without it.
+  renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.autoClear = false;
+  document.body.appendChild(renderer.domElement);
+  const o = { type: THREE.HalfFloatType };
+  rtM = new THREE.WebGLRenderTarget(W, H, o);
+  rtA = new THREE.WebGLRenderTarget(W >> 1, H >> 1, o); rtB = new THREE.WebGLRenderTarget(W >> 1, H >> 1, o);
+  const c = job.colors;
+  holoMat.uniforms.tint.value = col(c.line); floorMat.uniforms.line.value = col(c.line);
+  muscleMat.uniforms.red.value = col(c.muscle); muscleMat.uniforms.hot.value = col(c.hot); glowK = c.glow;
+  scene = new THREE.Scene();
+  occl = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
+  holo = new THREE.Mesh(geo, holoMat); muscle = new THREE.Mesh(geo, muscleMat);
+  floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), floorMat);
+  occl.renderOrder = 0; floor.renderOrder = -1; holo.renderOrder = 1; muscle.renderOrder = 2;
+  for (const m of [occl, holo, muscle, floor]) { m.frustumCulled = false; scene.add(m); }
+  quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quadScene = new THREE.Scene();
+  const base = await new THREE.TextureLoader().loadAsync("/base.png"); base.colorSpace = THREE.NoColorSpace;
+  baseMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: base } }, depthTest: false, depthWrite: false, vertexShader: screenV,
+    fragmentShader: `uniform sampler2D tex; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(tex, vUv).rgb, 1.0); }` });
+  bgMat = new THREE.ShaderMaterial({ uniforms: { a: { value: 0 }, cIn: { value: col(c.bgIn) }, cOut: { value: col(c.bgOut) }, asp: { value: W / H } },
+    transparent: true, depthTest: false, depthWrite: false, vertexShader: screenV,
+    fragmentShader: `uniform float a, asp; uniform vec3 cIn, cOut; varying vec2 vUv;
+      void main(){ vec2 d = (vUv - vec2(0.5, 0.42)) * vec2(asp, 1.0); float r = clamp(length(d) / 0.62, 0.0, 1.0);
+        gl_FragColor = vec4(mix(cIn, cOut, smoothstep(0.0, 1.0, r)), a); }` });
+  blurMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false,
+    vertexShader: screenV,
+    fragmentShader: `uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv;
+      void main(){ vec4 s = vec4(0.0); float wt[7]; wt[0]=0.1964; wt[1]=0.1746; wt[2]=0.1210; wt[3]=0.0656; wt[4]=0.0280; wt[5]=0.0093; wt[6]=0.0024;
+        s += texture2D(tex, vUv) * wt[0];
+        for (int i = 1; i < 7; i++) { s += texture2D(tex, vUv + dir * float(i)) * wt[i]; s += texture2D(tex, vUv - dir * float(i)) * wt[i]; }
+        gl_FragColor = s; }` });
+  compMat = new THREE.ShaderMaterial({ uniforms: { sharp: { value: null }, glow: { value: null }, k: { value: 1.3 }, a: { value: 1 } },
+    transparent: true, depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: screenV,
+    fragmentShader: `uniform sampler2D sharp, glow; uniform float k, a; varying vec2 vUv;
+      void main(){ vec4 m = texture2D(sharp, vUv), b = texture2D(glow, vUv) * k;
+        gl_FragColor = a * vec4(m.rgb + b.rgb * (1.0 - m.a * 0.5), clamp(m.a + b.a * (1.0 - m.a), 0.0, 1.0)); }` });
+  quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blurMat); quad.frustumCulled = false; quadScene.add(quad);
+  skin(job.pose.m); setMask(job.pose.levels); placeFloor(v3(job.pose.up).normalize());
+  cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false;
+};
+
+function screen(mat) { quad.material = mat; renderer.render(quadScene, quadCam); }
+
+// view: {proj: 16, cam: 16 (camera-to-world), holo, bg, floor, mus, t} (matrices column-major). Leaves the frame in
+// the canvas; spin.cjs reads it back.
+window.frame = (v) => {
+  cam.projectionMatrix.fromArray(v.proj); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  cam.matrixWorld.fromArray(v.cam); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+  const scanY = minY - 0.2 + (maxY - minY + 0.4) * ((v.t / 2.4) % 1);
+  muscleMat.uniforms.scanY.value = scanY; holoMat.uniforms.scanY.value = scanY;
+  // 1. muscles alone (hidden behind the body by the depth-only occluder), then a half-size blur for the glow
+  holo.visible = false; floor.visible = false; occl.visible = true; muscle.visible = v.mus > 0;
+  renderer.setRenderTarget(rtM); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
+  const px = (W / 720) * 1.6;
+  blurMat.uniforms.tex.value = rtM.texture; blurMat.uniforms.dir.value.set(px / (W >> 1), 0);
+  renderer.setRenderTarget(rtA); renderer.clear(); screen(blurMat);
+  blurMat.uniforms.tex.value = rtA.texture; blurMat.uniforms.dir.value.set(0, px / (H >> 1));
+  renderer.setRenderTarget(rtB); renderer.clear(); screen(blurMat);
+  // 2. footage, backdrop, floor, hologram body, then the glowing muscles on top
+  renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear();
+  screen(baseMat);
+  if (v.bg > 0) { bgMat.uniforms.a.value = v.bg; screen(bgMat); }
+  muscle.visible = false;
+  holo.visible = v.holo > 0; holoMat.uniforms.strength.value = v.holo; holoMat.uniforms.fill.value = 0.03 + 0.07 * v.bg;
+  floor.visible = v.floor > 0; floorMat.uniforms.opacity.value = v.floor;
+  renderer.render(scene, cam);
+  if (v.mus > 0) {
+    compMat.uniforms.sharp.value = rtM.texture; compMat.uniforms.glow.value = rtB.texture;
+    compMat.uniforms.k.value = 1.0 + (glowK - 1.0) * v.bg; compMat.uniforms.a.value = v.mus;
+    screen(compMat);
+  }
+};
+
+// The current frame as a JPEG data URL (opaque: the footage is underneath). Far cheaper to hand over than raw pixels.
+window.jpeg = () => renderer.domElement.toDataURL("image/jpeg", 0.95);
+</script></body></html>

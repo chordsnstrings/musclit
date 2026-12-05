@@ -15,9 +15,9 @@ def apply(plan: Plan, c: dict) -> Plan:
                                    "pause_frames": list(c["pauses"])})
 
 
-def defaults(plan: Plan, pauses, has_logo: bool) -> dict:
+def defaults(plan: Plan, pauses, has_logo: bool, spin: bool = False) -> dict:
     return {"name": plan.display_name, "muscles": [m.id for m in plan.muscles], "pauses": list(pauses),
-            "style": DEFAULT_STYLE, "logo": has_logo, "sound": True}
+            "style": DEFAULT_STYLE, "logo": has_logo, "sound": True, "spin": spin}
 
 
 def preview_frame(c: dict, valid, n_frames: int) -> int:

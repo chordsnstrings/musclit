@@ -1,5 +1,7 @@
 # 3D body prototype (D77, D78)
 
+> The live version is in the worker: `services/worker/src/musclit_worker/body3d.py`, `services/worker/body3d/` and `services/worker/cards/spin.*` (D79). This folder is the original experiment.
+
 Not wired into the platform. A full 3D body (MakeHuman, CC0) is posed to the trainer in every frame and drawn with three.js:
 muscles are glowing red regions on the body's surface, so they turn, foreshorten and hide behind limbs like real muscles, from any camera angle.
 

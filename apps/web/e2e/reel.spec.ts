@@ -46,6 +46,7 @@ test("sign up, add a logo, upload, check and choose, make the Reel", async ({ pa
   await expect(preview).toBeVisible();
   await expect(page.getByRole("radio", { name: /Scoreboard/ })).toBeVisible(); // every style offered
   await expect(page.getByRole("switch", { name: /Show my logo/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("switch", { name: /3D spin/ })).toHaveAttribute("aria-checked", "true"); // whole body in shot (D79)
   const before = await preview.getAttribute("src");
   await page.getByRole("radio", { name: /Bold Sport/ }).click();
   await page.getByLabel("Exercise name on the Reel").fill("KB Swing");

@@ -62,7 +62,7 @@ def cmd_render(a):
     plan = Plan.model_validate_json(Path(a.plan).read_text())
     c0 = cpu_s()
     out = a.out or str(Path(a.outdir) / f"reel_{a.style}.mp4")
-    res = render(a.outdir, plan, a.style, out, preset=a.preset)
+    res = render(a.outdir, plan, a.style, out, preset=a.preset, spin=a.spin)
     res["cpu_s"] = round(cpu_s() - c0, 1)
     Path(out).with_suffix(".json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
@@ -82,7 +82,8 @@ def main():
     x.set_defaults(fn=cmd_review)
     x = sp.add_parser("render"); x.add_argument("outdir"); x.add_argument("--plan", required=True)
     x.add_argument("--style", default="clean_lab"); x.add_argument("--out")
-    x.add_argument("--preset", default="veryfast"); x.set_defaults(fn=cmd_render)
+    x.add_argument("--preset", default="veryfast"); x.add_argument("--spin", action="store_true", help="add the 3D turn-around (D79)")
+    x.set_defaults(fn=cmd_render)
     a = p.parse_args()
     a.fn(a)
 

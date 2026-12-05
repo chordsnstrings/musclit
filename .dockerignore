@@ -16,3 +16,5 @@ services/worker/out_*
 services/worker/models
 media/fixtures
 dump.rdb
+services/worker/body3d/mh
+services/worker/body3d/assets

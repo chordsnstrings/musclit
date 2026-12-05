@@ -57,6 +57,7 @@ class Plan(BaseModel):
     hashtags: list[str]
     multiple_exercises: bool = False
     exercise: ExerciseSpec | None = None
+    body: Literal["male", "female"] = "male"  # which 3D body to fit (D78); never shown
     source: str = "ai"
 
 
@@ -81,7 +82,7 @@ def schema(catalogue):
     return {
         "type": "object", "additionalProperties": False,
         "required": ["is_fitness_clip", "exercise_id", "display_name", "camera_angle", "confidence", "muscles",
-                     "pause_frames", "caption", "hashtags", "multiple_exercises", "exercise"],
+                     "pause_frames", "caption", "hashtags", "multiple_exercises", "exercise", "body"],
         "properties": {
             "is_fitness_clip": {"type": "boolean"},
             "exercise_id": {"type": "string", "enum": ex_ids},
@@ -97,6 +98,7 @@ def schema(catalogue):
             "caption": {"type": "string"},
             "hashtags": {"type": "array", "items": {"type": "string"}},
             "multiple_exercises": {"type": "boolean"},
+            "body": {"type": "string", "enum": ["male", "female"]},
             "exercise": {
                 "type": "object", "additionalProperties": False,
                 "required": ["group", "rep_signal", "pause_at", "best_view", "one_arm", "split_stance", "muscle_peaks"],
@@ -134,7 +136,10 @@ Always fill `exercise` (for catalogue exercises, copy the catalogue's rep_signal
   highest position. The catalogue shows how known exercises are set.
 - best_view: the camera angle that shows the primary muscles best.
 - one_arm: one arm works at a time. split_stance: one leg in front of the other (lunges, split squats).
-- muscle_peaks: for each muscle, where in the rep it works hardest: 1 = at the pause moment, 0 = the opposite end."""
+- muscle_peaks: for each muscle, where in the rep it works hardest: 1 = at the pause moment, 0 = the opposite end.
+
+body: "female" or "male", the build of the person training. It only picks which 3D body model to fit and is never
+shown or mentioned anywhere."""
 
 
 def ai_plan(job_dir, catalogue, model=DEFAULT_MODEL, picked=None):

@@ -55,6 +55,7 @@ export default async function ReelPage({ params }: { params: Promise<{ id: strin
         ...s, preview: await signedGet(previewKey(user.id, job.id, s.id, choices, frame, logoKey)),
       }))),
       hasLogo: !!logoKey,
+      spinFrames: reps?.spin ?? [],
       billing: billingEnabled(),
       reelsLeft: billingEnabled() ? await reelsLeft(user.id) : 0,
       warnings: ((job.review as { checks?: { level: string; code: string; message: string; rule: string | null }[] } | null)?.checks ?? [])

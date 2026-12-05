@@ -19,6 +19,7 @@ export type Choices = {
   style: string; // packages/styles/<id>
   logo: boolean;
   sound: boolean;
+  spin?: boolean; // 3D turn-around after the first pause where the whole body is in shot (D79)
 };
 
 export const jobs = pgTable(

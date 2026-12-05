@@ -6,15 +6,19 @@ import { styles } from "./content";
 
 // Check and choose. Mirrors services/worker/src/musclit_worker/choices.py: keep previewKey identical on both sides.
 
-export type Reps = { all: number[]; valid: number[]; pauses: number[]; frames: number };
+// spin: rep frames where the whole body is in shot, so the 3D turn-around can follow a pause there (D79)
+export type Reps = { all: number[]; valid: number[]; pauses: number[]; frames: number; spin?: number[] };
 type Plan = { display_name: string; muscles: { id: string; role: string; cue: string }[] };
 
 export const MAX_PAUSES = 3;
 
 export function defaults(plan: Plan, reps: Reps | undefined, hasLogo: boolean): Choices {
   return { name: plan.display_name, muscles: plan.muscles.map((m) => m.id), pauses: reps?.pauses ?? [],
-    style: styles()[0]?.id ?? "clean_lab", logo: hasLogo, sound: true };
+    style: styles()[0]?.id ?? "clean_lab", logo: hasLogo, sound: true, spin: spinAt(reps?.pauses ?? [], reps) };
 }
+
+/** The 3D turn-around can follow one of these pauses (the worker uses the first). */
+export const spinAt = (pauses: number[], reps: Reps | undefined) => pauses.some((f) => reps?.spin?.includes(f));
 
 export function previewFrame(c: Choices, reps: Reps | undefined) {
   return c.pauses[0] ?? reps?.valid[0] ?? Math.floor((reps?.frames ?? 2) / 2);
@@ -33,6 +37,7 @@ const schema = z.object({
   style: z.string(),
   logo: z.boolean(),
   sound: z.boolean(),
+  spin: z.boolean().optional().default(false),
 });
 
 /** Validate choices against what the analysis found. Returns plain-English errors for the trainer. */
@@ -53,5 +58,6 @@ export function validate(input: unknown, plan: Plan, reps: Reps | undefined, has
     muscles: planIds.filter((id) => c.muscles.includes(id)), // plan order, no duplicates
     pauses: [...new Set(c.pauses)].sort((a, b) => a - b),
     logo: c.logo && hasLogo,
+    spin: c.spin && !!reps?.spin?.length,
   } };
 }
