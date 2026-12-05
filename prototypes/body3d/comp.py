@@ -1,5 +1,5 @@
 """Composite rendered overlay frames on the clip, hidden wherever something is in front of the person
-(a plate, a bar, a bench): MediaPipe's person mask, widened a little so the glow survives at the edges.
+(a plate, a bar, a bench): MediaPipe's person mask, widened only slightly so nothing spills past the outline when the fit runs a little off.
 Usage: comp.py CLIP anim.json FRAMES_DIR OUT.mp4 [--start S] [--no-mask]"""
 import argparse, json, subprocess
 from pathlib import Path
@@ -37,7 +37,7 @@ if not args.no_mask:
 cap = cv2.VideoCapture(args.clip); cap.set(cv2.CAP_PROP_POS_MSEC, args.start * 1000)
 enc = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps),
                         "-i", "-", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", args.out], stdin=subprocess.PIPE)
-r = max(3, int(0.022 * W)); ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+r = max(2, int(0.006 * W)); ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
 for k, f in enumerate(frames):
     ok, fr = cap.read()
     if not ok: break
@@ -46,7 +46,7 @@ for k, f in enumerate(frames):
     al = ov[..., 3:4] / 255
     if masks is not None and k < len(masks):
         m = cv2.dilate(masks[k], ker)
-        m = cv2.GaussianBlur(m, (0, 0), r * 0.6).astype(np.float32) / 255
+        m = cv2.GaussianBlur(m, (0, 0), r * 1.2).astype(np.float32) / 255
         al = al * m[..., None]
     out = base * (1 - al) + ov[..., :3] * al
     enc.stdin.write(np.clip(out, 0, 255).astype(np.uint8).tobytes())

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Side-by-side review video: muscles on the clip | hologram body | 3D replay, one 8 s segment per clip.
-FONT=/home/user/musclit/services/worker/cards/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2
+FONT=/home/user/musclit/services/worker/cards/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff
 TTF=out/SpaceGrotesk-700.ttf
 [ -f $TTF ] || /home/user/musclit/services/worker/.venv/bin/python -c "
 from fontTools.ttLib import TTFont; f=TTFont('$FONT'); f.flavor=None; f.save('$TTF')"
@@ -17,6 +17,6 @@ done <<'L'
 pull|Pull-up from behind (stock clip)
 curl|Front-on curl (stock clip)
 lunge|Lunge, three-quarter view (stock clip)
-squat|Front squat, three-quarter view (stock clip)
+squat|Thruster, front view (stock clip)
 L
 ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i out/list.txt -c copy out/musclit-3d-futuristic.mp4 && ls -la out/musclit-3d-futuristic.mp4

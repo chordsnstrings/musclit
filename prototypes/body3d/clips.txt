@@ -3,4 +3,4 @@
 pull|male|lats=1,biceps=.5,traps=.45,rear_delts=.4|hip_up|0.5|0
 curl|male|biceps=1,forearms=.45,front_delts=.3|wrist_up|0.5|0
 lunge|female|quads=1,glutes=.85,hamstrings=.35|hip_down|0.5|0
-squat|female|quads=1,glutes=.85,erectors=.35|hip_down|0.5|0
+squat|female|quads=1,glutes=.85,front_delts=^.8,triceps=^.5|hip_down|0.5|0

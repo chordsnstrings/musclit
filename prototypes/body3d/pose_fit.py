@@ -12,7 +12,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("video"); ap.add_argument("body"); ap.add_argument("out")
 ap.add_argument("--max-seconds", type=float, default=12); ap.add_argument("--start", type=float, default=0)
 ap.add_argument("--levels", default="lats=1,traps=.6,rear_delts=.6,biceps=.5")
-ap.add_argument("--pulse", default="wrist_up", help="wrist_up | hip_up | none")
+ap.add_argument("--pulse", default="wrist_up", help="wrist_up | hip_up | hip_down | none")
 ap.add_argument("--scale", type=float, default=1.0, help="render scale vs the video")
 args = ap.parse_args()
 MODEL = "/home/user/musclit/services/worker/models/pose_landmarker_heavy.task"
@@ -276,7 +276,10 @@ for k in range(T):
                        "hip": np.round(((J[k, 23] + J[k, 24]) / 2) * [1, -1, -1], 4).tolist()})
 
 
-levels = {kv.split("=")[0]: float(kv.split("=")[1]) for kv in args.levels.split(",") if kv}
+# "front_delts=^.7" = this muscle peaks in the opposite phase (e.g. the press at the top of a thruster)
+levels = {kv.split("=")[0]: kv.split("=")[1] for kv in args.levels.split(",") if kv}
+flip = {m for m, v in levels.items() if v.startswith("^")}
+levels = {m: float(v.lstrip("^")) for m, v in levels.items()}
 if args.pulse == "none":
     curve = np.ones(T)
 else:
@@ -285,7 +288,7 @@ else:
     curve = np.clip((hi - yv) / (hi - lo + 1e-6), 0, 1)
     if args.pulse == "hip_down":
         curve = 1 - curve
-lv = lambda k: {m: round(float(v * (0.55 + 0.45 * curve[k])), 3) for m, v in levels.items()}
+lv = lambda k: {m: round(float(v * (0.55 + 0.45 * ((1 - curve[k]) if m in flip else curve[k]))), 3) for m, v in levels.items()}
 sc = args.scale
 w, h = int(W0 * sc) // 2 * 2, int(H0 * sc) // 2 * 2
 Ks = [K[0, 0] * sc, K[1, 1] * sc, K[0, 2] * sc, K[1, 2] * sc]
