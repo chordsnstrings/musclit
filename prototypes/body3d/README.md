@@ -8,6 +8,7 @@ muscles are glowing red regions on the body's surface, so they turn, foreshorten
    skin weights on 23 posed bones, and 14 anatomical muscle masks per vertex (biceps and triceps heads, three quad heads, pec fan, abs with tendinous dips, and so on).
    The female body is the same rig with a softer build; production picks it from a hidden `body` field in the AI plan.
 3. `python pose_fit.py CLIP.mp4 body_male.meta.json anim.json --levels lats=1,traps=.6 --pulse wrist_up|hip_up|hip_down` (worker venv: MediaPipe, OpenCV, SciPy).
+   A `^` before a level (`front_delts=^.8`) makes that muscle peak in the opposite phase, like the press in a thruster.
    MediaPipe 2D + 3D points, fixed bone lengths, camera by PnP, limbs re-anchored on the 2D points, planted feet on the floor, then one 3x4 transform per bone per frame.
 4. `node run.mjs anim body_male anim.json out/x` renders three looks as PNGs: `overlay` (glowing muscles, faint contour body),
    `ghost` (hologram body fitted to the trainer) and `replay3d` (720x1280, hologram figure on a grid floor, camera circling, small HUD).
