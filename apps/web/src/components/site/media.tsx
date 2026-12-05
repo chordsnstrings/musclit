@@ -7,15 +7,17 @@ const PUBLIC = path.join(/* turbopackIgnore: true */ process.cwd(), "public");
 export const hasPublic = (p: string) => existsSync(path.join(/* turbopackIgnore: true */ PUBLIC, p));
 
 /** A finished Reel in a phone-shaped frame: the sample video when we have one, else the 8 style stills. */
-export function HeroReel({ styles, video = "samples/hero.mp4", poster = "samples/hero.jpg" }: { styles: { id: string; name: string }[]; video?: string; poster?: string }) {
+export function HeroReel({ styles, video = "samples/hero.mp4", poster = "samples/hero.jpg", label = "A finished Musclit Reel: the working muscles light up in red and the video pauses at the key point of a rep", caption = "A real Reel, made by Musclit" }: {
+  styles: { id: string; name: string }[]; video?: string; poster?: string; label?: string; caption?: string;
+}) {
   if (hasPublic(video)) {
     return (
       <figure className="mx-auto w-full max-w-[19rem]">
         <div className="relative aspect-[9/16] overflow-hidden rounded-[28px] border border-line bg-ink shadow-[0_30px_60px_-30px_rgba(20,20,20,.45)]">
           <video className="absolute inset-0 h-full w-full object-cover" src={`/${video}`} poster={hasPublic(poster) ? `/${poster}` : undefined}
-            autoPlay muted loop playsInline preload="metadata" aria-label="A finished Musclit Reel: the working muscles light up in red and the video pauses at the key point of a rep" />
+            autoPlay muted loop playsInline preload="metadata" aria-label={label} />
         </div>
-        <figcaption className="mt-3 text-center font-mono text-[0.7rem] tracking-wide text-muted uppercase">A real Reel, made by Musclit</figcaption>
+        <figcaption className="mt-3 text-center font-mono text-[0.7rem] tracking-wide text-muted uppercase">{caption}</figcaption>
       </figure>
     );
   }

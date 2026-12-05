@@ -470,6 +470,7 @@ def render(job_dir, plan: Plan, style_id, out_path, preset="veryfast", logo_path
             got = sp.result(lambda: on_progress(done_frac(f))) if sp is not None and f == spin_f else None
             if got:
                 span = max(15, min(f, body3d.N_FRAMES))  # the sound loops over the moments before the pause
+                spin_log["out"] = len(src_map)  # the Reel frame where the turn-around starts
                 for k, img in enumerate(comp.spin_frames(frame, f, held, *got)):
                     enc.stdin.write(np.ascontiguousarray(img).data)
                     src_map.append(max(0, f - span + k % span))

@@ -15,8 +15,9 @@ export function GET() {
 > Musclit turns a phone video of one gym exercise into a 1080×1920 Instagram Reel with the working muscles lit up in red and tracked to the body, freeze-frame pauses at the key point of each rep, cards with a coaching cue, an end summary and a suggested caption with hashtags. Built for personal trainers, gym owners and fitness creators.
 
 - Pricing: ${p("single")} per Reel; ${p("batch")} for 90 Reels ($1.50 each); ${p("plan")} a month for 10 Reels. Reels never expire. No free tier, but a free automatic quality check runs before you pay, and you pay only after reviewing the plan.
+- Optional 3D spin (same price): at one pause the Reel circles a 3D body posed like the trainer, with the working muscles lit up. Offered when the whole body is in shot; the Reel takes about a minute longer to make.
 - Never a watermark; optional own logo. Footage is never altered (no filters, colour or blur changes).
-- Limits: one exercise and one person per clip, up to 60 seconds and 200 MB (MP4 or MOV). ${exercises().length} exercises at launch. English only. You download the MP4 and post it yourself.
+- Limits: one exercise and one person per clip, up to 60 seconds and 200 MB (MP4 or MOV). Any exercise: ${exercises().length} have their own filming guide and tuned settings, and “Something else” covers the rest (the AI names the exercise and muscles). English only. You download the MP4 and post it yourself.
 - It's a web app (installable PWA) for iPhone and Android; filming uses the phone's own camera app.
 
 ## Product

@@ -3,7 +3,7 @@
 export const STEPS = [
   { t: "Film", d: "Use your phone's own camera app. Pick the exercise first and we show you the exact angle." },
   { t: "Check", d: "Upload the clip. A free check looks at framing, light, shake and the number of people, and tells you if it'll work." },
-  { t: "Choose", d: "See the plan: the muscles, the pause points, the style. Change anything, add your logo." },
+  { t: "Choose", d: "See the plan: the muscles, the pause points, the style. Change anything, add your logo, turn on the 3D spin." },
   { t: "Post", d: "About two minutes later, download the 1080×1920 MP4 and copy the caption and hashtags." },
 ];
 
@@ -23,13 +23,24 @@ export const PROMISES = [
   ["Reels never expire", "Unused Reels stay yours, even if you cancel the monthly plan."],
 ] as const;
 
+// The 3D spin (D79): optional, same price, about a minute longer, offered only when the whole body is in shot.
+export const SPIN = {
+  intro: "Turn it on for a Reel where your whole body is in shot. At one pause, the Reel becomes a 3D body in your pose, circles it once with the working muscles lit up, then lands back on your video.",
+  points: [
+    ["Your choice, every Reel", "It's off until you switch it on, and it costs the same as any Reel."],
+    ["Head to feet in shot", "The 3D body is posed from your video, so it's offered only when your whole body is visible at a pause."],
+    ["About a minute longer", "A Reel with the 3D spin takes about three minutes to make instead of two. We email you when it's ready."],
+  ],
+} as const;
+
 export const FAQ_CORE = [
   { q: "What do I need to film?", a: "Your phone and something to stand it on. Pick the exercise in Musclit first and it shows you the exact angle, height and distance. Film with your phone's normal camera app, then upload." },
-  { q: "Which exercises work?", a: "Twelve at launch: deadlift, squat, kettlebell swing, kettlebell snatch, overhead press, clean and jerk, pull-up, lat pulldown, push-up, bench press, lunge and biceps curl. One exercise and one person per clip, up to 60 seconds." },
+  { q: "Which exercises work?", a: "Any exercise. Fourteen have their own filming guide and tuned settings: deadlift, Romanian deadlift, squat, lunge, kettlebell swing, kettlebell snatch, clean and jerk, overhead press, bench press, push-up, pull-up, lat pulldown, barbell row and biceps curl. For anything else, choose “Something else”: Musclit names the exercise and the muscles, and you can change them before you pay. One exercise and one person per clip, up to 60 seconds." },
   { q: "What if my video doesn't work?", a: "The free check catches it before you pay: framing, light, shake, more than one person, or a body the tracker can't follow. You get the reason in plain words and you're never charged for a clip that fails." },
   { q: "When do I pay?", a: "After the free check and after you've reviewed the plan, just before the Reel is made. One Reel costs $2, or use a Reel from a pack or the monthly plan." },
   { q: "Is there a watermark?", a: "Never. You can add your own logo (PNG or SVG) in the corner you choose, and turn it on or off for each video." },
   { q: "Do you change my footage?", a: "No. We never add filters or change colour, brightness or blur, even during pauses. Styles only add layers on top, so a dark or shaky clip stays dark or shaky. That's why the free check comes first." },
+  { q: "What is the 3D spin?", a: "An option you can turn on for each Reel. At one pause, the Reel turns into a 3D body in your pose, circles it once with the working muscles lit up, and lands back on your video. It costs the same as any Reel. It's offered when your whole body, head to feet, is in shot at a pause, and the Reel takes about a minute longer to make. Your own video isn't changed." },
   { q: "Do Reels expire?", a: "No. Reels you've bought never expire, and they stay in your account even if you cancel the monthly plan." },
   { q: "Is it an app I download?", a: "It's a web app that installs from your browser: open it on your phone and add it to your home screen. No app store needed. It works on iPhone and Android." },
   { q: "Can I cancel the monthly plan?", a: "Any time, from Settings. Cancelling stops future monthly Reels; the ones you already have stay." },
@@ -60,7 +71,7 @@ export const PERSONAS: Persona[] = [
     ],
     faq: [
       { q: "Can I use clips of my clients?", a: "Yes, as long as your client agrees to be filmed and posted. One person per clip works best, so the tracker follows the right body." },
-      { q: "How long does it take per Reel?", a: "About two minutes to make once you've chosen your options. The upload and free check come first and take a few minutes more." },
+      { q: "How long does it take per Reel?", a: "About two minutes to make once you've chosen your options, or about three with the 3D spin. The upload and free check come first and take a few minutes more." },
       { q: "Can I add my logo?", a: "Yes. Upload your logo once (PNG or SVG), choose a corner, and switch it on or off for each Reel." },
     ],
   },

@@ -15,7 +15,7 @@ export const metadata = pageMeta({
 const DETAIL = [
   "Choose the exercise first. Musclit shows you a photo of the exact angle, the phone height and the distance. Stand the phone upright on something steady and film 2 to 5 clean reps with your phone's normal camera app.",
   "Upload the MP4 or MOV (up to 60 seconds and 200 MB). The free check looks at framing, light, shake, how many people are in view and whether the body can be tracked. A clip that won't work gets a plain reason and costs nothing; a borderline one gets a warning and you decide.",
-  "You see the plan: the exercise name, the muscles (primary, secondary, assist) and the pause points at the key moment of each rep. Rename, switch muscles on or off, nudge pauses, pick one of 16 styles with a live preview frame, and turn your logo on or off.",
+  "You see the plan: the exercise name, the muscles (primary, secondary, assist) and the pause points at the key moment of each rep. Rename, switch muscles on or off, nudge pauses, pick one of 16 styles with a live preview frame, and turn your logo on or off. If your whole body is in shot, you can also turn on the 3D spin.",
   "Pay $2 or use a Reel you already have. The Reel is made in about two minutes and we email you when it's ready. Download the MP4, copy the caption and hashtags, and post.",
 ];
 

@@ -1,9 +1,10 @@
 """Sample Reels for the marketing site (D62), made by Musclit's real pipeline from licensed clips.
 
-  services/worker/.venv/bin/python scripts/media/site_samples.py CLIP EXERCISE [--style clean_lab] [--hero]
+  services/worker/.venv/bin/python scripts/media/site_samples.py CLIP EXERCISE [--style clean_lab] [--hero | --spin]
 
 Writes apps/web/public/samples/ex/EXERCISE.mp4 (540x960, silent, small) and, with --hero, samples/hero.mp4 + hero.jpg
-and the before/after pair (samples/before.jpg, samples/after.jpg) at the first pause. Every output must be listed in
+and the before/after pair (samples/before.jpg, samples/after.jpg) at the first pause. With --spin it writes only
+samples/spin.mp4 + spin.jpg: the 3D turn-around (D79) with a moment of playback either side. Every output must be listed in
 media/LICENSES.csv against the clip's source (the footage itself is never altered, only drawn on).
 """
 import argparse
@@ -40,6 +41,8 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("clip"); a.add_argument("exercise")
     a.add_argument("--style", default="clean_lab"); a.add_argument("--hero", action="store_true")
+    a.add_argument("--spin", action="store_true", help="the 3D turn-around sample only (samples/spin.mp4)")
+    a.add_argument("--body", choices=["male", "female"], help="3D body (the AI plan picks it in the app)")
     a.add_argument("--max-s", type=float, default=18.0, help="trim the web copy to this many seconds")
     args = a.parse_args()
     work = ROOT / "services/worker/out_site" / args.exercise
@@ -49,10 +52,26 @@ def main():
     print("qc", json.dumps(analysis["qc"])[:300])
     # The catalogue plan (what trainers get without the AI step, D45): exact muscles and roles for the exercise.
     plan = pipeline.catalogue_plan(work, load_yaml("packages/catalogue/catalogue.yaml"), args.exercise, analysis["geometry"])
+    if args.body:
+        plan = plan.model_copy(update={"body": args.body})
     (work / "plan.json").write_text(plan.model_dump_json(indent=1))
     reel = work / f"reel_{args.style}.mp4"
-    res = render(work, plan, args.style, str(reel))
-    print("render", {k: res[k] for k in res if k in ("seconds", "frames", "reps", "pauses", "overlap_violations")})
+    res = render(work, plan, args.style, str(reel), spin=args.spin)
+    print("render", {k: res[k] for k in res if k in ("seconds", "frames", "reps", "pauses", "overlap_violations", "spin")})
+    if args.spin:
+        if not res["spin"].get("shown"):
+            raise SystemExit("no 3D turn-around in this clip (whole body not in shot at a pause?)")
+        from musclit_worker.body3d import N_FRAMES
+        fps, at = 30.0, res["spin"]["out"]
+        t0 = max(0, at - 75) / fps  # the end of the playback and the pause before it
+        ff("-ss", f"{t0:.3f}", "-i", reel, "-t", f"{(at + N_FRAMES + 30) / fps - t0:.3f}", "-an", "-vf",
+           "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p",
+           "-movflags", "+faststart", PUBLIC / "spin.mp4")
+        cv2.imwrite(str(PUBLIC / "spin.jpg"), cv2.resize(frame_at(reel, at + 95), (720, 1280), interpolation=cv2.INTER_AREA),
+                    [cv2.IMWRITE_JPEG_QUALITY, 80])  # mid-turn, on the backdrop
+        for p in (PUBLIC / "spin.mp4", PUBLIC / "spin.jpg"):
+            print(p.relative_to(ROOT), f"{p.stat().st_size / 1e6:.2f} MB")
+        return
 
     (PUBLIC / "ex").mkdir(parents=True, exist_ok=True)
     ff("-i", reel, "-t", args.max_s, "-an", "-vf", "scale=540:960:flags=lanczos", "-c:v", "libx264", "-preset", "slow",

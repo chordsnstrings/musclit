@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { BodyMap } from "@/components/site/body-map";
-import { BeforeAfter, HeroReel, StyleStrip } from "@/components/site/media";
+import { BeforeAfter, HeroReel, StyleStrip, hasPublic } from "@/components/site/media";
 import { Block, Cta, CtaBand, Faq, JsonLd, Trust, Wrap } from "@/components/site/parts";
 import { Label } from "@/components/ui";
 import { PLANS } from "@/lib/billing/plans";
 import { styles } from "@/lib/content";
-import { FAQ_CORE, INCLUDED, PERSONAS, PROMISES, STEPS } from "@/lib/site/copy";
+import { FAQ_CORE, INCLUDED, PERSONAS, PROMISES, SPIN, STEPS } from "@/lib/site/copy";
 import { siteExercises } from "@/lib/site/content";
 import { ld, pageMeta } from "@/lib/site/seo";
 
@@ -116,6 +116,24 @@ export default function Home() {
           ))}
         </dl>
       </Block>
+
+      {/* 3D spin (D79) */}
+      {hasPublic("samples/spin.mp4") && (
+        <Block label="3D spin" title="Circle the rep in 3D." intro={SPIN.intro}>
+          <div className="grid items-center gap-10 sm:grid-cols-2">
+            <HeroReel styles={[]} video="samples/spin.mp4" poster="samples/spin.jpg" caption="The 3D spin, made by Musclit"
+              label="A Musclit Reel pauses on a squat, turns into a 3D body with the working muscles lit up, circles it and returns to the video" />
+            <dl className="stagger grid gap-y-7">
+              {SPIN.points.map(([t, d]) => (
+                <div key={t} className="border-t border-line pt-4">
+                  <dt className="font-semibold tracking-[-0.01em]">{t}</dt>
+                  <dd className="mt-1.5 leading-relaxed text-muted">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Block>
+      )}
 
       {/* Exercises */}
       <Block label="Exercises" title={`${exs.length} lifts at launch.`} intro="One exercise and one person per clip, up to 60 seconds. Each has its own filming angle so the tracking lands on the right muscles.">
