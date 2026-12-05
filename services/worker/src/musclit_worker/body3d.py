@@ -28,8 +28,16 @@ HALF = 36  # frames either side of the pause used for bone lengths and smoothing
 FPS = 30
 # Segment phases in frames at 30 fps: hologram builds on the frozen frame, backdrop fades in, one full turn,
 # backdrop fades out, hologram fades. 4.5 s in all.
-BUILD, DIM, ORBIT, BACK, FADE = 15, 9, 90, 9, 12
-N_FRAMES = BUILD + DIM + ORBIT + BACK + FADE
+# Segment timing in frames (D79). Phases overlap so the move never stops and starts (owner: "make the movements
+# better"): the card fades, a scan line sweeps up the trainer and leaves the hologram behind it, the backdrop fades in
+# while the camera is already easing into its turn, and on the way back the hologram dissolves top-down into playback.
+CARD_OUT = (0, 9)
+WIPE_UP = (6, 36)
+BG_IN = (35, 60)
+ORBIT = (32, 150)
+BG_OUT = (132, 150)
+WIPE_DOWN = (150, 168)
+N_FRAMES = WIPE_DOWN[1]
 LEVEL = {"primary": 1.0, "secondary": 0.6, "assist": 0.3}
 _NEED_VIS = [0, 11, 12, 23, 24]
 _IN_FRAME = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
@@ -132,7 +140,8 @@ def fit(I2, IW, W, H, meta, k, sym=(True, True)):
     mid = lambda X, a, b: (X[..., a, :] + X[..., b, :]) / 2  # noqa: E731
     Lw = {"ua": (med(11, 13) + med(12, 14)) / 2, "fa": (med(13, 15) + med(14, 16)) / 2, "th": (med(23, 25) + med(24, 26)) / 2,
           "sh": (med(25, 27) + med(26, 28)) / 2, "torso": float(np.median(np.linalg.norm(mid(Xw, 11, 12) - mid(Xw, 23, 24), axis=1))),
-          "shw": med(11, 12), "hipw": med(23, 24)}
+          "shw": med(11, 12), "hipw": med(23, 24),
+          "nose": float(np.median(np.linalg.norm(Xw[:, 0] - mid(Xw, 7, 8), axis=1)))}
 
     # camera: PnP per frame, focal length from a small grid search
     pnp = [11, 12, 23, 24, 13, 14, 25, 26, 15, 16, 27, 28, 0, 7, 8]
@@ -208,6 +217,21 @@ def fit(I2, IW, W, H, meta, k, sym=(True, True)):
         for j in (0, 2, 5, 7, 8):
             d = ray(i, j)
             J[i, j] = d * ((Xc[i, j, 2] + dz[q]) / d[2])
+        # head: ears in line with the spine (a neutral neck; MediaPipe flattens the face, which pushed the head well
+        # forward), the nose in front of them at its own distance
+        sm = (J[i, 11] + J[i, 12]) / 2
+        ax, r = nrm(sm - hm), nrm(Kinv @ np.r_[(uv[i, 7] + uv[i, 8]) / 2, 1.0])
+        b_, d_, e_ = r @ ax, r @ -sm, ax @ -sm
+        if 1 - b_ * b_ > 1e-6:
+            shift = ((b_ * e_ - d_) / (1 - b_ * b_)) * r[2] - (J[i, 7, 2] + J[i, 8, 2]) / 2
+            for j in (7, 8):
+                J[i, j] *= (J[i, j, 2] + shift) / J[i, j, 2]
+        em = (J[i, 7] + J[i, 8]) / 2
+        fwd = nrm(np.cross(J[i, 11] - J[i, 12], [0, -1.0, 0]))
+        nose = anchor(i, em, 0, Lw["nose"], em + Lw["nose"] * fwd)
+        for j in (2, 5):
+            J[i, j] *= (J[i, j, 2] + nose[2] - J[i, 0, 2]) / J[i, j, 2]
+        J[i, 0] = nose
         for (p, c), name in chain:
             J[i, c] = anchor(i, J[i, p], c, Lw[name], Xc[i, c])
         for p, kids in ((15, (17, 19, 21)), (16, (18, 20, 22)), (27, (29, 31)), (28, (30, 32))):
@@ -466,25 +490,25 @@ def _smoother(x):
     return x * x * x * (x * (6 * x - 15) + 10)
 
 
+def _phase(i, span):
+    return (i - span[0]) / (span[1] - span[0])
+
+
 def timeline():
-    """Per segment frame: hologram, backdrop, floor and muscle strength, turn angle, dolly, lift, card alpha, and
-    `mix` (0 = the paused Reel frame, 1 = the 3D frame) for the hand-over at both ends."""
+    """Per segment frame: hologram, backdrop, floor and muscle strength, turn progress `u`, header card alpha, `hp`
+    (hand-over from the paused frame with its card to the playing frame) and the scan-line wipe (`wipe_up` / `wipe_down`
+    progress; 3D shows below the line, the 2D frame above it; None = all 3D)."""
     out = []
-    for k in range(BUILD):
-        e = _ease(k / (BUILD - 1))
-        out.append({"holo": 0.9 * e, "bg": 0.0, "floor": 0.0, "mus": e, "u": 0.0, "mix": _ease((k + 1) / 8)})
-    for k in range(DIM):
-        e = _ease((k + 1) / DIM)
-        out.append({"holo": 0.9 + 0.1 * e, "bg": e, "floor": e, "mus": 1.0, "u": 0.0, "mix": 1.0})
-    for k in range(ORBIT):
-        out.append({"holo": 1.0, "bg": 1.0, "floor": 1.0, "mus": 1.0, "u": k / (ORBIT - 1), "mix": 1.0,
-                    "card": float(np.clip(min(k, ORBIT - 1 - k) / 6, 0, 1))})
-    for k in range(BACK):
-        e = _ease((k + 1) / BACK)
-        out.append({"holo": 1.0 - 0.1 * e, "bg": 1 - e, "floor": 1 - e, "mus": 1.0, "u": 1.0, "mix": 1.0})
-    for k in range(FADE):
-        e = _ease((k + 1) / FADE)
-        out.append({"holo": 0.9 * (1 - e), "bg": 0.0, "floor": 0.0, "mus": 1 - e, "u": 1.0, "mix": 1 - _ease((k - FADE + 7) / 6)})
+    for i in range(N_FRAMES):
+        bg = _ease(_phase(i, BG_IN)) if i < BG_OUT[0] else 1 - _ease(_phase(i + 1, BG_OUT))
+        u = float(np.clip(_phase(i, ORBIT), 0, 1))
+        p = {"holo": 1.0, "mus": 1.0, "bg": bg, "floor": bg, "u": u, "hp": _ease(_phase(i + 1, CARD_OUT)),
+             "card": float(np.clip(min(i - ORBIT[0], ORBIT[1] - i) / 10, 0, 1)), "wipe_up": None, "wipe_down": None}
+        if i < WIPE_UP[1]:
+            p["wipe_up"] = _smoother(_phase(i, WIPE_UP))
+        elif i >= WIPE_DOWN[0]:
+            p["wipe_down"] = _smoother(_phase(i + 1, WIPE_DOWN))
+        out.append(p)
     return out
 
 
@@ -504,6 +528,14 @@ def views(ft, s, ox, oy, ow_full, oh_full):
     target = hip + 0.35 * (chest - hip)
     v0 = -target  # camera (origin) relative to the pivot
     side = nrm(np.cross(up, v0))
+    def box(G, C):
+        pc = (J - C) @ G  # joints in camera space, OpenCV-style pixels
+        z = np.maximum(-pc[:, 2], 1e-3)
+        xs, ys = fx * pc[:, 0] / z + cx, -fy * pc[:, 1] / z + cy
+        return float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())
+
+    # the scan line runs from just below the feet to above the top of the frame (so a header card is wiped too)
+    low, high = box(np.eye(3), np.zeros(3))[3] + 0.03 * oh_full, -0.03 * oh_full
     out = []
     for p in timeline():
         u = p["u"]
@@ -513,12 +545,9 @@ def views(ft, s, ox, oy, ow_full, oh_full):
         C = target + G @ v0 * (1 + 0.22 * np.sin(np.pi * u) ** 2)
         M = np.eye(4)
         M[:3, :3], M[:3, 3] = G, C
-        # body box on screen: joints in camera space, OpenCV-style pixels
-        pc = (J - C) @ G
-        z = np.maximum(-pc[:, 2], 1e-3)
-        xs, ys = fx * pc[:, 0] / z + cx, -fy * pc[:, 1] / z + cy
+        w = p["wipe_up"] if p["wipe_up"] is not None else None if p["wipe_down"] is None else 1 - p["wipe_down"]
         out.append({**p, "proj": P.T.ravel().round(6).tolist(), "cam": M.T.ravel().round(6).tolist(), "t": len(out) / FPS,
-                    "box": (float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max()))})
+                    "box": box(G, C), "wipe": None if w is None else low + (high - low) * w})
     return out
 
 
@@ -563,7 +592,7 @@ class Spin:
             cv2.imwrite(str(base), base_of(still), [cv2.IMWRITE_PNG_COMPRESSION, 1])
             job = {"width": OW, "height": OH, "body": str(ASSETS / f"body_{body}"), "base": str(base), "colors": colors(style),
                    "pose": {"m": ft["m"], "up": ft["up"], "levels": lv},
-                   "views": [{k_: v[k_] for k_ in ("proj", "cam", "holo", "bg", "floor", "mus", "t")} for v in vs]}
+                   "views": [{k_: v[k_] for k_ in ("proj", "cam", "holo", "bg", "floor", "mus", "t", "wipe")} for v in vs]}
             (Path(td) / "job.json").write_text(json.dumps(job))
             proc = subprocess.Popen(["node", str(CARDS / "spin.cjs"), str(Path(td) / "job.json")], stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE)

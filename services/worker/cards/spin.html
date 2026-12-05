@@ -19,10 +19,10 @@ const commonV = `vec4 mv = modelViewMatrix * vec4(position, 1.0);
 
 const muscleMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: true,
-  uniforms: { opacity: { value: 0.72 }, scanY: { value: 0 }, red: { value: new THREE.Color() }, hot: { value: new THREE.Color() } },
+  uniforms: { opacity: { value: 0.72 }, scanY: { value: 0 }, wipeY: { value: -1e5 }, uH: { value: 1920 }, red: { value: new THREE.Color() }, hot: { value: new THREE.Color() } },
   vertexShader: `attribute float mask; varying float vMask; ${common} void main(){ vMask = mask; ${commonV} }`,
   fragmentShader: `
-    uniform float opacity, scanY; uniform vec3 red, hot; varying float vMask; varying vec3 vN, vV, vRest, vRN;
+    uniform float opacity, scanY, wipeY, uH; uniform vec3 red, hot; varying float vMask; varying vec3 vN, vV, vRest, vRN;
     float hexEdge(vec2 p) {
       const vec2 r = vec2(1.0, 1.7320508); vec2 hh = r * 0.5;
       vec2 a = mod(p, r) - hh, b = mod(p - hh, r) - hh;
@@ -38,7 +38,8 @@ const muscleMat = new THREE.ShaderMaterial({
       vec3 p = vRest / 0.013;
       float hx = hexLine(p.yz) * w.x + hexLine(p.xz) * w.y + hexLine(p.xy) * w.z;
       float scan = exp(-pow((vRest.y - scanY) / 0.035, 2.0));
-      vec3 c = mix(red, hot, pow(v, 4.0) * 0.3) + hot * hx * 0.22 * v + vec3(1.0, 0.85, 0.8) * scan * 0.5;
+      float band = exp(-pow((uH - gl_FragCoord.y - wipeY) / (0.016 * uH), 2.0));  // the hand-over scan line
+      vec3 c = mix(red, hot, pow(v, 4.0) * 0.3) + hot * hx * 0.22 * v + vec3(1.0, 0.85, 0.8) * (scan * 0.5 + band * 0.7);
       float a = opacity * v * mix(0.72, 1.0, facing) * (1.0 - 0.18 * hx) + scan * 0.3 * v;
       gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));
     }`,
@@ -47,17 +48,19 @@ const muscleMat = new THREE.ShaderMaterial({
 const holoMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: true, depthFunc: THREE.LessEqualDepth,
   polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-  uniforms: { strength: { value: 1 }, scanY: { value: 0 }, fill: { value: 0.05 }, tint: { value: new THREE.Color() } },
+  uniforms: { strength: { value: 1 }, scanY: { value: 0 }, wipeY: { value: -1e5 }, uH: { value: 1920 }, bgA: { value: 0 }, fill: { value: 0.05 }, tint: { value: new THREE.Color() } },
   vertexShader: `${common} void main(){ ${commonV} }`,
   fragmentShader: `
-    uniform float strength, scanY, fill; uniform vec3 tint; varying vec3 vN, vV, vRest, vRN;
+    uniform float strength, scanY, wipeY, uH, bgA, fill; uniform vec3 tint; varying vec3 vN, vV, vRest, vRN;
     void main() {
       float f = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 2.2);
       float y = vRest.y / 0.022; float d = abs(fract(y + 0.5) - 0.5); float wy = fwidth(y);
       float ring = (1.0 - smoothstep(wy * 0.6, wy * 1.6, d)) * (1.0 - smoothstep(0.25, 0.55, wy));  // fade where rings bunch up
       float scan = exp(-pow((vRest.y - scanY) / 0.05, 2.0));
-      float a = strength * (fill + 0.5 * f + ring * (0.12 + 0.45 * f) + scan * (0.25 + 0.3 * ring));
-      gl_FragColor = vec4(tint, clamp(a, 0.0, 1.0));
+      float band = exp(-pow((uH - gl_FragCoord.y - wipeY) / (0.016 * uH), 2.0));  // the hand-over scan line
+      float a = strength * (fill + 0.5 * f + ring * (0.12 + 0.45 * f) + scan * (0.25 + 0.3 * ring)) + band * 0.9;
+      vec3 line = mix(tint, vec3(1.0), 0.75 * (1.0 - bgA));  // pale lines on footage, the style's colour on the backdrop
+      gl_FragColor = vec4(mix(line, vec3(1.0), band * 0.8), clamp(a, 0.0, 1.0));
     }`,
 });
 
@@ -188,13 +191,16 @@ window.setup = async (job) => {
 
 function screen(mat) { quad.material = mat; renderer.render(quadScene, quadCam); }
 
-// view: {proj: 16, cam: 16 (camera-to-world), holo, bg, floor, mus, t} (matrices column-major). Leaves the frame in
+// view: {proj: 16, cam: 16 (camera-to-world), holo, bg, floor, mus, t, wipe (scan line y in px, or null)} (matrices column-major). Leaves the frame in
 // the canvas; spin.cjs reads it back.
 window.frame = (v) => {
   cam.projectionMatrix.fromArray(v.proj); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.matrixWorld.fromArray(v.cam); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   const scanY = minY - 0.2 + (maxY - minY + 0.4) * ((v.t / 2.4) % 1);
   muscleMat.uniforms.scanY.value = scanY; holoMat.uniforms.scanY.value = scanY;
+  const wipe = v.wipe == null ? -1e5 : v.wipe;
+  for (const m of [muscleMat, holoMat]) { m.uniforms.wipeY.value = wipe; m.uniforms.uH.value = H; }
+  holoMat.uniforms.bgA.value = v.bg;
   // 1. muscles alone (hidden behind the body by the depth-only occluder), then a half-size blur for the glow
   holo.visible = false; floor.visible = false; occl.visible = true; muscle.visible = v.mus > 0;
   renderer.setRenderTarget(rtM); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);

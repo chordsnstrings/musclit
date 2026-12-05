@@ -32,11 +32,14 @@ def test_offered_only_when_the_whole_body_is_in_shot():
 
 def test_timeline_hands_over_to_the_footage_at_both_ends():
     tl = body3d.timeline()
-    assert len(tl) == body3d.N_FRAMES == 135  # 4.5 s at 30 fps
-    assert 0 < tl[0]["mix"] < 1 and tl[-1]["mix"] == 0  # from the paused frame in, back to playback out
-    assert tl[0]["bg"] == 0 and tl[-1]["bg"] == 0 and tl[-1]["holo"] == 0 and tl[-1]["mus"] == 0
+    assert len(tl) == body3d.N_FRAMES == 168  # 5.6 s at 30 fps
+    assert 0 < tl[0]["hp"] < 1 and tl[0]["wipe_up"] == 0  # the paused frame's card starts fading, no 3D shown yet
+    assert tl[-1]["wipe_down"] == 1 and tl[-1]["hp"] == 1  # scan line back below the feet: the playing frame
+    assert tl[0]["bg"] == 0 and tl[-1]["bg"] == 0
+    assert all(p["bg"] == 0 for p in tl if p["wipe_up"] is not None or p["wipe_down"] is not None)  # no hard edge
     us = [p["u"] for p in tl]
     assert us == sorted(us) and us[0] == 0 and us[-1] == 1
+    assert sum(0 < p["u"] < 1 and p["bg"] < 1 for p in tl) > 5  # the camera is already moving as the backdrop fades
     assert max(p.get("card", 0) for p in tl) == 1  # the style's header card shows while the camera turns
 
 
@@ -48,6 +51,8 @@ def test_camera_starts_and_ends_on_the_real_camera():
     vs = body3d.views(ft, 1.0, 0, 0, 1080, 1920)
     for v in (vs[0], vs[-1]):
         assert np.allclose(np.array(v["cam"]).reshape(4, 4), np.eye(4), atol=1e-6)
+        assert v["wipe"] > v["box"][3]  # scan line below the feet: nothing 3D on screen yet / any more
+    assert vs[body3d.WIPE_UP[1]]["wipe"] is None and min(v["wipe"] for v in vs if v["wipe"] is not None) < 0
     mid = np.array(vs[len(vs) // 2]["cam"]).reshape(4, 4).T  # column-major -> row-major
     assert np.linalg.norm(mid[:3, 3]) > 1.0  # the camera has moved round the body
     x0, y0, x1, y1 = vs[0]["box"]

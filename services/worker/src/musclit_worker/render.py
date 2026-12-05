@@ -366,9 +366,11 @@ class Composer:
     def spin_frames(self, frame, f, held, views, imgs):
         """The 3D turn-around after the pause at f (D79): hand-over from the paused frame, the 3D frames with the style's
         header card while the camera turns (only where it stays off the body), the logo as usual, then hand-over to
-        playback. The 3D frames already hold the frozen footage underneath."""
+        playback. The 3D frames already hold the frozen footage underneath. At both ends a scan line hands over between
+        the 2D frame (above it) and the 3D frame (below it), so the hologram grows out of the trainer and back."""
         rep = int(np.clip(np.searchsorted(self.peaks, f, side="right"), 1, self.reps_total))
         header, play = self.imgs.get(f"header_{rep}"), None
+        rows = np.arange(OH, dtype=np.float32)
         for k, (v, img) in enumerate(zip(views, imgs)):
             pad = 0.04 * OH
             box = (v["box"][0] - pad, v["box"][1] - pad, v["box"][2] + pad, v["box"][3] + pad)
@@ -390,13 +392,12 @@ class Composer:
                     self.log["logo_hidden_frames"] += 1
                 else:
                     self.logo.paste(img, lr[0], lr[1])
-            if v["mix"] < 1:
-                if k < body3d.BUILD:
-                    other = held
-                else:
-                    play = self.compose(frame, f, "play") if play is None else play
-                    other = play
-                img = cv2.addWeighted(other, 1 - v["mix"], img, v["mix"], 0)
+            if v["wipe"] is not None:  # 3D below the scan line, the paused / playing frame above it
+                play = self.compose(frame, f, "play") if play is None else play
+                flat = play if v["hp"] >= 1 else cv2.addWeighted(held, 1 - v["hp"], play, v["hp"], 0)
+                feather = 0.012 * OH
+                a3 = np.clip((rows - v["wipe"] + feather) / (2 * feather), 0, 1)[:, None, None]
+                img = (flat * (1 - a3) + img * a3).astype(np.uint8)
             yield img
 
     def hold_frame(self, frame, f):

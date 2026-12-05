@@ -57,6 +57,51 @@ if GENDER == "female":
     wb = np.clip(wb * 1.6, 0, 1)
     V += (0.55 * wb)[:, None] * (Vm - V)
 
+def grip(V):
+    """Hands closed into a relaxed grip (owner: "make the movements better"; open, spread fingers looked wrong on someone
+    holding a bar or dumbbell). Fingers come together a little and curl towards the palm; the knuckles, which the fit
+    uses, stay where they are. Linear blend skinning over the finger bones, rotations about each joint in rest space."""
+    hd = lambda b: V[skel["joints"][f"{b}____head"]].mean(0)  # noqa: E731
+    tl = lambda b: V[skel["joints"][f"{b}____tail"]].mean(0)  # noqa: E731
+    unit = lambda v: v / np.linalg.norm(v)  # noqa: E731
+
+    def rot(axis, deg):
+        a, t = unit(axis), np.radians(deg)
+        K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+        return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
+
+    out = V.copy()
+    for s in "LR":
+        w0, ib, pb = hd(f"wrist.{s}"), hd(f"finger2-1.{s}"), hd(f"finger5-1.{s}")
+        n = unit(np.cross(ib - w0, pb - w0))
+        if (tl(f"finger1-3.{s}") - w0) @ n < 0:  # the thumb sits on the palm side
+            n = -n
+        mid = unit(tl(f"finger3-1.{s}") - hd(f"finger3-1.{s}"))
+        G = {}
+        for f, curl in ((1, (30, 28, 22)), (2, (32, 48, 30)), (3, (36, 52, 32)), (4, (40, 55, 34)), (5, (44, 58, 36))):
+            M, o = np.eye(3), np.zeros(3)  # running affine x -> M x + o
+            for seg in (1, 2, 3):
+                b = f"finger{f}-{seg}.{s}"
+                h, d = hd(b), unit(tl(b) - hd(b))
+                R = rot(np.cross(d, n), curl[seg - 1])
+                if seg == 1 and f != 1:  # bring the spread fingers 60% of the way towards the middle finger
+                    R = R @ rot(n, 0.6 * np.degrees(np.arctan2(np.cross(d, mid) @ n, d @ mid)))
+                if seg == 1 and f == 1:  # the thumb folds in across towards the index finger
+                    to = unit(hd(f"finger2-2.{s}") - h)
+                    R = R @ rot(np.cross(d, to), 0.45 * np.degrees(np.arccos(np.clip(d @ to, -1, 1))))
+                M, o = M @ R, M @ (h - R @ h) + o
+                G[b] = (M.copy(), o.copy())
+        acc, tot = np.zeros_like(V), np.zeros(len(V))
+        for b, (M, o) in G.items():
+            for i, w in wts.get(b, []):
+                acc[i] += w * (M @ V[i] + o)
+                tot[i] += w
+        moved = tot > 0
+        out[moved] = acc[moved] + (1 - tot[moved])[:, None] * V[moved]
+    return out
+
+
+V = grip(V)
 J = {k: V[v].mean(0) / 10.0 for k, v in skel["joints"].items()}
 jp = lambda bone, end="head": J[f"{bone}____{end}"]
 
